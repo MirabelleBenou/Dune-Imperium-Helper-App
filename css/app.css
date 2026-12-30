@@ -16,7 +16,8 @@
 
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
+/* Au clavier, un élément qui prend le focus ne s'arrête pas sous le ciel collé en haut de la mise en place. */
+html{-webkit-text-size-adjust:100%;scroll-padding:162px 0 12px}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--sable);color:var(--encre);font:400 18px/1.4 "Alegreya Sans",system-ui,sans-serif;font-variant-numeric:lining-nums tabular-nums}
 h1,h2{margin:0;font-family:Federo,"Alegreya Sans",sans-serif;font-weight:400;line-height:1.08;text-wrap:balance}
 p{margin:0}
@@ -93,12 +94,14 @@ a{color:var(--indigo);text-underline-offset:3px}
 #reglages li a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
 
 @media(min-width:700px){
+html{scroll-padding-top:214px}
 .ciel svg{height:52%}
 #table .ciel{height:200px;--d:64px}
 .etat h1{font-size:32px}
 .etape b{font-size:22px}
 body{font-size:19px}}
 @media(min-width:1000px) and (orientation:landscape){
+html{scroll-padding-top:12px}
 #partie{grid-template:minmax(0,1fr)/55% 45%}
 #partie .ciel{height:100vh;height:100dvh;padding-top:48px}
 .bas{align-content:center;padding-inline:48px}
