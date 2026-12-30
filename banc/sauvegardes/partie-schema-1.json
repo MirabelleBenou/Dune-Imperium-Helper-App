@@ -1,0 +1,19 @@
+{
+ "format": "dune-imperium-helper",
+ "schema": 1,
+ "partie": {
+  "boite": "base",
+  "joueurs": 2,
+  "faites": [
+   "base-plateau",
+   "base-mentat",
+   "base-alliances",
+   "base-conflits",
+   "base-intrigues",
+   "base-imperium",
+   "base-reserve",
+   "base-banque",
+   "hagal-couleur"
+  ]
+ }
+}

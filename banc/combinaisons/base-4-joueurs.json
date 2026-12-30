@@ -1,0 +1,29 @@
+{
+ "combinaison": {
+  "boite": "base",
+  "joueurs": 4
+ },
+ "permise": true,
+ "etapes": [
+  "base-plateau",
+  "base-mentat",
+  "base-alliances",
+  "base-conflits",
+  "base-intrigues",
+  "base-imperium",
+  "base-reserve",
+  "base-banque",
+  "base-chefs",
+  "base-paquets",
+  "base-eau",
+  "base-couleurs",
+  "base-agents",
+  "base-score-1",
+  "base-combat",
+  "base-influence",
+  "base-garnison",
+  "base-reserve-perso",
+  "base-premier",
+  "base-baron"
+ ]
+}
