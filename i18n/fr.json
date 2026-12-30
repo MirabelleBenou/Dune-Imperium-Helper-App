@@ -38,5 +38,19 @@
   "reglages.livret_en": "Livret du jeu de base, en anglais",
   "reglages.apropos": "À propos",
   "reglages.apropos_detail": "Cette application est faite par un fan, sans lien avec Dire Wolf Digital. Elle accompagne le livret et ne le remplace pas.",
-  "reglages.version": "Version {version}"
+  "reglages.version": "Version {version}",
+  "reglages.application": "L’application",
+  "installation.installee": "Installée sur cet appareil. Elle marche sans réseau.",
+  "installation.proposable": "Installée, elle s’ouvre depuis l’écran d’accueil et marche sans réseau.",
+  "installation.manuelle": "Pour l’avoir sur l’écran d’accueil : dans le menu du navigateur, « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur iPhone et iPad : Partager, puis « Sur l’écran d’accueil ».",
+  "installation.bouton": "Installer",
+  "maj.verifier": "Vérifier les mises à jour",
+  "maj.verification": "Vérification…",
+  "maj.a_jour": "Vous avez la dernière version.",
+  "maj.telechargement": "Une nouvelle version se télécharge. Elle sera prête dans un instant.",
+  "maj.impossible": "Vérification impossible. Regardez le réseau, puis réessayez.",
+  "maj.prete": "Une nouvelle version est prête.",
+  "maj.prete_detail": "Vos étapes cochées sont gardées.",
+  "maj.recharger": "Recharger",
+  "maj.plus_tard": "Plus tard"
 }

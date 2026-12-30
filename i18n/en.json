@@ -38,5 +38,19 @@
   "reglages.livret_en": "Base game rulebook, in English",
   "reglages.apropos": "About",
   "reglages.apropos_detail": "This app is made by a fan and is not affiliated with Dire Wolf Digital. It goes with the rulebook and does not replace it.",
-  "reglages.version": "Version {version}"
+  "reglages.version": "Version {version}",
+  "reglages.application": "The app",
+  "installation.installee": "Installed on this device. It works offline.",
+  "installation.proposable": "Once installed, it opens from the home screen and works offline.",
+  "installation.manuelle": "To get it on your home screen: in the browser menu, “Install app” or “Add to Home screen”. On iPhone and iPad: Share, then “Add to Home Screen”.",
+  "installation.bouton": "Install",
+  "maj.verifier": "Check for updates",
+  "maj.verification": "Checking…",
+  "maj.a_jour": "You have the latest version.",
+  "maj.telechargement": "A new version is downloading. It will be ready in a moment.",
+  "maj.impossible": "Could not check. Look at your connection, then try again.",
+  "maj.prete": "A new version is ready.",
+  "maj.prete_detail": "Your checked steps are kept.",
+  "maj.recharger": "Reload",
+  "maj.plus_tard": "Later"
 }

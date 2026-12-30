@@ -1,4 +1,4 @@
-/* Lot v0.1 — toute la mise en forme : polices, thèmes jour et nuit, les trois écrans. */
+/* Lot v0.2 — toute la mise en forme : polices, thèmes jour et nuit, le ciel et ses acteurs, les trois écrans. */
 @font-face{font-family:"Alegreya Sans";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:500;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
@@ -8,11 +8,17 @@
 :root{color-scheme:light;
 --sable:#f1d3a4;--creux:#e6bf87;--encre:#2a1830;--doux:#5f4148;
 --indigo:#243b9b;--sur-indigo:#fff6e6;--ciel1:#d96a2b;--ciel2:#f2a758;
---dune1:#cf7439;--dune2:#e2a368;--astre:#fff3d6;--titre-ciel:#2a1830;--trait:#c79c68}
+--dune1:#cf7439;--dune2:#e2a368;--astre:#fff3d6;--titre-ciel:#2a1830;--trait:#c79c68;
+--aube1:#e79a86;--aube2:#fbd9ae;--midi1:#eda63f;--midi2:#fbdc98;--halo:rgb(255 243 214/.34);--rayon:rgb(255 243 214/.17);--ombre-lune:rgb(237 166 63/.3);
+--vague:#d98f52;--ver:#8a4030;--ver-trait:#d08a5a;--gueule:#2a1018;--dents:#fbe6c2;--poudre:#fff0d0;--epice:#b4431c;
+--ombre:#4a2024;--ombre2:#a3583d;--feu:#ffe3a3;--noir:#1f1216;--rouge:#e2452a;--ibad:#5d8bff;--loin:#8f4433;--t-ciel:#d96a2b;--t-rayon:#e58440;--t-h1:#ee9b50;--t-h2:#f8c47e;--t-devant:#f1d3a4}
 [data-theme="nuit"]{color-scheme:dark;
 --sable:#241420;--creux:#35202d;--encre:#f3dfc3;--doux:#c9a9a4;
 --indigo:#b0c0ff;--sur-indigo:#1c1230;--ciel1:#140a16;--ciel2:#6a2a38;
---dune1:#47202f;--dune2:#341927;--astre:#f7e7d0;--titre-ciel:#f3dfc3;--trait:#543544}
+--dune1:#47202f;--dune2:#341927;--astre:#f7e7d0;--titre-ciel:#f3dfc3;--trait:#543544;
+--aube1:#1d0d1e;--aube2:#7a3036;--midi1:#0b0a1c;--midi2:#33234f;--halo:rgb(247 231 208/.11);--rayon:rgb(247 231 208/.05);--ombre-lune:rgb(11 10 28/.3);
+--vague:#40202f;--ver:#6b3340;--ver-trait:#a8606a;--gueule:#12060c;--dents:#f3dfc3;--poudre:#c98f7c;--epice:#ff9a5c;
+--ombre:#0f0610;--ombre2:#7a4450;--feu:#ffc56b;--noir:#050205;--rouge:#ff5a3c;--ibad:#7fa4ff;--loin:#2a1122;--t-ciel:#140a16;--t-rayon:#1e0f20;--t-h1:#2f1626;--t-h2:#4b2432;--t-devant:#241420}
 
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -40,19 +46,80 @@ h1:focus{outline:none} /* le titre reçoit le focus au changement d'écran : il 
 .choix input:checked+span{color:var(--sable)}
 .choix input:focus-visible{outline:3px solid var(--indigo);outline-offset:-5px}
 
-/* Le ciel : l'astre avance avec les étapes cochées */
-.ciel{position:relative;overflow:hidden;background:linear-gradient(var(--ciel1),var(--ciel2) 80%);isolation:isolate}
-.ciel svg{position:absolute;inset:auto 0 -1px;width:100%;height:46%;display:block}
-.astre{position:absolute;z-index:-1;width:var(--d);height:var(--d);border-radius:50%;background:var(--astre);left:calc(7% + (86% - var(--d))*var(--p));bottom:calc(16% + (100% - 16% - var(--d) - 10px)*var(--h));transition:left .7s cubic-bezier(.3,.7,.3,1),bottom .7s cubic-bezier(.3,.7,.3,1)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Le ciel, une journée : l'astre avance avec les étapes cochées et la lumière change avec lui. --p : la part faite. */
+.ciel{position:relative;overflow:hidden;background:linear-gradient(var(--midi1),var(--midi2) 80%);isolation:isolate}
+.lumiere{position:absolute;inset:0;z-index:-3;transition:opacity .9s}
+.aube{background:linear-gradient(var(--aube1),var(--aube2) 80%);opacity:calc(1 - 2.2*var(--p))}
+.soir{background:linear-gradient(var(--ciel1),var(--ciel2) 80%);opacity:calc(2.2*var(--p) - 1.2)}
+.dunes{position:absolute;inset:auto 0 -1px;width:100%;height:46%;display:block;pointer-events:none}
+.dunes svg{display:block;width:100%;height:100%;overflow:visible}
+.astre,.lune2{position:absolute;border-radius:50%;background:var(--astre);transition:left .7s cubic-bezier(.3,.7,.3,1),bottom .7s cubic-bezier(.3,.7,.3,1)}
+.astre{z-index:-1;width:var(--d);height:var(--d);left:calc(7% + (86% - var(--d))*var(--p));bottom:calc(16% + (100% - 16% - var(--d) - 10px)*var(--h));
+box-shadow:0 0 0 calc(var(--d)*.16) var(--halo),0 0 0 calc(var(--d)*.36) var(--halo)}
+/* Les rayons art déco, en éventail autour de l'astre */
+.astre::before{content:"";position:absolute;z-index:-1;inset:calc(var(--d)*-7);border-radius:50%;background:repeating-conic-gradient(from 5.625deg,var(--rayon) 0 11.25deg,transparent 0 22.5deg);-webkit-mask:radial-gradient(closest-side,#000 10%,transparent);mask:radial-gradient(closest-side,#000 10%,transparent)}
+.lune2,.etoiles{display:none}
+[data-theme="nuit"] .lune2{display:block;z-index:-1;--e:calc(var(--d)*.42);width:var(--e);height:var(--e);left:calc(7% + (86% - var(--d))*var(--p)*.8 + var(--d)*1.9);bottom:calc(30% + (100% - 30% - var(--e) - 14px)*var(--h)*.8);box-shadow:inset calc(var(--e)*-.22) calc(var(--e)*-.12) 0 var(--ombre-lune)}
+[data-theme="nuit"] .astre::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 38%,var(--mer) 0 13%,transparent 13.5%),radial-gradient(circle at 60% 30%,var(--mer) 0 8%,transparent 8.5%),radial-gradient(circle at 58% 64%,var(--mer) 0 16%,transparent 16.5%);--mer:rgb(90 40 50/.2)}
+[data-theme="nuit"] .etoiles{display:block;position:absolute;inset:0;z-index:-2;width:100%;height:80%;fill:none;stroke:var(--astre);stroke-width:1.4;stroke-linecap:round;opacity:.6}
+/* Le ver : une ondulation passe sous la dune ; quand la table est prête, il sort */
+.ver{position:absolute;left:66%;bottom:14%;height:74%;transform:translate(-80%,125%);visibility:hidden;transition:transform 1.8s cubic-bezier(.2,.8,.3,1),visibility 0s 1.8s;pointer-events:none}
+.fini .ver{transform:translate(-80%);visibility:visible;transition:transform 1.8s cubic-bezier(.2,.8,.3,1)}
+.passage{animation:46s linear 4s infinite both}
+.souffle{animation:11s linear infinite both;opacity:.8}
+.passage.accueil{animation-name:ver-accueil}.passage.table{animation-name:ver-table}
+.souffle.accueil{animation-name:crete-accueil}.souffle.table{animation-name:crete-table}
+.epice path{fill:var(--epice);animation:luire 5s ease-in-out infinite}
+.epice path+path{animation-delay:-2.5s}
+@keyframes luire{0%,100%{opacity:.15}50%{opacity:.95}}
+@keyframes crete-accueil{0%{transform:translate(-62%,26.7%)}10%{transform:translate(-49.6%,26%)}20%{transform:translate(-37.2%,11.9%)}30%{transform:translate(-24.8%,3.2%)}40%{transform:translate(-12.4%,4%)}50%{transform:translate(0%,13.3%)}60%{transform:translate(12.4%,21.3%)}70%{transform:translate(24.8%,21.3%)}80%{transform:translate(37.2%,13.1%)}90%{transform:translate(49.6%,0%)}100%{transform:translate(62%,0%)}}
+@keyframes ver-accueil{0%{transform:translate(-62%,26.7%)}3%{transform:translate(-49.6%,26%)}6%{transform:translate(-37.2%,11.9%)}9%{transform:translate(-24.8%,3.2%)}12%{transform:translate(-12.4%,4%)}15%{transform:translate(0%,13.3%)}18%{transform:translate(12.4%,21.3%)}21%{transform:translate(24.8%,21.3%)}24%{transform:translate(37.2%,13.1%)}27%{transform:translate(49.6%,0%)}30%{transform:translate(62%,0%)}100%{transform:translate(62%,0%)}}
+@keyframes crete-table{0%{transform:translate(-62%,0%)}10%{transform:translate(-49.6%,-0.7%)}20%{transform:translate(-37.2%,-12.9%)}30%{transform:translate(-24.8%,-19.1%)}40%{transform:translate(-12.4%,-17.4%)}50%{transform:translate(0%,-9.7%)}60%{transform:translate(12.4%,-4.8%)}70%{transform:translate(24.8%,-5.9%)}80%{transform:translate(37.2%,-12.5%)}90%{transform:translate(49.6%,-21.7%)}100%{transform:translate(62%,-21.7%)}}
+@keyframes ver-table{0%{transform:translate(-62%,0%)}3%{transform:translate(-49.6%,-0.7%)}6%{transform:translate(-37.2%,-12.9%)}9%{transform:translate(-24.8%,-19.1%)}12%{transform:translate(-12.4%,-17.4%)}15%{transform:translate(0%,-9.7%)}18%{transform:translate(12.4%,-4.8%)}21%{transform:translate(24.8%,-5.9%)}24%{transform:translate(37.2%,-12.5%)}27%{transform:translate(49.6%,-21.7%)}30%{transform:translate(62%,-21.7%)}100%{transform:translate(62%,-21.7%)}}
+/* Les acteurs : silhouettes posées sur la crête de la dune du milieu, à --x et --y pour cent de sa boîte */
+.sol{container-type:size}
+@supports not (width:1cqw){.sol{display:none}}
+.acteur{position:absolute;pointer-events:none;--haut:23px}
+.acteur svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50%);z-index:-1}
+.pieton,.moisson{left:0;top:0;transform:translate(calc(var(--x)*1cqw - 50%),calc(var(--y)*1cqh - 94%))}
+.pieton{height:var(--haut);aspect-ratio:34/48;animation-timing-function:linear;animation-iteration-count:infinite}
+/* Un pas irrégulier pour les Fremen, une cadence pour la troupe */
+.fremen svg{animation:pas-libre 3.7s ease-in-out infinite}
+.fremen:nth-child(even) svg{animation-duration:4.6s;animation-delay:-1.3s}
+.soldat svg{animation:cadence .9s steps(2,jump-none) infinite}
+@keyframes pas-libre{0%,34%{transform:none}14%{transform:translateY(-5%) rotate(2deg)}47%{transform:translateY(-3%)}58%,70%{transform:none}86%{transform:translateY(-6%) rotate(-2deg)}}
+@keyframes cadence{0%{transform:none}100%{transform:translateY(-4%)}}
+.moisson{height:calc(var(--haut)*1.35);aspect-ratio:170/84}
+.moisson svg{animation:labour 1.4s ease-in-out infinite alternate}
+@keyframes labour{to{transform:translateY(-1.5%)}}
+.moisson .panache{inset:auto auto 78% 74%;width:62%;height:auto;aspect-ratio:100/60;transform-origin:0 100%;animation:panache 5s ease-in-out infinite alternate}
+@keyframes panache{0%{transform:scale(.8);opacity:.55}100%{transform:scale(1.12);opacity:1}}
+.orni{width:calc(var(--haut)*1.9);aspect-ratio:120/80;left:var(--ox);top:var(--oy);animation:survol 13s ease-in-out infinite alternate}
+.o1{--ox:33%;--oy:27%}
+.o2{--ox:58%;--oy:33%;scale:.66;animation-duration:17s;animation-delay:-6s}
+@keyframes survol{0%{transform:translate(20%,8%) rotate(3deg)}50%{transform:translate(-10%,-10%) rotate(-3deg)}100%{transform:translate(-45%,6%) rotate(2deg)}}
+.orni .aile{transform-origin:48% 50%;animation:battre .34s ease-in-out infinite alternate}
+.orni .fond{opacity:.55;translate:7% 0;animation-delay:-.17s}
+@keyframes battre{to{transform:scaleY(-.45)}}
+/* La nuit, ce qui vole prend la lumière des lunes */
+[data-theme="nuit"] :is(.orni,.t-air){--ombre:#a77c8e;--ombre2:#4a2a3c}
+/* La journée en quatre scènes : la caravane, la récolte, la troupe, le ver */
+#ciel .acteur{opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
+#ciel[data-scene="1"] .sc1,#ciel[data-scene="2"] .sc2,#ciel[data-scene="3"] .sc3,#ciel[data-scene="4"] .sc4{opacity:1;visibility:visible;transition:opacity 1.2s}
+#ciel[data-scene="4"] .moisson{transform:translate(calc(var(--x)*1cqw - 50%),calc(var(--y)*1cqh - 86%)) rotate(-9deg)}
+@keyframes marche-accueil{0%{transform:translate(calc(-6.0cqw - 50%),calc(76.7cqh - 94%))}5%{transform:translate(calc(-0.4cqw - 50%),calc(76.7cqh - 94%))}10%{transform:translate(calc(5.2cqw - 50%),calc(70.9cqh - 94%))}15%{transform:translate(calc(10.8cqw - 50%),calc(64.5cqh - 94%))}20%{transform:translate(calc(16.4cqw - 50%),calc(58.7cqh - 94%))}25%{transform:translate(calc(22.0cqw - 50%),calc(54.7cqh - 94%))}30%{transform:translate(calc(27.6cqw - 50%),calc(52.6cqh - 94%))}35%{transform:translate(calc(33.2cqw - 50%),calc(52.5cqh - 94%))}40%{transform:translate(calc(38.8cqw - 50%),calc(54.5cqh - 94%))}45%{transform:translate(calc(44.4cqw - 50%),calc(58.7cqh - 94%))}50%{transform:translate(calc(50.0cqw - 50%),calc(63.2cqh - 94%))}55%{transform:translate(calc(55.6cqw - 50%),calc(67.6cqh - 94%))}60%{transform:translate(calc(61.2cqw - 50%),calc(70.6cqh - 94%))}65%{transform:translate(calc(66.8cqw - 50%),calc(72.2cqh - 94%))}70%{transform:translate(calc(72.4cqw - 50%),calc(71.9cqh - 94%))}75%{transform:translate(calc(78.0cqw - 50%),calc(69.7cqh - 94%))}80%{transform:translate(calc(83.6cqw - 50%),calc(66.7cqh - 94%))}85%{transform:translate(calc(89.2cqw - 50%),calc(61.4cqh - 94%))}90%{transform:translate(calc(94.8cqw - 50%),calc(56.3cqh - 94%))}95%{transform:translate(calc(100.4cqw - 50%),calc(50.0cqh - 94%))}100%{transform:translate(calc(106.0cqw - 50%),calc(50.0cqh - 94%))}}
+@keyframes marche-table{0%{transform:translate(calc(-6.0cqw - 50%),calc(50.0cqh - 94%))}5%{transform:translate(calc(-0.4cqw - 50%),calc(50.0cqh - 94%))}10%{transform:translate(calc(5.2cqw - 50%),calc(44.6cqh - 94%))}15%{transform:translate(calc(10.8cqw - 50%),calc(39.1cqh - 94%))}20%{transform:translate(calc(16.4cqw - 50%),calc(34.6cqh - 94%))}25%{transform:translate(calc(22.0cqw - 50%),calc(31.8cqh - 94%))}30%{transform:translate(calc(27.6cqw - 50%),calc(30.6cqh - 94%))}35%{transform:translate(calc(33.2cqw - 50%),calc(31.0cqh - 94%))}40%{transform:translate(calc(38.8cqw - 50%),calc(33.1cqh - 94%))}45%{transform:translate(calc(44.4cqw - 50%),calc(36.7cqh - 94%))}50%{transform:translate(calc(50.0cqw - 50%),calc(40.2cqh - 94%))}55%{transform:translate(calc(55.6cqw - 50%),calc(43.2cqh - 94%))}60%{transform:translate(calc(61.2cqw - 50%),calc(44.9cqh - 94%))}65%{transform:translate(calc(66.8cqw - 50%),calc(45.4cqh - 94%))}70%{transform:translate(calc(72.4cqw - 50%),calc(44.7cqh - 94%))}75%{transform:translate(calc(78.0cqw - 50%),calc(42.7cqh - 94%))}80%{transform:translate(calc(83.6cqw - 50%),calc(40.2cqh - 94%))}85%{transform:translate(calc(89.2cqw - 50%),calc(36.3cqh - 94%))}90%{transform:translate(calc(94.8cqw - 50%),calc(32.7cqh - 94%))}95%{transform:translate(calc(100.4cqw - 50%),calc(28.3cqh - 94%))}100%{transform:translate(calc(106.0cqw - 50%),calc(28.3cqh - 94%))}}
+@media(prefers-reduced-motion:reduce){.passage,.souffle{display:none}.epice path{opacity:.6}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Accueil */
 #partie{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(290px,1fr) auto}
 #partie .ciel{--d:clamp(74px,15vw,132px);padding:28px max(22px,6vw)}
-#partie h1{color:var(--titre-ciel);font-size:clamp(42px,9vw,84px);max-width:8em}
+#partie h1{color:var(--titre-ciel);font-size:clamp(42px,9vw,84px);width:fit-content;max-width:8em;padding-bottom:26px;background:linear-gradient(var(--titre-ciel) 0 0) 0 calc(100% - 9px)/230px 3px,linear-gradient(var(--titre-ciel) 0 0) 0 calc(100% - 4px)/165px 2px,linear-gradient(var(--titre-ciel) 0 0) 0 100%/100px 1px;background-repeat:no-repeat}
 .bas{padding:26px max(22px,6vw) 36px;display:grid;gap:24px;align-content:start;max-width:760px}
 .bas h2{font-size:26px;margin-bottom:10px}
 .pied{font-size:16px;color:var(--doux)}
+.contour{min-height:52px;padding:8px 20px;border:2px solid var(--encre);border-radius:4px;background:none;font-weight:700;cursor:pointer}
 .gestes{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 
 /* Mise en place */
@@ -64,7 +131,13 @@ h1:focus{outline:none} /* le titre reçoit le focus au changement d'écran : il 
 .etat p{font-weight:700;white-space:nowrap}
 .liste{padding:6px max(18px,4vw) 48px;max-width:860px}
 .groupe{padding-top:26px}
-.groupe header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:2px solid var(--encre)}
+.groupe header{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:13px;align-items:center;padding-bottom:17px}
+/* Trois filets en degrés */
+.groupe header::after{content:"";position:absolute;inset:auto 0 0;height:10px;background:linear-gradient(var(--encre) 0 0) 0 0/100% 2px,linear-gradient(var(--encre) 0 0) 0 5px/72% 1.5px,linear-gradient(var(--encre) 0 0) 0 9px/44% 1px;background-repeat:no-repeat}
+.sceau{width:46px;height:46px;background:var(--encre);clip-path:polygon(14px 0,32px 0,32px 5px,41px 5px,41px 14px,46px 14px,46px 32px,41px 32px,41px 41px,32px 41px,32px 46px,14px 46px,14px 41px,5px 41px,5px 32px,0 32px,0 14px,5px 14px,5px 5px,14px 5px);transition:background .5s}
+.sceau svg{display:block;width:46px;height:46px;padding:1px;fill:none;stroke:var(--sable);stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
+.complet .sceau{background:var(--indigo)}
+.complet .sceau svg{stroke:var(--sur-indigo)}
 .groupe h2{font-size:25px}
 .groupe header p{color:var(--doux);white-space:nowrap}
 .groupe ol{list-style:none;margin:0;padding:0}
@@ -83,7 +156,13 @@ h1:focus{outline:none} /* le titre reçoit le focus au changement d'écran : il 
 .pile{display:grid;gap:4px;margin-top:10px;max-width:330px}
 .pile span{display:flex;justify-content:space-between;padding:5px 12px;background:var(--creux);border-radius:3px}
 .pile span b{display:inline;font-size:18px;padding:0}
-.prete{margin-top:32px;padding:24px;background:var(--indigo);color:var(--sur-indigo);border-radius:4px}
+/* Le panneau final : un cadre à degrés, un tableau, l'annonce */
+.prete{--pas:7px;margin-top:36px;background:var(--indigo);color:var(--sur-indigo);padding:calc(var(--pas)*2);clip-path:polygon(calc(var(--pas)*2) 0,calc(100% - var(--pas)*2) 0,calc(100% - var(--pas)*2) var(--pas),calc(100% - var(--pas)) var(--pas),calc(100% - var(--pas)) calc(var(--pas)*2),100% calc(var(--pas)*2),100% calc(100% - var(--pas)*2),calc(100% - var(--pas)) calc(100% - var(--pas)*2),calc(100% - var(--pas)) calc(100% - var(--pas)),calc(100% - var(--pas)*2) calc(100% - var(--pas)),calc(100% - var(--pas)*2) 100%,calc(var(--pas)*2) 100%,calc(var(--pas)*2) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)*2),0 calc(100% - var(--pas)*2),0 calc(var(--pas)*2),var(--pas) calc(var(--pas)*2),var(--pas) var(--pas),calc(var(--pas)*2) var(--pas))}
+.tableau svg{display:block;width:100%}
+.tableau>svg{aspect-ratio:2/1}
+.t-nuit{display:none}
+[data-theme="nuit"] .t-nuit{display:block}
+.annonce{padding:20px 12px 12px}
 .prete h2{font-size:32px;margin-bottom:8px}
 
 /* Réglages */
@@ -94,10 +173,33 @@ h1:focus{outline:none} /* le titre reçoit le focus au changement d'écran : il 
 #reglages ul{margin:0;padding:0;list-style:none}
 #reglages li a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
 
+#application{display:grid;gap:14px;justify-items:start}
+#application h2{margin:0}
+#issue:empty{display:none}
+#table .epice{bottom:17px}
+/* Sur téléphone, la crête monte un peu : personne ne marche sur le titre */
+@media(max-width:699px){#table .dunes{height:56%}}
+/* À l'accueil, l'astre reste sous le titre */
+#partie .astre{bottom:min(16% + (84% - var(--d) - 10px)*var(--h),100% - var(--d) - 2.16*clamp(42px,9vw,84px) - 84px)}
+/* Sous un ciel haut, l'ondulation s'aplatit : elle reste une onde, pas une bosse */
+#partie .acteur{--haut:clamp(30px,5.5vh,50px)}
+#partie .o1{--ox:20%;--oy:41%}
+#partie .o2{--ox:52%;--oy:50%}
+#partie svg.citadelle{height:25%;bottom:14%;left:54%}
+#partie .passage svg{transform:scale(1.7,.78);transform-origin:50% 40%}
+html[data-neuve] body{padding-bottom:140px}
+/* Lu par les lecteurs d'écran, jamais montré */
+.lu{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Une nouvelle version est prête : un bandeau en bas, sur tous les écrans */
+#neuve{position:fixed;inset:auto 0 0;z-index:9;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:14px max(18px,4vw) calc(14px + env(safe-area-inset-bottom));background:var(--creux);border-top:2px solid var(--encre)}
+#neuve .plein{min-height:50px;padding-block:6px}
+
 @media(min-width:700px){
 html{scroll-padding-top:214px}
-.ciel svg{height:52%}
+.dunes{height:52%}
 #table .ciel{height:200px;--d:64px}
+#table .acteur{--haut:32px}
 .etat h1{font-size:32px}
 .etape b{font-size:22px}
 body{font-size:19px}}
@@ -108,9 +210,13 @@ body{font-size:19px}}
 /* La mise en place sur deux colonnes, quand la fenêtre est assez haute */
 @media(min-width:1000px) and (min-height:501px) and (orientation:landscape){
 html{scroll-padding-top:12px}
+#table .passage svg{transform:scale(1.7,.78);transform-origin:50% 40%}
 #table{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:start}
 #table .ciel{height:100vh;height:100dvh;--d:96px}
-#table .ciel svg{height:34%}
+#table .dunes{height:34%}
+#table .acteur{--haut:40px}
+#table svg.citadelle{height:17%;bottom:16%}
+#table .ver{height:auto;width:66%;bottom:19%}
 .etat{flex-direction:column;gap:2px;padding-bottom:30px}
 .etat h1{font-size:44px}
 .etat p{font-size:22px}
@@ -119,4 +225,15 @@ html{scroll-padding-top:12px}
 /* Le téléphone couché : un ciel bas, pour laisser la place aux étapes */
 @media(max-height:500px) and (orientation:landscape){
 html{scroll-padding-top:118px}
-#table .ciel{height:104px;--d:46px}}
+#table .ciel{height:104px;--d:46px}
+#table :is(.epice,.souffle){display:none}
+#table .acteur{--haut:19px}
+#table .dunes{height:58%}
+#table .guet{display:none}
+#table .sol{-webkit-mask:linear-gradient(90deg,transparent 21%,#000 27%,#000 80%,transparent 84%);mask:linear-gradient(90deg,transparent 21%,#000 27%,#000 80%,transparent 84%)}
+#table .astre{left:calc(22% + (62% - var(--d))*var(--p))}
+#partie .ciel{--p:.95!important}
+#partie .ciel{--d:84px}
+#partie h1{font-size:46px;max-width:none}
+#partie .astre{bottom:calc(16% + (84% - var(--d) - 10px)*var(--h))}
+#partie .o1{--ox:46%;--oy:44%}}
