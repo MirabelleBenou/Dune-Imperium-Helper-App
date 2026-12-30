@@ -73,7 +73,8 @@ function afficher() {
   $('panne').hidden = true;
   window.scrollTo(0, 0);
   // L'élément touché vient de disparaître : le focus passe au premier bouton de l'écran au clavier, à son titre sinon.
-  if (!premier) $(ecranMontre).querySelector(auClavier ? 'button' : 'h1').focus({ preventScroll: true });
+  // Au clavier il doit se voir : si ce bouton est plus bas que la fenêtre (téléphone couché), l'écran défile jusqu'à lui.
+  if (!premier) $(ecranMontre).querySelector(auClavier ? 'button' : 'h1').focus({ preventScroll: !auClavier });
   racine.dataset.pret = '1';
 }
 
