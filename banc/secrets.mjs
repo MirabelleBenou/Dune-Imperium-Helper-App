@@ -137,8 +137,7 @@ for (const l of lues) {
     alerter(l, 'motif');
   }
 }
-for (const fichier of new Set(lues.filter((l) => l.binaire).map((l) => l.fichier))) {
-  if (motif) process.stderr.write(`binaire : ${masquer(fichier)} : expression non appliquée\n`);
-}
+const binaires = motif ? new Set(lues.filter((l) => l.binaire).map((l) => l.fichier)) : [];
+for (const fichier of binaires) process.stderr.write(`binaire : ${masquer(fichier)} : expression non appliquée\n`);
 
 process.stdout.write(`secrets: commits=${commits.length} lignes=${lues.length} secrets=${secrets} motif=${motif ? repondent : 'sans'}\n`);

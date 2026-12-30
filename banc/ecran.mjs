@@ -21,7 +21,7 @@ const THEMES = ['jour', 'nuit'];
 const DELAI_PRET = 10000;
 const RELANCES_MAX = 3;
 
-// le compte des relances de lancement : écrit en dernière ligne de la sortie d'erreur, à la fin
+// Le compte des relances de lancement : écrit en dernière ligne de la sortie d'erreur, à la fin
 // de l'exécution quelle qu'en soit l'issue ; la sortie standard n'en dit jamais rien.
 let relances = 0;
 process.on('exit', () => { process.stderr.write(`ecran: relances=${relances}\n`); });
@@ -77,7 +77,7 @@ const serveur = await demarrerServeur(dossier);
 // Chromium du paquet (executablePath et args du paquet). Ses arguments le font tourner en un seul
 // processus : fermer un contexte l'arrête. Chaque rendu lance donc son propre navigateur, qu'il ferme
 // à la fin ; le contexte de chaque rendu est ainsi neuf, stockage vide compris.
-// un lancement en échec se relance (3 relances au plus, sans pause) ; les relances se comptent sur la
+// Un lancement en échec se relance (3 relances au plus, sans pause) ; les relances se comptent sur la
 // sortie d'erreur (« ecran: relances=<n> ») ; BANC_ECHECS_LANCEMENT=<n> simule l'échec des <n> premières tentatives.
 let cheminChromium;
 async function lancer() {
