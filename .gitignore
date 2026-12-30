@@ -1,0 +1,25 @@
+# Secrets — seul .env.example serait suivi, avec des valeurs factices
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Documents de travail : jamais dans ce dépôt
+/lots/
+PROMPT_DEV_*.md
+
+# Livrets et visuels de l'éditeur du jeu : jamais dans ce dépôt
+*.pdf
+
+# Dépendances et caches
+node_modules/
+.npm/
+*.log
+
+# Sorties du banc (captures, mesures)
+banc/sorties/
+
+# Système
+.DS_Store
+Thumbs.db

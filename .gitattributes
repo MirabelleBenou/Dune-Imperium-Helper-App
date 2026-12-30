@@ -1,0 +1,18 @@
+# Hors de l'archive servie (git archive) : l'outillage, les documents de travail
+# et la mécanique GitHub. L'archive d'un commit = le site publié, à l'octet.
+banc/               export-ignore
+lots/               export-ignore
+PROMPT_DEV_*.md     export-ignore
+docs/               export-ignore
+.github/            export-ignore
+.gitignore          export-ignore
+.gitattributes      export-ignore
+
+# Fins de ligne normalisées en LF.
+* text=auto eol=lf
+*.png   binary
+*.jpg   binary
+*.webp  binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary
