@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<!-- Lot v0.1 — la page et ses trois écrans : l'accueil, la mise en place, les réglages. Tous partent cachés ;
+     js/app.js montre celui de la route une fois ses textes posés. -->
+<html lang="fr" data-theme="jour">
+<head>
+<meta charset="utf-8">
+<title>Dune Imperium Helper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d96a2b">
+<script>
+// Le thème, posé avant le premier affichage : l'adresse, puis le réglage gardé, puis l'appareil (la suite est à js/app.js).
+{
+  let theme = new URLSearchParams(location.search).get('theme');
+  if (theme !== 'jour' && theme !== 'nuit') {
+    try { theme = JSON.parse(localStorage.getItem('dih-reglages')).ambiance; } catch (e) { theme = null; }
+  }
+  if (theme !== 'jour' && theme !== 'nuit') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'nuit' : 'jour';
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === 'nuit' ? '#140a16' : '#d96a2b';
+}
+</script>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/federo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<main id="partie" hidden>
+ <div class="ciel" style="--p:.72;--h:.62"><h1>Dune Imperium Helper</h1><i class="astre"></i><svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--dune1)" d="M0 150C160 60 250 40 360 110S620 210 760 90 930 60 1000 100V300H0Z"/><path fill="var(--dune2)" d="M0 230C120 190 250 130 420 170S700 260 1000 150V300H0Z"/><path fill="var(--sable)" d="M0 270C220 210 380 300 620 262S900 230 1000 250V300H0Z"/></svg></div>
+ <div class="bas">
+  <p data-i18n="accueil.accroche"></p>
+  <div><h2 id="lj" data-i18n="accueil.combien"></h2><div class="choix" id="joueurs" role="radiogroup" aria-labelledby="lj"></div></div>
+  <div class="gestes"><button class="plein" id="aller" data-va="#/mise-en-place"></button><button class="nu" id="versreglages" data-va="#/reglages" data-i18n="commun.reglages"></button></div>
+  <p class="pied" data-i18n="accueil.pied"></p>
+ </div>
+</main>
+<main id="table" hidden>
+ <div class="ciel" id="ciel"><div class="barre"><button class="nu" data-retour data-i18n="commun.retour"></button><button class="nu" data-va="#/reglages" data-i18n="commun.reglages"></button></div><i class="astre"></i><svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--dune1)" d="M0 110C160 30 250 20 360 80S620 150 760 50 930 30 1000 70V300H0Z"/><path fill="var(--dune2)" d="M0 150C120 110 250 70 420 105S700 160 1000 85V300H0Z"/><path fill="var(--sable)" d="M0 175C220 130 380 185 620 160S900 135 1000 150V300H0Z"/></svg><div class="etat"><h1 data-i18n="table.titre"></h1><p id="compte" role="status"></p></div></div>
+ <div class="liste" id="liste"></div>
+</main>
+<main id="reglages" hidden>
+ <button class="nu" id="fermer" data-retour data-i18n="commun.retour"></button>
+ <h1 data-i18n="commun.reglages"></h1>
+ <section><h2 id="ll" data-i18n="reglages.langue"></h2><div class="choix" id="langues" role="radiogroup" aria-labelledby="ll"></div></section>
+ <section><h2 id="la" data-i18n="reglages.ambiance"></h2><div class="choix" id="ambiances" role="radiogroup" aria-labelledby="la"></div></section>
+ <section><h2 data-i18n="reglages.sources"></h2><p data-i18n="reglages.sources_detail"></p><ul id="liens"></ul></section>
+ <section><h2 data-i18n="reglages.apropos"></h2><p data-i18n="reglages.apropos_detail"></p><p id="version"></p></section>
+</main>
+</body>
+</html>

@@ -1,0 +1,171 @@
+// Lot v0.1 — le démarrage et les gestes : réglages, langue, thème, routes, partie, data-pret, window.__DIH__,
+// service worker.
+import { chargerDictionnaires, choisirLangue, LANGUES, poserLangue, traduirePage } from './i18n.js';
+import { changerJoueurs, cocher, lire, partieNeuve, toutDecocher } from './sauvegarde.js';
+import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from './stockage.js';
+import { dessinerAccueil, dessinerProgres, dessinerReglages, dessinerTable } from './vues.js';
+
+const $ = (id) => document.getElementById(id);
+const racine = document.documentElement;
+const parametres = new URLSearchParams(location.search);
+const sombre = window.matchMedia('(prefers-color-scheme: dark)');
+
+const AMBIANCES = ['auto', 'jour', 'nuit'];
+const THEMES = ['jour', 'nuit'];
+const COULEURS_BARRE = { jour: '#d96a2b', nuit: '#140a16' }; // les mêmes dans index.html
+
+const parmi = (valeurs, valeur) => (valeurs.includes(valeur) ? valeur : null);
+
+let partie = lirePartie() ?? partieNeuve();
+const reglages = lireReglages();
+// Langue et thème forcés par l'adresse : ils l'emportent sur les réglages sans être enregistrés, jusqu'à ce que
+// l'utilisateur en choisisse un autre à l'écran.
+let langueForcee = parmi(LANGUES, parametres.get('langue'));
+let themeForce = parmi(THEMES, parametres.get('theme'));
+
+const langue = () => langueForcee ?? parmi(LANGUES, reglages.langue) ?? choisirLangue(navigator.language);
+const ambiance = () => parmi(AMBIANCES, reglages.ambiance) ?? 'auto';
+
+// ---- Le thème et la langue -------------------------------------------------------------------------
+
+function appliquerTheme() {
+  const theme = themeForce ?? parmi(THEMES, ambiance()) ?? (sombre.matches ? 'nuit' : 'jour');
+  racine.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = COULEURS_BARRE[theme];
+}
+
+function appliquerLangue() {
+  poserLangue(langue());
+  racine.lang = langue();
+  traduirePage();
+}
+
+// ---- Les écrans ------------------------------------------------------------------------------------
+
+// Les routes sont des ancres ; une route inconnue mène à l'accueil.
+const ACCUEIL = '#/';
+const ECRANS = { [ACCUEIL]: 'partie', '#/mise-en-place': 'table', '#/reglages': 'reglages' };
+const ecranDemande = () => ECRANS[location.hash] ?? 'partie';
+let ecranMontre = null;
+
+function dessiner() {
+  if (ecranMontre === 'partie') dessinerAccueil(partie);
+  else if (ecranMontre === 'table') dessinerTable(partie, langue());
+  else dessinerReglages(langue(), ambiance());
+}
+
+// L'élément qui a le focus le montre-t-il ? Oui quand on se sert du clavier, non au doigt ou à la souris.
+function focusVisible() {
+  try {
+    return document.activeElement.matches(':focus-visible');
+  } catch {
+    return false;
+  }
+}
+
+function afficher() {
+  const auClavier = focusVisible();
+  ecranMontre = ecranDemande();
+  dessiner();
+  for (const ecran of Object.values(ECRANS)) $(ecran).hidden = ecran !== ecranMontre;
+  window.scrollTo(0, 0);
+  // Au clavier, l'élément touché vient de disparaître : le focus passe au premier bouton de l'écran.
+  if (auClavier) $(ecranMontre).querySelector('button').focus({ preventScroll: true });
+  racine.dataset.pret = '1';
+}
+
+// Chaque écran ouvert par un bouton est une entrée de l'historique, qui se souvient qu'on vient d'ici : « Retour » est
+// alors le bouton retour du navigateur. Ouvert par son adresse, il ramène à l'accueil.
+function ouvrir(ancre) {
+  history.pushState({ depuisIci: true }, '', ancre);
+  afficher();
+}
+
+function revenir() {
+  if (history.state?.depuisIci) {
+    history.back();
+    return;
+  }
+  history.replaceState(null, '', ACCUEIL);
+  afficher();
+}
+
+// ---- Les gestes ------------------------------------------------------------------------------------
+
+function garderPartie(nouvelle) {
+  partie = nouvelle;
+  ecrirePartie(partie);
+}
+
+// Lit un état enregistré (déjà décodé), l'enregistre et redessine ; rejette s'il est illisible.
+async function importer(objet) {
+  garderPartie(lire(objet).partie);
+  dessiner();
+}
+
+function ecouter() {
+  window.addEventListener('hashchange', afficher);
+  sombre.addEventListener('change', appliquerTheme);
+
+  $('joueurs').addEventListener('change', (evenement) => {
+    garderPartie(changerJoueurs(partie, Number(evenement.target.value)));
+    dessiner();
+  });
+  $('langues').addEventListener('change', (evenement) => {
+    langueForcee = null;
+    reglages.langue = evenement.target.value;
+    ecrireReglages(reglages);
+    appliquerLangue();
+    dessiner();
+  });
+  $('ambiances').addEventListener('change', (evenement) => {
+    themeForce = null;
+    reglages.ambiance = evenement.target.value;
+    ecrireReglages(reglages);
+    appliquerTheme();
+  });
+  $('liste').addEventListener('change', ({ target }) => {
+    garderPartie(cocher(partie, target.id, target.checked));
+    target.closest('.etape').classList.toggle('faite', target.checked);
+    dessinerProgres(partie);
+  });
+
+  document.addEventListener('click', (evenement) => {
+    const bouton = evenement.target.closest('button');
+    if (bouton === null) return;
+    if (bouton.dataset.va !== undefined) ouvrir(bouton.dataset.va);
+    else if (bouton.dataset.retour !== undefined) revenir();
+    else if (bouton.id === 'remise') {
+      $('confirme').hidden = false;
+      $('oui').focus();
+      bouton.hidden = true;
+    } else if (bouton.id === 'non') {
+      $('remise').hidden = false;
+      $('remise').focus();
+      $('confirme').hidden = true;
+    } else if (bouton.id === 'oui') {
+      garderPartie(toutDecocher(partie));
+      afficher();
+    }
+  });
+}
+
+// ---- Le démarrage ----------------------------------------------------------------------------------
+
+async function demarrer() {
+  // Le navigateur ne rétablit pas l'ancien défilement : chaque écran s'ouvre en haut.
+  history.scrollRestoration = 'manual';
+  appliquerTheme();
+  await chargerDictionnaires();
+  appliquerLangue();
+  ecouter();
+  afficher();
+  window.__DIH__ = { importer };
+}
+demarrer();
+
+if ('serviceWorker' in navigator) {
+  // updateViaCache « none » : les modules que sw.js importe ne passent pas par le cache HTTP.
+  navigator.serviceWorker.register('sw.js', { type: 'module', updateViaCache: 'none' })
+    .catch((erreur) => console.warn('hors ligne indisponible', erreur));
+}
