@@ -21,6 +21,7 @@ export const PRECACHE = [
   'js/i18n.js',
   'js/liens.js',
   'js/precache.js',
+  'js/pwa.js',
   'js/regles.js',
   'js/sauvegarde.js',
   'js/stockage.js',

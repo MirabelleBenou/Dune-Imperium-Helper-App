@@ -35,6 +35,30 @@ function dessinerChoix(id, nom, options, courant) {
 
 const etapesDe = ({ boite, joueurs }) => miseEnPlace({ boite, joueurs });
 
+// Lot v0.2 — la scène du ciel, de 1 à 4, selon la part des étapes cochées : 4 quand toutes le sont, 1 sous le quart,
+// 2 sous les 60 %, 3 sinon.
+export function scene(faites, total) {
+  if (faites === total) return 4;
+  const part = faites / total;
+  if (part < 0.25) return 1;
+  return part < 0.6 ? 2 : 3;
+}
+
+// Lot v0.2 — le sceau d'un groupe : un dessin de la page (index.html), purement décoratif.
+const SVG = 'http://www.w3.org/2000/svg';
+
+function sceau(groupe) {
+  const dessin = document.createElementNS(SVG, 'svg');
+  dessin.setAttribute('aria-hidden', 'true');
+  const reprise = document.createElementNS(SVG, 'use');
+  reprise.setAttribute('href', `#s-${groupe}`);
+  dessin.append(reprise);
+  return el('span', { classe: 'sceau' }, dessin);
+}
+
+// Lot v0.2 — le tableau du panneau final : une copie du <template id="tableau"> de la page.
+const tableau = () => el('div', { classe: 'tableau', 'aria-hidden': 'true' }, $('tableau').content.cloneNode(true));
+
 const lienLivret = (langue, page) => (page === undefined ? LIENS[langue] : `${LIENS[langue]}#page=${page}`);
 
 export function dessinerAccueil(partie) {
@@ -73,13 +97,14 @@ export function dessinerTable(partie, langue) {
   const sections = titresGroupes()
     .map(([groupe, titre]) => [groupe, titre, etapes.filter((etape) => etape.groupe === groupe)])
     .filter(([, , siennes]) => siennes.length > 0)
-    .map(([groupe, titre, siennes]) => el('section', { classe: 'groupe' },
-      el('header', {}, el('h2', { texte: titre }), el('p', { id: `c-${groupe}` })),
+    .map(([groupe, titre, siennes]) => el('section', { classe: 'groupe', id: `g-${groupe}` },
+      el('header', {}, sceau(groupe), el('h2', { texte: titre }), el('p', { id: `c-${groupe}` })),
       el('ol', {}, ...siennes.map((etape) => ligneEtape(etape, partie.faites.includes(etape.id), langue)))));
   $('liste').replaceChildren(
     ...sections,
     el('div', { classe: 'prete', id: 'prete' },
-      el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') })),
+      tableau(),
+      el('div', { classe: 'annonce' }, el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') }))),
     el('p', { style: 'margin-top:20px' }, el('button', { classe: 'nu', id: 'remise', texte: t('table.decocher') })),
     el('div', { id: 'confirme', role: 'group', 'aria-labelledby': 'question' },
       el('p', { id: 'question', style: 'margin-bottom:12px', texte: t('table.confirmer') }),
@@ -89,7 +114,7 @@ export function dessinerTable(partie, langue) {
   dessinerProgres(partie);
 }
 
-// Ce qui bouge à chaque étape cochée : les comptes, l'astre, l'annonce de fin, « Tout décocher ».
+// Ce qui bouge à chaque étape cochée : les comptes, l'astre, la scène du ciel, l'annonce de fin, « Tout décocher ».
 export function dessinerProgres(partie) {
   const etapes = etapesDe(partie);
   const nombreFaites = (liste) => liste.filter((etape) => partie.faites.includes(etape.id)).length;
@@ -103,7 +128,12 @@ export function dessinerProgres(partie) {
     const siennes = etapes.filter((etape) => etape.groupe === groupe);
     const valeurs = { faites: nombreFaites(siennes), total: siennes.length };
     $(`c-${groupe}`).textContent = valeurs.faites === valeurs.total ? t('groupe.fait') : t('groupe.compte', valeurs);
+    $(`g-${groupe}`).classList.toggle('complet', valeurs.faites === valeurs.total);
   }
+  // Lot v0.2 — la scène du ciel.
+  const numero = scene(faites, total);
+  $('ciel').dataset.scene = numero;
+  $('ciel').classList.toggle('fini', numero === 4);
   $('prete').hidden = faites < total;
   $('remise').hidden = faites === 0;
   $('confirme').hidden = true;
@@ -117,4 +147,31 @@ export function dessinerReglages(langue, ambiance) {
   $('liens').replaceChildren(...LANGUES.map((code) => el('li', {},
     el('a', { href: lienLivret(code), target: '_blank', rel: 'noopener', texte: titres[code] }))));
   $('version').textContent = t('reglages.version', { version: VERSION });
+}
+
+// Lot v0.2 — la section « L'application » des réglages : l'état d'installation, et « Installer » quand le navigateur le
+// propose. Un bouton qui disparaît avec le focus le laisse au titre de l'écran.
+export function dessinerInstallation(etat) {
+  const textes = {
+    installee: t('installation.installee'),
+    proposable: t('installation.proposable'),
+    manuelle: t('installation.manuelle'),
+  };
+  $('installation').textContent = textes[etat];
+  const bouton = $('installer');
+  const avaitLeFocus = document.activeElement === bouton;
+  bouton.hidden = etat !== 'proposable';
+  if (bouton.hidden && avaitLeFocus) $('reglages').querySelector('h1').focus({ preventScroll: true });
+}
+
+// Lot v0.2 — la réponse à « Vérifier les mises à jour » ; `issue` à null vide la ligne.
+export function dessinerIssue(issue) {
+  const textes = {
+    verification: t('maj.verification'),
+    a_jour: t('maj.a_jour'),
+    telechargement: t('maj.telechargement'),
+    impossible: t('maj.impossible'),
+    prete: t('maj.prete'),
+  };
+  $('issue').textContent = issue === null ? '' : textes[issue];
 }

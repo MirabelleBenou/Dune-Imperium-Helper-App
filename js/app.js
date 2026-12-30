@@ -1,9 +1,13 @@
 // Lot v0.1 — le démarrage et les gestes : réglages, langue, thème, routes, partie, data-pret, window.__DIH__,
 // service worker.
-import { chargerDictionnaires, choisirLangue, LANGUES, poserLangue, traduirePage } from './i18n.js';
+import { chargerDictionnaires, choisirLangue, LANGUES, poserLangue, t, traduirePage } from './i18n.js';
+// Lot v0.2
+import { ecouterInstallation, etatCourant, installer, surveillerControleur, verifierMisesAJour } from './pwa.js';
 import { changerJoueurs, cocher, lire, partieNeuve, toutDecocher } from './sauvegarde.js';
 import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from './stockage.js';
-import { dessinerAccueil, dessinerProgres, dessinerReglages, dessinerTable } from './vues.js';
+import {
+  dessinerAccueil, dessinerInstallation, dessinerIssue, dessinerProgres, dessinerReglages, dessinerTable,
+} from './vues.js';
 
 const $ = (id) => document.getElementById(id);
 const racine = document.documentElement;
@@ -51,7 +55,12 @@ let ecranMontre = null;
 function dessiner() {
   if (ecranMontre === 'partie') dessinerAccueil(partie);
   else if (ecranMontre === 'table') dessinerTable(partie, langue());
-  else dessinerReglages(langue(), ambiance());
+  else {
+    dessinerReglages(langue(), ambiance());
+    // Lot v0.2
+    dessinerInstallation(etatCourant());
+    dessinerIssue(issue);
+  }
 }
 
 // L'élément qui a le focus le montre-t-il ? Oui quand on se sert du clavier, non au doigt ou à la souris. Un titre ne
@@ -68,6 +77,11 @@ function afficher() {
   const premier = ecranMontre === null;
   const auClavier = focusVisible();
   ecranMontre = ecranDemande();
+  // Lot v0.2 — la réponse à « Vérifier » ne survit pas aux réglages.
+  if (ecranMontre !== 'reglages') {
+    issue = null;
+    dessinerIssue(issue);
+  }
   dessiner();
   for (const ecran of Object.values(ECRANS)) $(ecran).hidden = ecran !== ecranMontre;
   $('panne').hidden = true;
@@ -92,6 +106,60 @@ function revenir() {
   }
   history.replaceState(null, '', ACCUEIL);
   afficher();
+}
+
+// ---- Lot v0.2 — les mises à jour -------------------------------------------------------------------
+
+let neuve = false; // une nouvelle version a pris la main : elle attend un rechargement
+let issue = null; // ce que montrent les réglages sous « Vérifier les mises à jour » ; null : rien
+let verificationEnCours = false;
+
+// Le bandeau ne prend jamais le focus ; #annonce le dit aux lecteurs d'écran.
+function montrerNeuve() {
+  racine.dataset.neuve = '1';
+  $('annonce').textContent = t('maj.prete');
+  $('neuve').hidden = false;
+}
+
+// Appelé quand un nouveau service worker prend la main. Une fois suffit : écarté par « Plus tard », le bandeau ne
+// revient pas de lui-même avant le prochain chargement. Avant le premier écran, c'est demarrer() qui le montre.
+function versionPrete() {
+  if (neuve) return;
+  neuve = true;
+  if (ecranMontre === null) return;
+  montrerNeuve();
+  if (issue !== null) {
+    issue = 'prete';
+    dessinerIssue(issue);
+  }
+}
+
+// « Vérifier les mises à jour ». Une version déjà prête se redit sans rien demander au réseau. Une seule vérification
+// à la fois ; sa réponse ne s'écrit que si elle est encore attendue (les réglages quittés, ou une version devenue
+// prête entre-temps, l'ont rendue sans objet).
+async function verifier() {
+  if (neuve) {
+    montrerNeuve();
+    issue = 'prete';
+    dessinerIssue(issue);
+    return;
+  }
+  issue = 'verification';
+  dessinerIssue(issue);
+  if (verificationEnCours) return;
+  verificationEnCours = true;
+  const reponse = await verifierMisesAJour();
+  verificationEnCours = false;
+  if (issue !== 'verification') return;
+  issue = reponse;
+  dessinerIssue(issue);
+}
+
+// « Plus tard » : le bandeau se retire, le focus passe au titre de l'écran, sans le faire défiler.
+function differer() {
+  $('neuve').hidden = true;
+  delete racine.dataset.neuve;
+  $(ecranMontre).querySelector('h1').focus({ preventScroll: true });
 }
 
 // ---- Les gestes ------------------------------------------------------------------------------------
@@ -139,6 +207,11 @@ function ecouter() {
     if (bouton === null) return;
     if (bouton.dataset.va !== undefined) ouvrir(bouton.dataset.va);
     else if (bouton.dataset.retour !== undefined) revenir();
+    // Lot v0.2 — l'installation et les mises à jour.
+    else if (bouton.id === 'installer') installer();
+    else if (bouton.id === 'verifier') verifier();
+    else if (bouton.id === 'recharger') location.reload();
+    else if (bouton.id === 'plustard') differer();
     else if (bouton.id === 'remise') {
       $('confirme').hidden = false;
       $('oui').focus();
@@ -160,10 +233,16 @@ async function demarrer() {
   // Le navigateur ne rétablit pas l'ancien défilement : chaque écran s'ouvre en haut.
   history.scrollRestoration = 'manual';
   appliquerTheme();
+  // Lot v0.2 — ces deux écoutes se posent avant toute attente : le navigateur peut parler tôt.
+  ecouterInstallation(() => {
+    if (ecranMontre === 'reglages') dessinerInstallation(etatCourant());
+  });
+  surveillerControleur(versionPrete);
   await chargerDictionnaires();
   appliquerLangue();
   ecouter();
   afficher();
+  if (neuve) montrerNeuve(); // Lot v0.2
   window.__DIH__ = { importer };
 }
 // Un échec n'est pas rattrapé ici : index.html l'entend et montre l'écran de repli.

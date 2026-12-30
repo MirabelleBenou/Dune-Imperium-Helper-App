@@ -1,7 +1,7 @@
 // Lot v0.1 — tests du cache hors ligne : son nom suit la version, sa liste est exactement celle des fichiers servis.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { CACHE_NAME, PRECACHE } from '../js/precache.js';
 import { VERSION } from '../js/version.js';
 
@@ -25,4 +25,10 @@ test('PRECACHE est exactement la liste des fichiers à couvrir', () => {
 
 test('le nom du cache suit la version', () => {
   assert.equal(CACHE_NAME, `dih-${VERSION}`);
+});
+
+// Lot v0.2 — les octets de sw.js changent à chaque version : certains navigateurs ne relisent que lui.
+test('sw.js porte la version dans sa première ligne', () => {
+  const [premiere] = readFileSync(new URL('sw.js', RACINE), 'utf8').split('\n');
+  assert.equal(premiere.match(/Version (v\d+(?:\.\d+)+)/)?.[1], VERSION);
 });
