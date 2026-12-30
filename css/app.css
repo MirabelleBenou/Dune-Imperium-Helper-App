@@ -1,4 +1,4 @@
-/* Lot v0.2 — toute la mise en forme : polices, thèmes jour et nuit, le ciel et ses acteurs, les trois écrans. */
+/* Lot v0.3 — toute la mise en forme : polices, thèmes jour et nuit, le ciel et ses acteurs, les quatre écrans. */
 @font-face{font-family:"Alegreya Sans";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:500;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
@@ -242,3 +242,82 @@ html{scroll-padding-top:118px}
 #partie h1{font-size:46px;max-width:none}
 #partie .astre{bottom:calc(16% + (84% - var(--d) - 10px)*var(--h))}
 #partie .o1{--ox:46%;--oy:44%}}
+
+/* L'aide de jeu. --bord : le trait des symboles ; --sceau : le fond sombre des sceaux d'icône, le même jour et nuit */
+:root{--bord:#2a1830;--sceau:#2a1830}
+[data-theme="nuit"]{--bord:#e9d3b8;--sceau:#0e0610}
+.droite{display:flex;gap:20px}
+.clair{min-height:52px;margin-top:16px;padding:8px 22px;border:0;border-radius:4px;background:var(--sur-indigo);color:var(--indigo);font-weight:700;cursor:pointer}
+#aide .dunes{height:58%}
+#aide .ciel{--d:44px;height:126px;position:sticky;top:0;z-index:5}
+#aide .recolte{position:absolute;right:15%;bottom:36%;width:74px;height:37px}
+#aide .astre{left:46%}
+#aide .outils{display:contents}
+.reglette{padding:14px max(18px,4vw) 0;display:grid;gap:16px;max-width:860px}
+#aide h2{font-size:25px}
+#filtres{display:grid;gap:11px}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:4px 13px 4px 8px;border:2px solid var(--trait);border-radius:4px;background:none;font-weight:500;font-size:17px;cursor:pointer}
+.puce svg{width:26px;height:26px;flex:none}
+.puce[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--sur-indigo);font-weight:700}
+#recherche{display:grid;gap:8px}
+#recherche label{font-weight:700}
+#mot{width:100%;max-width:420px;min-height:54px;padding:6px 14px;border:2px solid var(--encre);border-radius:4px;background:none;font-size:19px;-webkit-appearance:none;appearance:none}
+.resultat{padding:16px max(18px,4vw) 48px;max-width:860px}
+#bilan{color:var(--doux)}
+#aide ul{list-style:none;margin:0;padding:0}
+#aide .sceau{background:var(--sceau)}
+#aide .sceau svg{padding:9px;fill:revert;stroke:none;--bord:transparent}
+.regle{display:flex;gap:10px;align-items:start;margin-top:10px;padding:10px 14px;background:var(--creux);border-radius:3px}
+.regle svg{width:24px;height:24px;flex:none}
+.lieu{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:13px;padding:13px 0 14px;border-bottom:1px solid var(--trait)}
+.lieu>svg{width:32px;height:32px;margin-top:2px}
+.tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+#aide h3{margin:0;font-weight:700;font-size:20px;line-height:1.25}
+.combat{display:inline-flex;align-items:center;gap:5px;font-size:16px;color:var(--doux)}
+.combat svg{width:16px;height:16px;align-self:center}
+#aide .tete .page{position:relative;z-index:1;margin-inline-start:auto;font-size:16px;white-space:nowrap;padding:12px 0 12px 8px;margin-block:-12px}
+.rang{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:8px;align-items:start;margin-top:6px}
+.rang .nom{color:var(--doux);font-size:16px;line-height:30px}
+.jetons{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:center}
+.jeton{display:inline-flex;align-items:center;gap:6px;min-height:30px;font-weight:500}
+.jeton>svg{width:28px;height:28px;flex:none}
+.forme{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;font-style:normal}
+.forme svg{position:absolute;inset:0;width:100%;height:100%}
+.forme b{position:relative;font-size:17px;line-height:1;color:#fff}
+.forme.solari b{color:#20141f}
+.forme.epice b{font-size:16px}
+.echange{flex-wrap:wrap}
+.vente{display:flex;flex-wrap:wrap;gap:6px 18px}
+.vente>span{display:inline-flex;align-items:center;gap:5px}
+.aqui{color:var(--doux);font-size:17px}
+.note{margin-top:7px;max-width:38em}
+.symboles li{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px;padding:14px 0;border-bottom:1px solid var(--trait)}
+.symboles .dessins{display:flex;flex-wrap:wrap;gap:4px;align-content:start}
+.symboles .dessins svg{width:50px;height:50px}
+.symboles .large .dessins svg{width:30px;height:30px}
+.symboles p{max-width:38em;margin-top:3px}
+.voir{margin-top:18px}
+.voir a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
+@media(min-width:700px){
+#aide .ciel{height:158px;--d:58px}
+#aide .dunes{height:52%}
+#aide .recolte{width:104px;height:52px}
+#aide h3{font-size:22px}}
+/* Tablette couchée : le choix reste à gauche, les cases défilent à droite */
+@media(min-width:1000px) and (min-height:501px) and (orientation:landscape){
+#aide{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:start}
+#aide .outils{display:block;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
+#aide .ciel{height:34%;min-height:190px;--d:76px;position:relative}
+#aide .dunes{height:46%}
+#aide .recolte{width:130px;height:65px;bottom:26%}
+#aide .etat{padding-bottom:12px}
+.reglette{padding:18px max(18px,4vw)}
+/* Le bandeau de nouvelle version ne couvre pas les filtres */
+html[data-neuve] #aide .outils{height:calc(100vh - 150px);height:calc(100dvh - 150px)}
+.resultat{padding:26px 44px 48px}}
+@media(max-height:500px) and (orientation:landscape){
+#aide .ciel{height:104px;--d:38px}
+#aide .dunes{height:62%}
+#aide .recolte{bottom:46%}
+#aide .etat h1{font-size:24px}}
