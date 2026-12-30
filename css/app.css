@@ -72,6 +72,8 @@ box-shadow:0 0 0 calc(var(--d)*.16) var(--halo),0 0 0 calc(var(--d)*.36) var(--h
 .epice path{fill:var(--epice);animation:luire 5s ease-in-out infinite}
 .epice path+path{animation-delay:-2.5s}
 @keyframes luire{0%,100%{opacity:.15}50%{opacity:.95}}
+/* Les déplacements le long de la crête, en centièmes de la boîte des dunes : calculés sur le tracé de la dune du milieu
+   (index.html). Changer ce tracé demande de les recalculer, comme les --x et --y des acteurs. */
 @keyframes crete-accueil{0%{transform:translate(-62%,26.7%)}10%{transform:translate(-49.6%,26%)}20%{transform:translate(-37.2%,11.9%)}30%{transform:translate(-24.8%,3.2%)}40%{transform:translate(-12.4%,4%)}50%{transform:translate(0%,13.3%)}60%{transform:translate(12.4%,21.3%)}70%{transform:translate(24.8%,21.3%)}80%{transform:translate(37.2%,13.1%)}90%{transform:translate(49.6%,0%)}100%{transform:translate(62%,0%)}}
 @keyframes ver-accueil{0%{transform:translate(-62%,26.7%)}3%{transform:translate(-49.6%,26%)}6%{transform:translate(-37.2%,11.9%)}9%{transform:translate(-24.8%,3.2%)}12%{transform:translate(-12.4%,4%)}15%{transform:translate(0%,13.3%)}18%{transform:translate(12.4%,21.3%)}21%{transform:translate(24.8%,21.3%)}24%{transform:translate(37.2%,13.1%)}27%{transform:translate(49.6%,0%)}30%{transform:translate(62%,0%)}100%{transform:translate(62%,0%)}}
 @keyframes crete-table{0%{transform:translate(-62%,0%)}10%{transform:translate(-49.6%,-0.7%)}20%{transform:translate(-37.2%,-12.9%)}30%{transform:translate(-24.8%,-19.1%)}40%{transform:translate(-12.4%,-17.4%)}50%{transform:translate(0%,-9.7%)}60%{transform:translate(12.4%,-4.8%)}70%{transform:translate(24.8%,-5.9%)}80%{transform:translate(37.2%,-12.5%)}90%{transform:translate(49.6%,-21.7%)}100%{transform:translate(62%,-21.7%)}}
@@ -107,6 +109,9 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 /* La journée en quatre scènes : la caravane, la récolte, la troupe, le ver */
 #ciel .acteur{opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
 #ciel[data-scene="1"] .sc1,#ciel[data-scene="2"] .sc2,#ciel[data-scene="3"] .sc3,#ciel[data-scene="4"] .sc4{opacity:1;visibility:visible;transition:opacity 1.2s}
+/* Hors de sa scène, rien ne tourne */
+#ciel .acteur,#ciel .acteur *{animation-play-state:paused}
+#ciel[data-scene="1"] .sc1,#ciel[data-scene="1"] .sc1 *,#ciel[data-scene="2"] .sc2,#ciel[data-scene="2"] .sc2 *,#ciel[data-scene="3"] .sc3,#ciel[data-scene="3"] .sc3 *,#ciel[data-scene="4"] .sc4,#ciel[data-scene="4"] .sc4 *{animation-play-state:running}
 #ciel[data-scene="4"] .moisson{transform:translate(calc(var(--x)*1cqw - 50%),calc(var(--y)*1cqh - 86%)) rotate(-9deg)}
 @keyframes marche-accueil{0%{transform:translate(calc(-6.0cqw - 50%),calc(76.7cqh - 94%))}5%{transform:translate(calc(-0.4cqw - 50%),calc(76.7cqh - 94%))}10%{transform:translate(calc(5.2cqw - 50%),calc(70.9cqh - 94%))}15%{transform:translate(calc(10.8cqw - 50%),calc(64.5cqh - 94%))}20%{transform:translate(calc(16.4cqw - 50%),calc(58.7cqh - 94%))}25%{transform:translate(calc(22.0cqw - 50%),calc(54.7cqh - 94%))}30%{transform:translate(calc(27.6cqw - 50%),calc(52.6cqh - 94%))}35%{transform:translate(calc(33.2cqw - 50%),calc(52.5cqh - 94%))}40%{transform:translate(calc(38.8cqw - 50%),calc(54.5cqh - 94%))}45%{transform:translate(calc(44.4cqw - 50%),calc(58.7cqh - 94%))}50%{transform:translate(calc(50.0cqw - 50%),calc(63.2cqh - 94%))}55%{transform:translate(calc(55.6cqw - 50%),calc(67.6cqh - 94%))}60%{transform:translate(calc(61.2cqw - 50%),calc(70.6cqh - 94%))}65%{transform:translate(calc(66.8cqw - 50%),calc(72.2cqh - 94%))}70%{transform:translate(calc(72.4cqw - 50%),calc(71.9cqh - 94%))}75%{transform:translate(calc(78.0cqw - 50%),calc(69.7cqh - 94%))}80%{transform:translate(calc(83.6cqw - 50%),calc(66.7cqh - 94%))}85%{transform:translate(calc(89.2cqw - 50%),calc(61.4cqh - 94%))}90%{transform:translate(calc(94.8cqw - 50%),calc(56.3cqh - 94%))}95%{transform:translate(calc(100.4cqw - 50%),calc(50.0cqh - 94%))}100%{transform:translate(calc(106.0cqw - 50%),calc(50.0cqh - 94%))}}
 @keyframes marche-table{0%{transform:translate(calc(-6.0cqw - 50%),calc(50.0cqh - 94%))}5%{transform:translate(calc(-0.4cqw - 50%),calc(50.0cqh - 94%))}10%{transform:translate(calc(5.2cqw - 50%),calc(44.6cqh - 94%))}15%{transform:translate(calc(10.8cqw - 50%),calc(39.1cqh - 94%))}20%{transform:translate(calc(16.4cqw - 50%),calc(34.6cqh - 94%))}25%{transform:translate(calc(22.0cqw - 50%),calc(31.8cqh - 94%))}30%{transform:translate(calc(27.6cqw - 50%),calc(30.6cqh - 94%))}35%{transform:translate(calc(33.2cqw - 50%),calc(31.0cqh - 94%))}40%{transform:translate(calc(38.8cqw - 50%),calc(33.1cqh - 94%))}45%{transform:translate(calc(44.4cqw - 50%),calc(36.7cqh - 94%))}50%{transform:translate(calc(50.0cqw - 50%),calc(40.2cqh - 94%))}55%{transform:translate(calc(55.6cqw - 50%),calc(43.2cqh - 94%))}60%{transform:translate(calc(61.2cqw - 50%),calc(44.9cqh - 94%))}65%{transform:translate(calc(66.8cqw - 50%),calc(45.4cqh - 94%))}70%{transform:translate(calc(72.4cqw - 50%),calc(44.7cqh - 94%))}75%{transform:translate(calc(78.0cqw - 50%),calc(42.7cqh - 94%))}80%{transform:translate(calc(83.6cqw - 50%),calc(40.2cqh - 94%))}85%{transform:translate(calc(89.2cqw - 50%),calc(36.3cqh - 94%))}90%{transform:translate(calc(94.8cqw - 50%),calc(32.7cqh - 94%))}95%{transform:translate(calc(100.4cqw - 50%),calc(28.3cqh - 94%))}100%{transform:translate(calc(106.0cqw - 50%),calc(28.3cqh - 94%))}}
@@ -158,8 +163,7 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 .pile span b{display:inline;font-size:18px;padding:0}
 /* Le panneau final : un cadre à degrés, un tableau, l'annonce */
 .prete{--pas:7px;margin-top:36px;background:var(--indigo);color:var(--sur-indigo);padding:calc(var(--pas)*2);clip-path:polygon(calc(var(--pas)*2) 0,calc(100% - var(--pas)*2) 0,calc(100% - var(--pas)*2) var(--pas),calc(100% - var(--pas)) var(--pas),calc(100% - var(--pas)) calc(var(--pas)*2),100% calc(var(--pas)*2),100% calc(100% - var(--pas)*2),calc(100% - var(--pas)) calc(100% - var(--pas)*2),calc(100% - var(--pas)) calc(100% - var(--pas)),calc(100% - var(--pas)*2) calc(100% - var(--pas)),calc(100% - var(--pas)*2) 100%,calc(var(--pas)*2) 100%,calc(var(--pas)*2) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)*2),0 calc(100% - var(--pas)*2),0 calc(var(--pas)*2),var(--pas) calc(var(--pas)*2),var(--pas) var(--pas),calc(var(--pas)*2) var(--pas))}
-.tableau svg{display:block;width:100%}
-.tableau>svg{aspect-ratio:2/1}
+.tableau>svg{display:block;width:100%;aspect-ratio:2/1}
 .t-nuit{display:none}
 [data-theme="nuit"] .t-nuit{display:block}
 .annonce{padding:20px 12px 12px}
@@ -175,7 +179,6 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 
 #application{display:grid;gap:14px;justify-items:start}
 #application h2{margin:0}
-#issue:empty{display:none}
 #table .epice{bottom:17px}
 /* Sur téléphone, la crête monte un peu : personne ne marche sur le titre */
 @media(max-width:699px){#table .dunes{height:56%}}
@@ -187,7 +190,9 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 #partie .o2{--ox:52%;--oy:50%}
 #partie svg.citadelle{height:25%;bottom:14%;left:54%}
 #partie .passage svg{transform:scale(1.7,.78);transform-origin:50% 40%}
-html[data-neuve] body{padding-bottom:140px}
+/* Le bandeau couvre le bas : la page se prolonge d'autant, et le focus s'arrête au-dessus */
+html[data-neuve]{scroll-padding-bottom:170px}
+html[data-neuve] body{padding-bottom:160px}
 /* Lu par les lecteurs d'écran, jamais montré */
 .lu{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 

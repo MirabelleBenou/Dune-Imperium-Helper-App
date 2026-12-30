@@ -19,6 +19,9 @@ export function issueVerification({ priseEnCharge, enLigne, erreur, nouvelle }) 
 
 const MODES_AUTONOMES = ['standalone', 'fullscreen', 'minimal-ui'];
 
+// Au-delà, une vérification restée sans réponse vaut « impossible ».
+const DELAI_VERIFICATION = 15000;
+
 let evenementGarde = null;
 let installeeSignalee = false;
 let surChangementEtat = () => {};
@@ -56,13 +59,16 @@ export function ecouterInstallation(rappel) {
   });
 }
 
-// Le bouton « Installer » : propose l'installation, puis oublie l'événement (il ne sert qu'une fois).
+// Le bouton « Installer » : propose l'installation, puis oublie l'événement (il ne sert qu'une fois). Acceptée,
+// l'application est tenue pour installée sans attendre « appinstalled ».
 export async function installer() {
   const evenement = evenementGarde;
   if (evenement === null) return;
   evenementGarde = null;
   try {
-    await evenement.prompt();
+    // Selon le navigateur, la réponse vient de prompt() ou de userChoice.
+    const choix = (await evenement.prompt()) ?? (await evenement.userChoice);
+    if (choix?.outcome === 'accepted') installeeSignalee = true;
   } catch {
     // la proposition a échoué : l'état repasse à « manuelle »
   }
@@ -80,26 +86,54 @@ export function surveillerControleur(surNouvelleVersion) {
   });
 }
 
-// « Vérifier les mises à jour » : rend l'issue (« impossible », « telechargement » ou « a_jour »).
+// Suit l'installation de la version trouvée : `surEchec` si elle est abandonnée sans avoir jamais été prête.
+function suivreInstallation(travailleur, surEchec) {
+  let prete = false;
+  travailleur.addEventListener('statechange', () => {
+    if (travailleur.state === 'activating' || travailleur.state === 'activated') prete = true;
+    else if (travailleur.state === 'redundant' && !prete) surEchec();
+  });
+}
+
+// « Vérifier les mises à jour » : rend l'issue (« impossible », « telechargement » ou « a_jour »), « impossible »
+// aussi quand rien ne répond dans le délai. `surEchec` est appelé si le téléchargement annoncé échoue ensuite.
 // On n'appelle update() ni sans service worker inscrit, ni hors ligne.
-export async function verifierMisesAJour() {
-  let inscription = null;
-  try {
-    if (navigator.serviceWorker) inscription = (await navigator.serviceWorker.getRegistration()) ?? null;
-  } catch {
-    inscription = null;
-  }
-  const priseEnCharge = inscription !== null;
-  const enLigne = navigator.onLine;
-  let erreur = false;
-  let nouvelle = false;
-  if (priseEnCharge && enLigne) {
+export async function verifierMisesAJour({ delai = DELAI_VERIFICATION, surEchec = () => {} } = {}) {
+  let depassee = false;
+  let minuterie;
+  const terme = new Promise((fini) => {
+    minuterie = setTimeout(() => {
+      depassee = true;
+      fini('impossible');
+    }, delai);
+  });
+  const chercher = async () => {
+    let inscription = null;
     try {
-      await inscription.update();
-      nouvelle = Boolean(inscription.installing || inscription.waiting);
+      if (navigator.serviceWorker) inscription = (await navigator.serviceWorker.getRegistration()) ?? null;
     } catch {
-      erreur = true;
+      inscription = null;
     }
+    const priseEnCharge = inscription !== null;
+    const enLigne = navigator.onLine;
+    let erreur = false;
+    let nouvelle = false;
+    if (priseEnCharge && enLigne) {
+      try {
+        await inscription.update();
+        const trouvee = inscription.installing || inscription.waiting;
+        nouvelle = Boolean(trouvee);
+        // Une réponse arrivée après le terme ne s'affiche plus : rien n'est à suivre.
+        if (trouvee && !depassee) suivreInstallation(trouvee, surEchec);
+      } catch {
+        erreur = true;
+      }
+    }
+    return issueVerification({ priseEnCharge, enLigne, erreur, nouvelle });
+  };
+  try {
+    return await Promise.race([chercher(), terme]);
+  } finally {
+    clearTimeout(minuterie);
   }
-  return issueVerification({ priseEnCharge, enLigne, erreur, nouvelle });
 }

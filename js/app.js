@@ -42,6 +42,8 @@ function appliquerLangue() {
   poserLangue(langue());
   racine.lang = langue();
   traduirePage();
+  // Lot v0.2 — l'annonce d'un bandeau affiché suit la langue.
+  if (!$('neuve').hidden) $('annonce').textContent = t('maj.prete');
 }
 
 // ---- Les écrans ------------------------------------------------------------------------------------
@@ -121,17 +123,28 @@ function montrerNeuve() {
   $('neuve').hidden = false;
 }
 
-// Appelé quand un nouveau service worker prend la main. Une fois suffit : écarté par « Plus tard », le bandeau ne
-// revient pas de lui-même avant le prochain chargement. Avant le premier écran, c'est demarrer() qui le montre.
-function versionPrete() {
-  if (neuve) return;
-  neuve = true;
-  if (ecranMontre === null) return;
+// Une version prête se dit par le bandeau, et sous « Vérifier » quand les réglages sont affichés.
+function annoncerNeuve() {
   montrerNeuve();
-  if (issue !== null) {
+  if (ecranMontre === 'reglages') {
     issue = 'prete';
     dessinerIssue(issue);
   }
+}
+
+// Appelé quand un nouveau service worker prend la main. Une fois suffit : écarté par « Plus tard », le bandeau ne
+// revient pas de lui-même avant le prochain chargement. Avant le premier écran, c'est demarrer() qui l'annonce.
+function versionPrete() {
+  if (neuve) return;
+  neuve = true;
+  if (ecranMontre !== null) annoncerNeuve();
+}
+
+// Le téléchargement annoncé a échoué : « se télécharge » ne reste pas à l'écran.
+function installationEchouee() {
+  if (issue !== 'telechargement') return;
+  issue = 'impossible';
+  dessinerIssue(issue);
 }
 
 // « Vérifier les mises à jour ». Une version déjà prête se redit sans rien demander au réseau. Une seule vérification
@@ -139,16 +152,14 @@ function versionPrete() {
 // prête entre-temps, l'ont rendue sans objet).
 async function verifier() {
   if (neuve) {
-    montrerNeuve();
-    issue = 'prete';
-    dessinerIssue(issue);
+    annoncerNeuve();
     return;
   }
   issue = 'verification';
   dessinerIssue(issue);
   if (verificationEnCours) return;
   verificationEnCours = true;
-  const reponse = await verifierMisesAJour();
+  const reponse = await verifierMisesAJour({ surEchec: installationEchouee });
   verificationEnCours = false;
   if (issue !== 'verification') return;
   issue = reponse;
@@ -158,6 +169,7 @@ async function verifier() {
 // « Plus tard » : le bandeau se retire, le focus passe au titre de l'écran, sans le faire défiler.
 function differer() {
   $('neuve').hidden = true;
+  $('annonce').textContent = '';
   delete racine.dataset.neuve;
   $(ecranMontre).querySelector('h1').focus({ preventScroll: true });
 }
@@ -242,7 +254,7 @@ async function demarrer() {
   appliquerLangue();
   ecouter();
   afficher();
-  if (neuve) montrerNeuve(); // Lot v0.2
+  if (neuve) annoncerNeuve(); // Lot v0.2
   window.__DIH__ = { importer };
 }
 // Un échec n'est pas rattrapé ici : index.html l'entend et montre l'écran de repli.
