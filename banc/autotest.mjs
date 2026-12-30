@@ -3,6 +3,7 @@
 // un seul défaut planté (D1 à D16), et vérifie que la mesure visée bouge comme attendu, et elle seule.
 // D17 et D18 : les liens déclarés de js/liens.js (LIENS) ne comptent pas dans « externes », ailleurs si.
 // D19 à D25 : les données de règles et les combinaisons ; D26 : les secrets, sur des dépôts git d'essai.
+// K01 et suivants : un contrôle par cause, sans rendu d'écran.
 // Usage : node banc/autotest.mjs [--sortie <dossier>]   (captures de l'essai sain ; défaut banc/sorties/autotest)
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -118,8 +119,9 @@ try {
     /manquantes=0 orphelines=0 inconnues=0$/.test(L.i18n) && entier(L.i18n, 'fr') >= 3 && entier(L.i18n, 'en') >= 3, L.i18n);
   verifier('sain', 'regles : sans_source=0 sans_texte=0 doublons=0, au moins 4 données et une non précisée',
     /sans_source=0 sans_texte=0 doublons=0 /.test(L.regles) && entier(L.regles, 'donnees') >= 4 && entier(L.regles, 'non_precisees') >= 1, L.regles);
-  const mc = /^combinaisons: total=(\d+) permises=(\d+) abouties=(\d+) refusees=(\d+) reference=(\d+)\/(\d+)$/.exec(L.combinaisons);
-  const [total_, permises, abouties, refusees, tenues, referencees] = mc ? mc.slice(1).map(Number) : [];
+  const mc = /^combinaisons: total=(\d+) permises=(\d+) abouties=(\d+) refusees=(\d+) indecises=(\d+) reference=(\d+)\/(\d+) couverture=(\d+)\/(\d+)$/.exec(L.combinaisons);
+  const [total_, permises, abouties, refusees, indecises, tenues, referencees, couvertes, valeurs] = mc ? mc.slice(1).map(Number) : [];
+  verifier('sain', 'combinaisons : indecises=0, couverture complète', indecises === 0 && couvertes === valeurs && valeurs >= 1, L.combinaisons);
   verifier('sain', 'combinaisons : abouties = permises, refusees = total - permises, au moins une de chaque',
     !!mc && abouties === permises && refusees === total_ - permises && permises >= 1 && refusees >= 1, L.combinaisons);
   const pieces = readdirSync(sain.combinaisons).map((f) => JSON.parse(readFileSync(join(sain.combinaisons, f), 'utf8')));
@@ -334,94 +336,59 @@ try {
     const juste = JSON.parse(readFileSync(join(c.combinaisons, 'verger-brumes-a-deux.json'), 'utf8'));
     writeFileSync(join(c.combinaisons, 'ordre-inverse.json'), JSON.stringify({ ...juste, etapes: [...juste.etapes].reverse() }));
     const mesure = parLigne(rituel(c));
-    const attendue = lignesSaines.combinaisons.replace(/reference=(\d+)\/(\d+)$/, (_, a, b) => `reference=${a}/${+b + 1}`);
+    const attendue = lignesSaines.combinaisons.replace(/reference=(\d+)\/(\d+)/, (_, a, b) => `reference=${a}/${+b + 1}`);
     verifier('D25', 'une référence à l\'ordre inversé : reference total +1, tenues inchangées',
       mesure.combinaisons === attendue, `${lignesSaines.combinaisons} -> ${mesure.combinaisons}`);
     const bougees = Object.keys(lignesSaines).filter((k) => k !== 'combinaisons' && mesure[k] !== lignesSaines[k]);
     verifier('D25', 'seule cette ligne a bougé', bougees.length === 0, bougees.length === 0 ? 'aucune autre' : bougees.join(', '));
   }
 
-  // ---- Les règles aux bords : ce que les deux lignes disent quand le module est absent ou fautif -----
-  {
-    const sans = copier('regles-absentes');
-    rmSync(join(sans.app, 'js/regles.js'));
-    const absentes = parLigne(rituel(sans));
-    verifier('regles', 'sans js/regles.js : regles et combinaisons absentes',
-      absentes.regles === 'regles: absentes' && absentes.combinaisons === 'combinaisons: absentes', `${absentes.regles} | ${absentes.combinaisons}`);
-
-    const casse = copier('regles-illisibles');
-    appendFileSync(join(casse.app, 'js/regles.js'), '\nconst = ;\n');
-    const illisibles = parLigne(rituel(casse));
-    verifier('regles', 'un js/regles.js qui ne se charge pas n\'est pas dit absent : tout à zéro',
-      illisibles.regles === 'regles: donnees=0 sans_source=0 sans_texte=0 doublons=0 non_precisees=0'
-      && illisibles.combinaisons === 'combinaisons: total=0 permises=0 abouties=0 refusees=0 reference=0/3', `${illisibles.regles} | ${illisibles.combinaisons}`);
-
-    const contraire = copier('regles-contradictoire');
-    remplacer(contraire, 'js/regles.js', 'nonPrecise: true,', "nonPrecise: true,\n    sources: [{ livret: 'verger', page: 1 }],");
-    appendFileSync(join(contraire.app, 'js/regles.js'), "\nDONNEES.push({ texte: { fr: 'Sans nom.', en: 'No name.' }, nonPrecise: true });\n");
-    const mesure = parLigne(rituel(contraire));
-    const attendue = ajuster(lignesSaines.regles, { sans_source: 1, donnees: 1, doublons: 1, non_precisees: 1 });
-    verifier('regles', 'nonPrecise avec des sources compte dans sans_source ; une donnée sans id, dans doublons',
-      mesure.regles === attendue, mesure.regles);
-
-    const leve = copier('regles-exceptions');
-    remplacer(leve, 'js/regles.js', 'export function permise(c) {\n', "export function permise(c) {\n"
-      + "  if (c.boite === 'verger' && !c.brumes && c.joueurs === 4) throw new Error('plantée');\n"
-      + "  if (c.boite === 'verger' && !c.brumes && c.joueurs === 3) return Promise.reject(new Error('plantée'));\n");
-    const r = essayer('rituel.mjs', argumentsRituel(leve));
-    const attendues = ajuster(lignesSaines.combinaisons, { permises: -2, abouties: -2, refusees: 1 });
-    verifier('regles', 'une exception ou une promesse rejetée dans permise() : la mesure se fait, sans les compter permises',
-      r.code === 0 && parLigne(r.sortie).combinaisons === attendues, `code=${r.code} ${parLigne(r.sortie).combinaisons}`);
-
-    const vaste = copier('regles-trop');
-    remplacer(vaste, 'js/regles.js', 'joueurs: [2, 3, 4],', 'joueurs: Array.from({ length: 60000 }, (_, i) => i),');
-    const v = essayer('rituel.mjs', argumentsRituel(vaste));
-    verifier('regles', 'plus de 200000 combinaisons : arrêt, code 2, avec la raison',
-      v.code === 2 && v.sortie === '' && v.erreur.includes('240000 combinaisons'), `code=${v.code}`);
-  }
-
   // ---- D26 : les secrets, sur des dépôts git d'essai -------------------------------------------------
+  const envGit = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
+  const gitDans = (dossier, ...arguments_) => {
+    const r = spawnSync('git', ['-C', dossier, '-c', 'user.name=Essai', '-c', 'user.email=essai@exemple.invalid',
+      '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...arguments_], { encoding: 'utf8', env: envGit });
+    if (r.status !== 0) throw new Error(`git ${arguments_[0]} : ${(r.stderr || '').trim()}`);
+    return r.stdout.trim();
+  };
+  // Un commit : les fichiers donnés (null = retiré), puis le message.
+  const commettre = (dossier, fichiers, message) => {
+    for (const [chemin, contenu] of Object.entries(fichiers)) {
+      if (contenu === null) rmSync(join(dossier, chemin));
+      else writeFileSync(join(dossier, chemin), contenu);
+    }
+    gitDans(dossier, 'add', '-A');
+    gitDans(dossier, 'commit', '--quiet', '--allow-empty', '-m', message);
+    return gitDans(dossier, 'rev-parse', 'HEAD');
+  };
+  const depot = (nom) => {
+    const dossier = join(racine, nom);
+    mkdirSync(dossier);
+    gitDans(dossier, 'init', '--quiet', '--initial-branch=main');
+    return { dossier, base: commettre(dossier, { 'notes.txt': 'Première ligne.\n' }, 'Base') };
+  };
+  const secrets = (dossier, base, ...options) => essayer('secrets.mjs', [dossier, base, ...options]);
+  const compte = (r, champ) => entier(r.sortie, champ);
+  const code2 = (r, raison) => r.code === 2 && r.sortie === '' && r.erreur.includes(raison);
+
+  // Les faux secrets s'assemblent ici : aucun n'est écrit entier dans un fichier du banc.
+  const coller = (...morceaux) => morceaux.join('');
+  const V = coller('a1B2', 'c3D4', 'e5F6', 'g7H8', 'i9J0');
+  const faux = {
+    'clé AWS': coller('AK', 'IA', 'Z'.repeat(16)),
+    'jeton GitHub': coller('gh', 'p_', 'a1'.repeat(18)),
+    'jeton GitLab': coller('glp', 'at-', 'b2'.repeat(10)),
+    'clé Anthropic': coller('sk', '-ant-', 'b2'.repeat(20)),
+    'clé OpenAI': coller('sk', '-proj-', 'c3'.repeat(20)),
+    'clé Google': coller('AI', 'za', 'd'.repeat(35)),
+    'jeton Slack': coller('xo', 'xb-', '1234567890-abcdef'),
+    'clé privée PEM': coller('-----BEGIN ', 'RSA PRIVATE', ' KEY-----'),
+    'jeton Bearer': coller('Bear', 'er ', V),
+    'identifiants dans une adresse': coller('https:', '//nom:', V, '@hote/'),
+    'mot de passe, secret, jeton ou clé d’API affecté': coller('pass', 'word = "', V, '"'),
+  };
+  const discret = (r) => [...Object.values(faux), V].every((v) => !r.erreur.includes(v) && !r.sortie.includes(v));
   {
-    const envGit = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
-    const gitDans = (dossier, ...arguments_) => {
-      const r = spawnSync('git', ['-C', dossier, '-c', 'user.name=Essai', '-c', 'user.email=essai@exemple.invalid',
-        '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...arguments_], { encoding: 'utf8', env: envGit });
-      if (r.status !== 0) throw new Error(`git ${arguments_[0]} : ${(r.stderr || '').trim()}`);
-      return r.stdout.trim();
-    };
-    // Un commit : les fichiers donnés (null = retiré), puis le message.
-    const commettre = (dossier, fichiers, message) => {
-      for (const [chemin, texte] of Object.entries(fichiers)) {
-        if (texte === null) rmSync(join(dossier, chemin));
-        else writeFileSync(join(dossier, chemin), texte);
-      }
-      gitDans(dossier, 'add', '-A');
-      gitDans(dossier, 'commit', '--quiet', '--allow-empty', '-m', message);
-      return gitDans(dossier, 'rev-parse', 'HEAD');
-    };
-    const depot = (nom) => {
-      const dossier = join(racine, nom);
-      mkdirSync(dossier);
-      gitDans(dossier, 'init', '--quiet', '--initial-branch=main');
-      return { dossier, base: commettre(dossier, { 'notes.txt': 'Première ligne.\n' }, 'Base') };
-    };
-    const secrets = (dossier, base, ...options) => essayer('secrets.mjs', [dossier, base, ...options]);
-    const compte = (r, champ) => entier(r.sortie, champ);
-
-    // Les faux secrets s'assemblent ici : aucun n'est écrit entier dans un fichier du banc.
-    const faux = {
-      'clé AWS': ['AK', 'IA', 'Z'.repeat(16)].join(''),
-      'jeton GitHub': ['gh', 'p_', 'a1'.repeat(18)].join(''),
-      'clé Anthropic': ['sk', '-ant-', 'b2'.repeat(20)].join(''),
-      'clé OpenAI': ['sk', '-proj-', 'c3'.repeat(20)].join(''),
-      'clé Google': ['AI', 'za', 'd'.repeat(35)].join(''),
-      'jeton Slack': ['xo', 'xb-', '1234567890-abcdef'].join(''),
-      'clé privée PEM': ['-----BEGIN ', 'RSA PRIVATE', ' KEY-----'].join(''),
-      'mot de passe, secret, jeton ou clé d’API affecté': ['pass', 'word = "', 'e'.repeat(12), '"'].join(''),
-    };
-    const AFFECTE = faux['mot de passe, secret, jeton ou clé d’API affecté'];
-    const discret = (r) => Object.values(faux).every((v) => !r.erreur.includes(v) && !r.sortie.includes(v));
-
     const sainGit = depot('git-sain');
     commettre(sainGit.dossier, { 'notes.txt': 'Première ligne.\nSeconde ligne.\n' }, 'Ajout');
     const avantGit = empreinteDossier(sainGit.dossier);
@@ -431,7 +398,7 @@ try {
     verifier('D26', 'le clone n\'est pas modifié', empreinteDossier(sainGit.dossier) === avantGit);
 
     const ajoute = depot('git-ajoute');
-    const sha1 = commettre(ajoute.dossier, { 'reglage.txt': `${AFFECTE}\n` }, 'Réglage');
+    const sha1 = commettre(ajoute.dossier, { 'reglage.txt': `${faux['mot de passe, secret, jeton ou clé d’API affecté']}\n` }, 'Réglage');
     const a = secrets(ajoute.dossier, ajoute.base);
     verifier('D26', 'un secret ajouté : secrets >= 1, dit par le diff et le commit, sans la valeur',
       a.code === 0 && compte(a, 'secrets') >= 1 && a.erreur.includes('alerte : diff reglage.txt : ')
@@ -451,18 +418,6 @@ try {
     verifier('D26', 'un secret dans un message de commit : secrets >= 1',
       m.code === 0 && compte(m, 'secrets') >= 1 && m.erreur.includes('alerte : message ') && discret(m), m.sortie.trim());
 
-    const tous = depot('git-genres');
-    commettre(tous.dossier, { 'liste.txt': `${Object.values(faux).join('\n')}\n` }, 'Liste');
-    const g = secrets(tous.dossier, tous.base);
-    verifier('D26', 'chaque genre de secret est reconnu',
-      compte(g, 'secrets') === 2 * Object.keys(faux).length && Object.keys(faux).every((genre) => g.erreur.includes(` : ${genre}\n`)) && discret(g),
-      g.sortie.trim());
-
-    const cache = depot('git-binaire');
-    commettre(cache.dossier, { '.gitattributes': '*.dat binary\n', 'a.dat': `${faux['clé AWS']}\n`, 'b.bin': `\0\n${faux['clé Google']}\n` }, 'Binaires');
-    const h = secrets(cache.dossier, cache.base);
-    verifier('D26', 'un attribut « binary » ou un octet nul ne cache pas un secret', compte(h, 'secrets') === 4 && discret(h), h.sortie.trim());
-
     const avecMotif = depot('git-motif');
     commettre(avecMotif.dossier, { 'notes.txt': 'Première ligne.\nUn zanzibar.\n' }, 'Ajout');
     const oui = secrets(avecMotif.dossier, avecMotif.base, '--motif', 'zanzibar');
@@ -471,7 +426,6 @@ try {
       compte(oui, 'motif') >= 1 && compte(casse, 'motif') === 0 && compte(oui, 'secrets') === 0 && !oui.erreur.includes('zanzibar'),
       `${oui.sortie.trim()} | autre casse ${casse.sortie.trim()}`);
 
-    const code2 = (r, raison) => r.code === 2 && r.sortie === '' && r.erreur.includes(raison);
     const inconnue = secrets(sainGit.dossier, '0123456789012345678901234567890123456789');
     verifier('D26', 'une base inconnue : code 2', code2(inconnue, 'base inconnue'), `code=${inconnue.code}`);
     const aparte = depot('git-aparte');
@@ -494,7 +448,7 @@ try {
     commettre(peu, { 'plus.txt': 'Une ligne.\n' }, 'Plus');
     const une = secrets(peu, tete);
     verifier('D26', 'clone peu profond : le commit de tête n\'est pas relu, seuls les commits suivants le sont',
-      rien.sortie === 'secrets: commits=0 lignes=0 secrets=0 motif=sans\n' && une.sortie === 'secrets: commits=1 lignes=3 secrets=0 motif=sans\n',
+      rien.sortie === 'secrets: commits=0 lignes=0 secrets=0 motif=sans\n' && une.sortie === 'secrets: commits=1 lignes=5 secrets=0 motif=sans\n',
       `${rien.sortie.trim()} | ${une.sortie.trim()}`);
 
     // Un commit à lire dont les parents manquent (fusion d'une branche tronquée) : refus, pas de relecture.
@@ -507,6 +461,271 @@ try {
     writeFileSync(join(tronque.dossier, '.git', 'shallow'), `${cote}\n`);
     const t2 = secrets(tronque.dossier, b1);
     verifier('D26', 'un commit à lire aux parents manquants : code 2', code2(t2, 'historique tronqué'), `code=${t2.code}`);
+  }
+
+  // ---- Les causes des règles : une copie neuve par cause, la ligne visée entière est comparée --------
+  {
+    const cause = (id, nom, planter, cible, attendue, environnement) => {
+      const c = copier(id);
+      planter(c);
+      const r = spawnSync(process.execPath, [join(BANC, 'rituel.mjs'), ...argumentsRituel(c)],
+        { encoding: 'utf8', timeout: 600000, env: { ...process.env, ...environnement } });
+      const mesure = parLigne(r.stdout ?? '')[cible];
+      verifier(id, nom, r.status === 0 && mesure === attendue(lignesSaines[cible]), mesure ?? `code=${r.status}`);
+      return r.stderr ?? '';
+    };
+    const regles = (avant, apres) => (c) => remplacer(c, 'js/regles.js', avant, apres);
+    const ajouter = (code) => (c) => appendFileSync(join(c.app, 'js/regles.js'), `\n${code}\n`);
+    const PANIERS = "sources: [{ livret: 'verger', page: 4 }],";
+    const UNE_SOURCE_FAUSSE = (l) => ajuster(l, { sans_source: 1 });
+
+    cause('K01', 'livret inconnu', regles("{ livret: 'verger', page: 4 }", "{ livret: 'inconnu', page: 4 }"), 'regles', UNE_SOURCE_FAUSSE);
+    cause('K02', 'page 0', regles("{ livret: 'verger', page: 4 }", "{ livret: 'verger', page: 0 }"), 'regles', UNE_SOURCE_FAUSSE);
+    cause('K03', 'page non entière', regles("{ livret: 'verger', page: 4 }", "{ livret: 'verger', page: 2.5 }"), 'regles', UNE_SOURCE_FAUSSE);
+    cause('K04', 'une source fausse parmi deux',
+      regles(PANIERS, "sources: [{ livret: 'verger', page: 4 }, { livret: 'verger', page: 99 }],"), 'regles', UNE_SOURCE_FAUSSE);
+    cause('K05', 'sources: []', regles(PANIERS, 'sources: [],'), 'regles', UNE_SOURCE_FAUSSE);
+    cause('K06', 'texte fr vide', regles("fr: 'Chaque joueur prend un panier.'", "fr: ''"), 'regles', (l) => ajuster(l, { sans_texte: 1 }));
+    cause('K07', 'données contradictoires : nonPrecise et des sources',
+      regles('nonPrecise: true,', "nonPrecise: true,\n    sources: [{ livret: 'verger', page: 1 }],"), 'regles', UNE_SOURCE_FAUSSE);
+    cause('K08', 'une donnée sans id', ajouter("DONNEES.push({ texte: { fr: 'Sans nom.', en: 'No name.' }, nonPrecise: true });"),
+      'regles', (l) => ajuster(l, { donnees: 1, doublons: 1, non_precisees: 1 }));
+    cause('K09', 'nonPrecise avec sources: [] reste admise', regles('nonPrecise: true,', 'nonPrecise: true,\n    sources: [],'), 'regles', (l) => l);
+
+    // La combinaison plantée (verger, brumes, 4 joueurs) n'est prise par aucune référence ni aucun test.
+    const SUR = "if (c.boite === 'verger' && c.brumes && c.joueurs === 4)";
+    const LISTE = "  const ids = [`plateau-${c.boite}`, 'paniers'];\n";
+    const miseEnPlaceRend = (quoi) => regles(LISTE, `  ${SUR} return ${quoi};\n${LISTE}`);
+    const permiseFait = (quoi) => regles('export function permise(c) {\n', `export function permise(c) {\n  ${SUR} ${quoi};\n`);
+    const NON_ABOUTIE = (l) => ajuster(l, { abouties: -1 });
+    cause('K10', 'une étape inconnue de DONNEES', miseEnPlaceRend("[{ id: 'inconnue' }]"), 'combinaisons', NON_ABOUTIE);
+    cause('K11', 'une étape répétée', miseEnPlaceRend('[DONNEES[2], DONNEES[2]]'), 'combinaisons', NON_ABOUTIE);
+    cause('K12', 'une liste d\'étapes vide', miseEnPlaceRend('[]'), 'combinaisons', NON_ABOUTIE);
+    cause('K13', 'des étapes rendues dans autre chose qu\'un tableau', miseEnPlaceRend('new Set([DONNEES[2]])'), 'combinaisons', NON_ABOUTIE);
+    // Indécise : non permise ; miseEnPlace() la refuse seulement si permise() l'y conduit.
+    const INDECISE = (refusees) => (l) => ajuster(l, { permises: -1, abouties: -1, indecises: 1, refusees });
+    cause('K14', 'permise() rend une valeur vraie autre que true', permiseFait('return 1'), 'combinaisons', INDECISE(0));
+    cause('K15', 'permise() lève', permiseFait("throw new Error('plantée')"), 'combinaisons', INDECISE(1));
+    cause('K16', 'permise() ne rend rien', permiseFait('return'), 'combinaisons', INDECISE(1));
+    cause('K17', 'permise() rend une promesse rejetée', permiseFait("return Promise.reject(new Error('plantée'))"), 'combinaisons', INDECISE(0));
+
+    // Références : un fichier fautif de plus compte dans le total, pas dans les tenues.
+    const UNE_DE_PLUS = (l) => l.replace(/reference=(\d+)\/(\d+)/, (_, a, b) => `reference=${a}/${+b + 1}`);
+    const reference = (contenu) => (c) => writeFileSync(join(c.combinaisons, 'plantee.json'),
+      typeof contenu === 'string' ? contenu : JSON.stringify(contenu));
+    // Un permise() qui ne contrôle pas les valeurs : sans le contrôle des axes, la référence serait tenue.
+    const laxiste = (contenu) => (c) => {
+      regles(`  return AXES.boite.includes(c.boite) && AXES.brumes.includes(c.brumes) && AXES.joueurs.includes(c.joueurs)
+    && !(c.brumes && c.boite === 'riviere');`, "  return !(c.brumes && c.boite === 'riviere');")(c);
+      reference(contenu)(c);
+    };
+    const NON_PERMISE = { boite: 'riviere', brumes: true, joueurs: 3 };
+    cause('K20', 'une référence illisible', reference('{'), 'combinaisons', UNE_DE_PLUS);
+    cause('K21', 'référence permise, valeur hors d\'AXES',
+      laxiste({ combinaison: { boite: 'verger', brumes: false, joueurs: 5 }, permise: true }), 'combinaisons', UNE_DE_PLUS);
+    cause('K22', 'référence non permise, valeur hors d\'AXES',
+      laxiste({ combinaison: { ...NON_PERMISE, joueurs: 5 }, permise: false }), 'combinaisons', UNE_DE_PLUS);
+    cause('K23', 'référence à la combinaison incomplète',
+      reference({ combinaison: { boite: 'riviere', brumes: true }, permise: false }), 'combinaisons', UNE_DE_PLUS);
+    cause('K24', 'référence avec un axe en trop, inexistant',
+      reference({ combinaison: { ...NON_PERMISE, saison: 'été' }, permise: false }), 'combinaisons', UNE_DE_PLUS);
+    cause('K25', 'référence avec un axe inexistant à la place d\'un autre',
+      reference({ combinaison: { boite: 'riviere', brumes: true, saison: 'été' }, permise: false }), 'combinaisons', UNE_DE_PLUS);
+    cause('K26', 'référence avec un champ inconnu',
+      reference({ combinaison: NON_PERMISE, permise: false, note: 'x' }), 'combinaisons', UNE_DE_PLUS);
+    cause('K27', 'référence à qui manque la dernière étape', reference({
+      combinaison: { boite: 'riviere', brumes: false, joueurs: 3 }, permise: true, etapes: ['plateau-riviere', 'paniers'],
+    }), 'combinaisons', UNE_DE_PLUS);
+    cause('K28', 'mise en place à qui manque la dernière étape d\'une référence',
+      regles('  return ids.map(', `  if (c.boite === 'verger' && c.brumes && c.joueurs === 2) ids.pop();\n  return ids.map(`),
+      'combinaisons', (l) => l.replace('reference=4/4', 'reference=3/4').replace('couverture=7/7', 'couverture=5/7'));
+    cause('K29', 'référence qui contredit permise()',
+      reference({ combinaison: NON_PERMISE, permise: true }), 'combinaisons', UNE_DE_PLUS);
+
+    const QUATRE = 'verger-a-quatre.json';
+    const retoucher = (changer) => (c) => {
+      const piece = JSON.parse(readFileSync(join(c.combinaisons, QUATRE), 'utf8'));
+      changer(piece);
+      writeFileSync(join(c.combinaisons, QUATRE), JSON.stringify(piece));
+    };
+    const dite = cause('K30', 'couverture incomplète : la valeur que nulle référence ne prend est nommée',
+      (c) => rmSync(join(c.combinaisons, QUATRE)), 'combinaisons',
+      (l) => l.replace('reference=4/4', 'reference=3/3').replace('couverture=7/7', 'couverture=6/7'));
+    verifier('K30', 'la valeur non couverte est sur la sortie d\'erreur', dite.includes('aucune référence avec etapes pour joueurs=4'));
+    cause('K31', 'une référence non tenue ne couvre rien', retoucher((x) => { x.etapes.reverse(); }), 'combinaisons',
+      (l) => l.replace('reference=4/4', 'reference=3/4').replace('couverture=7/7', 'couverture=6/7'));
+    cause('K32', 'une référence sans etapes ne couvre rien', retoucher((x) => { delete x.etapes; }), 'combinaisons',
+      (l) => l.replace('couverture=7/7', 'couverture=6/7'));
+
+    // Règles présentes mais illisibles : code 2 avec la raison, jamais une ligne.
+    const illisible = (id, nom, planter, raison) => {
+      const c = copier(id);
+      planter(c);
+      const r = essayer('rituel.mjs', argumentsRituel(c));
+      // La raison est lue sur la ligne d'erreur de l'instrument, pas dans un avertissement ou une trace.
+      const dite = r.erreur.split('\n').find((l) => l.startsWith('erreur : règles : ')) ?? '';
+      verifier(id, `${nom} : code 2, avec la raison`, r.code === 2 && r.sortie === '' && dite.includes(raison), `code=${r.code} ${dite}`);
+    };
+    illisible('K40', 'js/regles.js qui ne se charge pas', ajouter('const = ;'), 'ne se charge pas');
+    illisible('K41', 'export LIVRETS manquant', regles('export const LIVRETS', 'const LIVRETS'), 'export LIVRETS');
+    illisible('K42', 'export DONNEES manquant', regles('export const DONNEES', 'const DONNEES'), 'export DONNEES');
+    illisible('K43', 'export AXES manquant', regles('export const AXES', 'const AXES'), 'export AXES');
+    illisible('K44', 'export permise manquant', regles('export function permise(', 'function permise('), 'export permise');
+    illisible('K45', 'export miseEnPlace manquant', regles('export function miseEnPlace(', 'function miseEnPlace('), 'export miseEnPlace');
+    illisible('K46', 'LIVRETS pas un objet', regles('export const LIVRETS = {', 'export const LIVRETS = 3 || {'), 'export LIVRETS');
+    illisible('K47', 'DONNEES pas un tableau', regles('export const DONNEES = [', 'export const DONNEES = {} || ['), 'export DONNEES');
+    illisible('K48', 'AXES objet vide', regles('export const AXES = {', 'export const AXES = {} || {'), 'export AXES');
+    illisible('K49', 'AXES pas un objet', regles('export const AXES = {', 'export const AXES = 1 || {'), 'export AXES');
+    illisible('K50', 'un axe qui n\'est pas un tableau', regles("boite: ['verger', 'riviere'],", "boite: 'verger',"), 'pas un tableau');
+    illisible('K51', 'un axe vide', regles("boite: ['verger', 'riviere'],", 'boite: [],'), '« boite » vide');
+    illisible('K52', 'une valeur en double dans un axe', regles('joueurs: [2, 3, 4],', 'joueurs: [2, 3, 3],'), 'en double');
+    illisible('K53', 'plus de 200000 combinaisons',
+      regles('joueurs: [2, 3, 4],', 'joueurs: Array.from({ length: 60000 }, (_, i) => i),'), '240000 combinaisons');
+    const absentes = copier('K54');
+    rmSync(join(absentes.app, 'js/regles.js'));
+    const essai = essayer('rituel.mjs', argumentsRituel(absentes));
+    const sansModule = parLigne(essai.sortie);
+    verifier('K54', 'sans js/regles.js : regles et combinaisons absentes',
+      essai.code === 0 && sansModule.regles === 'regles: absentes' && sansModule.combinaisons === 'combinaisons: absentes',
+      `code=${essai.code} ${sansModule.regles} | ${sansModule.combinaisons}`);
+
+    // Le code mesuré : ni l'environnement de la session, ni le moyen de parler à la place de la mesure.
+    const SESSION = { DIH_ESSAI_ENV: '1' };
+    cause('K60', 'une variable posée au lancement n\'est pas vue par la lecture du contrat',
+      ajouter('if (process.env.DIH_ESSAI_ENV !== undefined) DONNEES.push({});'), 'regles', (l) => l, SESSION);
+    cause('K61', 'une variable posée au lancement n\'est pas vue par les tests',
+      (c) => appendFileSync(join(c.app, 'tests/partie.test.js'),
+        "\ntest('environnement', () => assert.equal(process.env.DIH_ESSAI_ENV, undefined));\n"),
+      'tests', (l) => l.replace(/^tests: (\d+) passed/, (_, n) => `tests: ${+n + 1} passed`), SESSION);
+    {
+      const c = copier('K62');
+      const fausse = '{"version":"v9.9","cacheName":null,"precache":null,"schema":42,"lues":0,"liens":null,"regles":null,"combinaisons":null}';
+      ajouter(['@@CONTRAT@@', `@@CONTRAT-${'0'.repeat(32)}@@`]
+        .map((marque) => `process.stdout.write(${JSON.stringify(`\n${marque} ${fausse}\n`)});`).join('\n'))(c);
+      const r = essayer('rituel.mjs', argumentsRituel(c));
+      const mesure = parLigne(r.sortie);
+      const bougees = Object.keys(lignesSaines).filter((k) => !['fichiers', 'poids', 'empreinte'].includes(k) && mesure[k] !== lignesSaines[k]);
+      verifier('K62', 'un module qui écrit une fausse ligne de contrat ne change pas la mesure',
+        r.code === 0 && bougees.length === 0, `code=${r.code} ${bougees.join(', ') || 'aucune ligne changée'}`);
+    }
+    cause('K63', 'un test qui écrit un faux résumé ne change pas la mesure des tests',
+      (c) => appendFileSync(join(c.app, 'tests/partie.test.js'),
+        "\nconsole.log('pass 42');\nconsole.log('fail 0');\ntest('échec planté', () => assert.equal(1, 2));\n"),
+      'tests', (l) => l.replace(/0 failed$/, '1 failed'));
+  }
+
+  // ---- Les causes des secrets : un fichier par cas, l'alerte dit le fichier --------------------------
+  {
+    const groupe = (nom, cas, doitAlerter) => {
+      const d = depot(`git-${nom}`);
+      commettre(d.dossier, Object.fromEntries(cas.map(([id, , ligne]) => [`${id}.txt`, `${ligne}\n`])), 'Cas');
+      const r = secrets(d.dossier, d.base);
+      for (const [id, libelle] of cas) {
+        const alerte = r.erreur.includes(`alerte : diff ${id}.txt : `);
+        verifier(id, `${libelle} : ${doitAlerter ? 'alerte' : 'aucune alerte'}`, r.code === 0 && alerte === doitAlerter && discret(r));
+      }
+    };
+    // « doivent alerter », « ne doivent pas alerter », puis un témoin par autre condition du motif.
+    groupe('doivent', [
+      ['K70', 'clé d\'accès secrète AWS, nom en majuscules', `AWS_SECRET_ACCESS_KEY=${V}`],
+      ['K71', 'mot-clé suffixé, entre guillemets', `SECRET_KEY = "${V}"`],
+      ['K72', 'api key suffixée', `API_KEY_PROD="${V}"`],
+      ['K73', 'mot-clé suffixé en casse mixte', `tokenGithub: "${V}"`],
+      ['K74', 'clé_api accentuée', `clé_api = '${V}'`],
+      ['K75', 'cléApi collée', `cléApi: "${V}"`],
+      ['K76', 'clé d\'API en prose, valeur nue', `clé d'API : ${V}`],
+      ['K77', 'private key', `PRIVATE_KEY="${V}"`],
+      ['K78', 'affectation par =>', `secret => '${V}'`],
+      ['K79', 'apostrophe dans une chaîne entre guillemets doubles', `password: "l'${V}"`],
+      ['K80', 'Bearer', `Authorization: Bearer ${V}`],
+      ['K81', 'identifiants dans une adresse', `https://nom:${V}@hote/`],
+      ['K90', 'passwd', `passwd=${V}`],
+      ['K91', 'mot de passe avec espaces', `mot de passe : ${V}`],
+      ['K92', 'motDePasse collé', `motDePasse = "${V}"`],
+      ['K93', 'mdp', `mdp=${V}`],
+      ['K94', 'jeton', `jeton: "${V}"`],
+      ['K95', 'apikey collée', `apikey=${V}`],
+      ['K96', 'clé entre guillemets, comme en JSON', `"password": "${V}"`],
+      ['K97', 'valeur entre accents graves', coller('sec', 'ret = `', V, '`')],
+    ], true);
+    groupe('jamais', [
+      ['K82', 'une phrase entre guillemets', coller('tok', 'en: "Place your agent on the board"')],
+      ['K83', 'un objectif secret en prose', coller('Objectif sec', 'ret : gardez-le face cachée')],
+      ['K84', 'un appel dans le code', coller('const tok', 'en = lireJetonCourant();')],
+      ['K85', 'une variable d\'environnement lue', coller('pass', 'word = process.env.PASSWORD')],
+      ['K86', 'un libellé traduit', coller('"regle.je', 'ton": "Jetons espion"')],
+      ['K87', 'un identifiant du code entre guillemets', coller('je', 'ton: \'jeton-espion\'')],
+      ['K88', 'un booléen', coller('sec', 'ret: true')],
+      ['K89', 'la ligne mot=nombre de l\'instrument', coller('secr', 'ets: commits=1 lignes=3')],
+      ['K100', 'un appel dont le nom porte un chiffre', coller('const tok', 'en = lireJeton2Courant();')],
+      ['K101', 'un accès a.b dont le nom porte un chiffre', coller('pass', 'word = process.env.PASSWORD_2')],
+      ['K102', 'une variable $', coller('pass', 'word = $VALEUR_1234')],
+      ['K103', 'un gabarit <', coller('pass', 'word = <gabarit-1234>')],
+      ['K104', 'un gabarit {', coller('pass', 'word = {valeur-1234}')],
+      ['K105', 'sept caractères entre guillemets', coller('tok', 'en: "abc1234"')],
+      ['K106', 'sept caractères nus', coller('m', 'dp: abc1234')],
+      ['K107', 'des guillemets qui ne se répondent pas', coller('tok', 'en: "abcd1234\'')],
+      ['K108', 'une chaîne avec une espace et des chiffres', coller('tok', 'en: "abc 12345678"')],
+      ['K98', 'sept caractères nus suivis d\'un point-virgule', coller('m', 'dp = abc1234;')],
+      ['K109', 'une comparaison', coller('pass', 'word =="abc12345def"')],
+      ['K110', 'une valeur nue sans chiffre', coller('m', 'dp: abcdefghij')],
+    ], false);
+
+    const tous = depot('git-genres');
+    commettre(tous.dossier, { 'liste.txt': `${Object.values(faux).join('\n')}\n` }, 'Liste');
+    const g = secrets(tous.dossier, tous.base);
+    let rang = 0;
+    for (const genre of Object.keys(faux)) {
+      rang += 1;
+      verifier(`K${110 + rang}`, `genre reconnu : ${genre}`, g.erreur.includes(`alerte : diff liste.txt : ${genre}\n`) && discret(g));
+    }
+
+    const AWS = faux['clé AWS'];
+    const nomme = depot('git-nom');
+    commettre(nomme.dossier, { [`${AWS}.txt`]: 'x\n' }, 'Ajout');
+    const n = secrets(nomme.dossier, nomme.base);
+    verifier('K130', 'le nom d\'un fichier ajouté est lu, au diff net et au commit', compte(n, 'secrets') === 2, n.sortie.trim());
+    verifier('K131', 'un nom de fichier qui porte un secret est masqué', n.erreur.includes(' ***.txt : clé AWS') && discret(n));
+
+    const renomme = depot('git-renomme');
+    gitDans(renomme.dossier, 'mv', 'notes.txt', `${AWS}.txt`);
+    commettre(renomme.dossier, {}, 'Renommage');
+    const m = secrets(renomme.dossier, renomme.base);
+    verifier('K132', 'le nom d\'un fichier renommé est lu', compte(m, 'secrets') === 2 && discret(m), m.sortie.trim());
+
+    const large = depot('git-utf16');
+    commettre(large.dossier, { 'large.txt': Buffer.from(`\uFEFFSECRET_KEY = "${V}" zanzibar\n`, 'utf16le') }, 'UTF-16');
+    const u = secrets(large.dossier, large.base, '--motif', 'z.?a.?n.?z');
+    verifier('K133', 'un fichier UTF-16 ne cache pas un secret', compte(u, 'secrets') === 2 && discret(u), u.sortie.trim());
+    verifier('K134', '--motif ne lit pas un fichier à octets nuls, et le nomme',
+      compte(u, 'motif') === 0 && u.erreur.includes('binaire : large.txt : expression non appliquée'), u.sortie.trim());
+
+    const cache = depot('git-binaire');
+    commettre(cache.dossier, { '.gitattributes': '*.dat binary\n', 'a.dat': `${AWS}\n`, 'b.bin': `\0\n${faux['clé Google']}\n` }, 'Binaires');
+    const h = secrets(cache.dossier, cache.base);
+    verifier('K135', 'un attribut « binary » ou un octet nul ne cache pas un secret', compte(h, 'secrets') === 4 && discret(h), h.sortie.trim());
+
+    // Le secret n'existe que dans le commit de fusion : ajouté en fusionnant, retiré ensuite.
+    const fusion = depot('git-fusion');
+    gitDans(fusion.dossier, 'switch', '--quiet', '-c', 'cote');
+    commettre(fusion.dossier, { 'cote.txt': '2\n' }, 'Côté');
+    gitDans(fusion.dossier, 'switch', '--quiet', 'main');
+    commettre(fusion.dossier, { 'un.txt': '1\n' }, 'Un');
+    gitDans(fusion.dossier, 'merge', '--quiet', '--no-ff', '--no-commit', 'cote');
+    const shaFusion = commettre(fusion.dossier, { 'reglage.txt': `${AWS}\n` }, 'Fusion');
+    commettre(fusion.dossier, { 'reglage.txt': null }, 'Retrait');
+    const f = secrets(fusion.dossier, fusion.base);
+    verifier('K136', 'un commit de fusion est lu', f.erreur.includes(`alerte : ${shaFusion.slice(0, 7)} reglage.txt : clé AWS`)
+      && !f.erreur.includes('alerte : diff') && discret(f), f.sortie.trim());
+
+    // Une greffe ferait sauter à l'historique le commit qui porte le secret.
+    const greffe = depot('git-greffe');
+    commettre(greffe.dossier, { 'reglage.txt': `${AWS}\n` }, 'Réglage');
+    const fin = commettre(greffe.dossier, { 'reglage.txt': null }, 'Retrait');
+    mkdirSync(join(greffe.dossier, '.git', 'info'), { recursive: true });
+    writeFileSync(join(greffe.dossier, '.git', 'info', 'grafts'), `${fin} ${greffe.base}\n`);
+    const gr = secrets(greffe.dossier, greffe.base);
+    verifier('K137', 'le fichier de greffes du clone est neutralisé', compte(gr, 'secrets') === 1 && discret(gr), gr.sortie.trim());
   }
 
 } catch (erreur) {

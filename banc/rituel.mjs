@@ -3,6 +3,7 @@
 // horsligne : les liens déclarés de js/liens.js (son export LIENS) ne comptent pas dans « externes ».
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,40 +80,46 @@ lignes.push(`syntaxe: ${syntaxeOk}/${scripts.length}`);
 
 // tests, sauvegardes et modules du contrat : sur une copie temporaire, supprimée ensuite
 const fichiersTests = chemins.filter((c) => c.startsWith('tests/') && c.endsWith('.test.js'));
-let contrat = { version: null, cacheName: null, precache: null, schema: null, lues: 0, liens: null, regles: null, combinaisons: null };
+let contrat = { version: null, cacheName: null, precache: null, schema: null, lues: 0, liens: null, regles: null, combinaisons: null, erreur: null };
 let ligneTests = 'tests: aucun';
 const racineTmp = mkdtempSync(join(tmpdir(), 'banc-rituel-'));
 try {
   const copie = join(racineTmp, 'copie');
   cpSync(dossier, copie, { recursive: true });
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
+  // Le code mesuré ne reçoit pas l'environnement de la session.
+  const env = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG']
+    .filter((nom) => process.env[nom] !== undefined)
+    .map((nom) => [nom, process.env[nom]]));
 
   if (fichiersTests.length > 0) {
     const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...fichiersTests], {
       cwd: copie, encoding: 'utf8', env, timeout: 300000, maxBuffer: 64 * 1024 * 1024,
     });
+    // La dernière occurrence : le résumé de node vient après tout ce que les tests ont pu écrire.
     const valeur = (nom) => {
-      const m = (r.stdout || '').match(new RegExp(`^# ${nom} (\\d+)$`, 'm'));
+      const m = [...(r.stdout || '').matchAll(new RegExp(`^# ${nom} (\\d+)$`, 'gm'))].at(-1);
       return m ? Number(m[1]) : 0;
     };
     ligneTests = `tests: ${valeur('pass')} passed, ${valeur('fail') + valeur('cancelled')} failed`;
   }
 
-  const r = spawnSync(process.execPath, [join(BANC, 'lib', 'contrat.mjs'), JSON.stringify({ dossier: copie, sauvegardes, combinaisons })], {
+  // Le marqueur de la ligne de contrat est tiré au hasard : le code mesuré ne peut pas l'écrire à sa place.
+  const marqueur = `@@CONTRAT-${randomBytes(16).toString('hex')}@@`;
+  const r = spawnSync(process.execPath, [join(BANC, 'lib', 'contrat.mjs')], {
     cwd: copie, encoding: 'utf8', env, timeout: 300000, maxBuffer: 64 * 1024 * 1024,
+    input: JSON.stringify({ dossier: copie, sauvegardes, combinaisons, marqueur }),
   });
   if (r.stderr) process.stderr.write(r.stderr);
-  const m = (r.stdout || '').match(/^@@CONTRAT@@ (.*)$/m);
-  if (m) contrat = JSON.parse(m[1]);
+  const ligne = (r.stdout || '').split('\n').find((l) => l.startsWith(`${marqueur} `));
+  if (ligne) contrat = JSON.parse(ligne.slice(marqueur.length + 1));
   else process.stderr.write('contrat : lecture impossible\n');
 } finally {
   rmSync(racineTmp, { recursive: true, force: true });
 }
-// Des règles présentes mais non mesurées : l'instrument échoue, il n'écrit pas « absentes ».
+// Des règles présentes mais illisibles ou non mesurées : l'instrument échoue, il n'écrit ni « absentes » ni zéros.
 const aDesRegles = chemins.includes('js/regles.js');
+if (contrat.erreur) echec(contrat.erreur);
 if (aDesRegles && contrat.regles === null) echec('règles : mesure impossible (voir ci-dessus)');
-if (contrat.combinaisons?.erreur) echec(contrat.combinaisons.erreur);
 lignes.push(ligneTests);
 lignes.push(`sauvegardes: lues=${contrat.schema === null ? 0 : contrat.lues}/${sauvegardes.length} schema=${contrat.schema === null ? 'absent' : contrat.schema}`);
 
@@ -157,7 +164,7 @@ else {
   const d = contrat.regles;
   lignes.push(`regles: donnees=${d.donnees} sans_source=${d.sans_source} sans_texte=${d.sans_texte} doublons=${d.doublons} non_precisees=${d.non_precisees}`);
   const c = contrat.combinaisons;
-  lignes.push(`combinaisons: total=${c.total} permises=${c.permises} abouties=${c.abouties} refusees=${c.refusees} reference=${c.ok}/${combinaisons.length}`);
+  lignes.push(`combinaisons: total=${c.total} permises=${c.permises} abouties=${c.abouties} refusees=${c.refusees} indecises=${c.indecises} reference=${c.ok}/${combinaisons.length} couverture=${c.couvertes}/${c.valeurs}`);
 }
 
 // horsligne. Une occurrence située dans js/liens.js et qui commence une des valeurs de son export

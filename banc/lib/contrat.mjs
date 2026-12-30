@@ -1,17 +1,23 @@
 // Lot banc-v1 — exécuté par le rituel dans un processus fils, avec pour dossier courant la COPIE
 // temporaire de l'application : importe les modules du contrat (version, précache, sauvegarde, règles),
 // relit les sauvegardes de référence, mesure les données de règles et les combinaisons.
-// Écrit une ligne « @@CONTRAT@@ {json} » sur la sortie ; les données et combinaisons fautives vont sur
-// la sortie d'erreur.
+// Reçoit sa commande sur l'entrée standard, lue avant tout import du code mesuré, marqueur compris ; écrit
+// une ligne « <marqueur> {json} » sur la sortie. Les données et combinaisons fautives vont sur la sortie
+// d'erreur.
 // Lit aussi les liens déclarés (`LIENS` de js/liens.js) : les valeurs qui sont des chaînes.
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 
 const COMBINAISONS_MAX = 200000;
 const EXEMPLES_MAX = 20;
 
-const { dossier, sauvegardes, combinaisons } = JSON.parse(process.argv[2]);
+const { dossier, sauvegardes, combinaisons, marqueur } = JSON.parse(readFileSync(0, 'utf8'));
+// Gardés avant tout import : le code mesuré ne peut pas les remplacer sous les pieds de la mesure.
+const ecrire = process.stdout.write.bind(process.stdout);
+const enJson = JSON.stringify;
+const quitter = process.exit.bind(process);
 
 // Une promesse rejetée par le code mesuré n'arrête pas la mesure.
 process.on('unhandledRejection', () => {});
@@ -37,12 +43,8 @@ const texteRempli = (v) => typeof v === 'string' && v.trim() !== '';
 function mesurerDonnees(livrets, donnees) {
   const compte = { donnees: 0, sans_source: 0, sans_texte: 0, doublons: 0, non_precisees: 0 };
   const ids = new Set();
-  if (!Array.isArray(donnees)) {
-    dire('DONNEES absent, ou pas un tableau');
-    return { compte, ids };
-  }
   const sourceValable = (s) => {
-    if (!estObjet(s) || !estObjet(livrets) || typeof s.livret !== 'string' || !Object.hasOwn(livrets, s.livret)) return false;
+    if (!estObjet(s) || typeof s.livret !== 'string' || !Object.hasOwn(livrets, s.livret)) return false;
     const pages = livrets[s.livret]?.pages;
     return Number.isInteger(pages) && Number.isInteger(s.page) && s.page >= 1 && s.page <= pages;
   };
@@ -107,91 +109,155 @@ function defautMiseEnPlace(resultat, ids) {
   return null;
 }
 
-// Pourquoi une combinaison de référence n'est pas tenue, ou null si elle l'est.
-function defautReference(fichier, permise, miseEnPlace) {
-  let reference;
-  try {
-    reference = JSON.parse(readFileSync(fichier, 'utf8'));
-  } catch {
-    return 'fichier illisible';
+// Les valeurs d'un axe portent-elles un doublon ?
+function enDouble(valeurs) {
+  const simples = new Set();
+  const composees = [];
+  for (const v of valeurs) {
+    if (v !== null && typeof v === 'object') {
+      if (composees.some((x) => isDeepStrictEqual(x, v))) return true;
+      composees.push(v);
+    } else if (simples.has(v)) return true;
+    else simples.add(v);
   }
-  if (!estObjet(reference) || !estObjet(reference.combinaison) || typeof reference.permise !== 'boolean') {
-    return 'fichier mal formé';
+  return false;
+}
+
+// Pourquoi un js/regles.js chargé ne se mesure pas, ou null s'il se mesure.
+function defautModule(module) {
+  if (!estObjet(module.LIVRETS)) return 'export LIVRETS absent, ou pas un objet';
+  if (!Array.isArray(module.DONNEES)) return 'export DONNEES absent, ou pas un tableau';
+  if (!estObjet(module.AXES) || Object.keys(module.AXES).length === 0) return 'export AXES absent, ou pas un objet non vide';
+  for (const nom of ['permise', 'miseEnPlace']) {
+    if (typeof module[nom] !== 'function') return `export ${nom} absent, ou pas une fonction`;
   }
-  const { etapes } = reference;
-  if (etapes !== undefined && !(reference.permise && Array.isArray(etapes) && etapes.every((e) => typeof e === 'string'))) {
-    return 'fichier mal formé (etapes)';
-  }
-  const reponse = appeler(permise, reference.combinaison);
-  if (reponse.leve || reponse.valeur !== reference.permise) return `permise() ne rend pas ${reference.permise}`;
-  if (etapes === undefined) return null;
-  const resultat = appeler(miseEnPlace, reference.combinaison);
-  if (resultat.leve || !Array.isArray(resultat.valeur)) return 'miseEnPlace() ne rend pas de liste';
-  const rendus = Array.from(resultat.valeur, (etape) => etape?.id);
-  if (rendus.length !== etapes.length || rendus.some((id, rang) => id !== etapes[rang])) {
-    return `étapes différentes (rendu : ${rendus.join(', ')})`;
+  for (const [nom, valeurs] of Object.entries(module.AXES)) {
+    if (!Array.isArray(valeurs)) return `axe « ${nom} » : pas un tableau`;
+    if (valeurs.length === 0) return `axe « ${nom} » vide`;
+    if (enDouble(valeurs)) return `axe « ${nom} » : une valeur en double`;
   }
   return null;
 }
 
+// Pourquoi une combinaison de référence ne porte pas exactement les axes, avec leurs valeurs, ou null.
+function horsAxes(combinaison, axes) {
+  if (Object.keys(combinaison).length !== axes.length) return 'pas exactement les axes d’AXES';
+  for (const [nom, valeurs] of axes) {
+    if (!valeurs.some((v) => isDeepStrictEqual(v, combinaison[nom]))) return `axe « ${nom} » : absent, ou valeur hors d’AXES`;
+  }
+  return null;
+}
+
+// Une référence lue : { defaut } si elle n'est pas tenue (null si elle l'est), et son contenu.
+function lireReference(fichier, axes, permise, miseEnPlace) {
+  let reference;
+  try {
+    reference = JSON.parse(readFileSync(fichier, 'utf8'));
+  } catch {
+    return { defaut: 'fichier illisible' };
+  }
+  if (!estObjet(reference) || !estObjet(reference.combinaison) || typeof reference.permise !== 'boolean') {
+    return { defaut: 'fichier mal formé' };
+  }
+  const inconnu = Object.keys(reference).find((champ) => !['combinaison', 'permise', 'etapes'].includes(champ));
+  if (inconnu !== undefined) return { defaut: `fichier mal formé (champ inconnu : ${inconnu})` };
+  const { etapes } = reference;
+  if (etapes !== undefined && !(reference.permise && Array.isArray(etapes) && etapes.every((e) => typeof e === 'string'))) {
+    return { defaut: 'fichier mal formé (etapes)' };
+  }
+  const ecart = horsAxes(reference.combinaison, axes);
+  if (ecart !== null) return { defaut: `fichier mal formé (${ecart})` };
+  const reponse = appeler(permise, reference.combinaison);
+  if (reponse.leve || reponse.valeur !== reference.permise) return { defaut: `permise() ne rend pas ${reference.permise}` };
+  if (etapes === undefined) return { defaut: null, reference };
+  const resultat = appeler(miseEnPlace, reference.combinaison);
+  if (resultat.leve || !Array.isArray(resultat.valeur)) return { defaut: 'miseEnPlace() ne rend pas de liste' };
+  const rendus = Array.from(resultat.valeur, (etape) => etape?.id);
+  if (rendus.length !== etapes.length || rendus.some((id, rang) => id !== etapes[rang])) {
+    return { defaut: `étapes différentes (rendu : ${rendus.join(', ')})` };
+  }
+  return { defaut: null, reference };
+}
+
+// Ce que permise() a répondu, quand ce n'est ni true ni false.
+function nommerReponse(reponse) {
+  if (reponse.leve) return `exception : ${reponse.erreur?.message ?? reponse.erreur}`;
+  if (typeof reponse.valeur?.then === 'function') return 'une promesse';
+  return `rend ${reponse.valeur === null ? 'null' : typeof reponse.valeur}`;
+}
+
 // Les compteurs de la ligne « combinaisons: » ; { erreur } au-delà de la limite d'énumération.
-function mesurerCombinaisons(module, ids) {
-  const compte = { total: 0, permises: 0, abouties: 0, refusees: 0, ok: 0 };
-  const permise = typeof module?.permise === 'function' ? module.permise : null;
-  const miseEnPlace = typeof module?.miseEnPlace === 'function' ? module.miseEnPlace : null;
-  const axes = estObjet(module?.AXES) ? Object.entries(module.AXES) : null;
-
-  if (axes === null || !axes.every(([, valeurs]) => Array.isArray(valeurs))) {
-    dire('AXES absent, ou un axe qui n’est pas un tableau');
-  } else {
-    const total = axes.reduce((produit, [, valeurs]) => produit * valeurs.length, 1);
-    if (total > COMBINAISONS_MAX) {
-      return { erreur: `règles : ${total} combinaisons, au-delà de la limite de ${COMBINAISONS_MAX}` };
+function mesurerCombinaisons({ AXES, permise, miseEnPlace }, ids) {
+  const axes = Object.entries(AXES);
+  const total = axes.reduce((produit, [, valeurs]) => produit * valeurs.length, 1);
+  if (total > COMBINAISONS_MAX) {
+    return { erreur: `règles : ${total} combinaisons, au-delà de la limite de ${COMBINAISONS_MAX}` };
+  }
+  const compte = { total, permises: 0, abouties: 0, refusees: 0, indecises: 0, ok: 0, couvertes: 0, valeurs: 0 };
+  let exemples = 0;
+  const signaler = (quoi, combinaison) => {
+    if (exemples >= EXEMPLES_MAX) return;
+    exemples += 1;
+    dire(`${quoi} : ${JSON.stringify(combinaison)}`);
+  };
+  for (let numero = 0; numero < total; numero += 1) {
+    // Le numéro écrit en base mixte : un rang de valeur par axe, le premier axe variant le moins vite.
+    const rangs = [];
+    let reste = numero;
+    for (let i = axes.length - 1; i >= 0; i -= 1) {
+      rangs[i] = reste % axes[i][1].length;
+      reste = Math.floor(reste / axes[i][1].length);
     }
-    compte.total = total;
-    let exemples = 0;
-    const signaler = (quoi, combinaison) => {
-      if (exemples >= EXEMPLES_MAX) return;
-      exemples += 1;
-      dire(`${quoi} : ${JSON.stringify(combinaison)}`);
-    };
-    for (let numero = 0; numero < total; numero += 1) {
-      // Le numéro écrit en base mixte : un rang de valeur par axe, le premier axe variant le moins vite.
-      const rangs = [];
-      let reste = numero;
-      for (let i = axes.length - 1; i >= 0; i -= 1) {
-        rangs[i] = reste % axes[i][1].length;
-        reste = Math.floor(reste / axes[i][1].length);
+    const combinaison = Object.fromEntries(axes.map(([nom, valeurs], i) => [nom, valeurs[rangs[i]]]));
+    const reponse = appeler(permise, combinaison);
+    if (!reponse.leve && reponse.valeur === true) {
+      compte.permises += 1;
+      let defaut;
+      try {
+        defaut = defautMiseEnPlace(appeler(miseEnPlace, combinaison), ids);
+      } catch {
+        defaut = 'étapes illisibles';
       }
-      const combinaison = Object.fromEntries(axes.map(([nom, valeurs], i) => [nom, valeurs[rangs[i]]]));
-      const reponse = appeler(permise, combinaison);
-      if (!reponse.leve && reponse.valeur === true) {
-        compte.permises += 1;
-        let defaut;
-        try {
-          defaut = defautMiseEnPlace(appeler(miseEnPlace, combinaison), ids);
-        } catch {
-          defaut = 'étapes illisibles';
-        }
-        if (defaut === null) compte.abouties += 1;
-        else signaler(`permise non aboutie, ${defaut}`, combinaison);
-      } else if (miseEnPlace !== null) {
-        if (appeler(miseEnPlace, combinaison).leve) compte.refusees += 1;
-        else signaler('non permise acceptée', combinaison);
+      if (defaut === null) compte.abouties += 1;
+      else signaler(`permise non aboutie, ${defaut}`, combinaison);
+    } else {
+      if (reponse.leve || reponse.valeur !== false) {
+        compte.indecises += 1;
+        signaler(`permise() indécise (${nommerReponse(reponse)})`, combinaison);
       }
+      if (appeler(miseEnPlace, combinaison).leve) compte.refusees += 1;
+      else signaler('non permise acceptée', combinaison);
     }
   }
 
+  // Couverture : les valeurs d'axe qu'au moins une référence tenue, permise et portant etapes, prend.
+  const couvertes = axes.map(() => new Set());
   for (const fichier of combinaisons) {
-    let defaut;
+    let lue;
     try {
-      defaut = defautReference(fichier, permise, miseEnPlace);
+      lue = lireReference(fichier, axes, permise, miseEnPlace);
     } catch {
-      defaut = 'étapes illisibles';
+      lue = { defaut: 'étapes illisibles' };
     }
-    if (defaut === null) compte.ok += 1;
-    else dire(`référence ${basename(fichier)} : ${defaut}`);
+    if (lue.defaut !== null) {
+      dire(`référence ${basename(fichier)} : ${lue.defaut}`);
+      continue;
+    }
+    compte.ok += 1;
+    const { reference } = lue;
+    if (reference.permise && reference.etapes !== undefined) {
+      axes.forEach(([nom, valeurs], i) => {
+        couvertes[i].add(valeurs.findIndex((v) => isDeepStrictEqual(v, reference.combinaison[nom])));
+      });
+    }
   }
+  const manquantes = [];
+  axes.forEach(([nom, valeurs], i) => {
+    compte.valeurs += valeurs.length;
+    compte.couvertes += couvertes[i].size;
+    valeurs.forEach((v, rang) => { if (!couvertes[i].has(rang)) manquantes.push(`${nom}=${JSON.stringify(v)}`); });
+  });
+  if (manquantes.length > 0) dire(`couverture : aucune référence avec etapes pour ${manquantes.join(', ')}`);
   return compte;
 }
 
@@ -199,7 +265,7 @@ function mesurerCombinaisons(module, ids) {
 
 const resultat = {
   version: null, cacheName: null, precache: null, schema: null, lues: 0, liens: null,
-  regles: null, combinaisons: null,
+  regles: null, combinaisons: null, erreur: null,
 };
 
 const mVersion = await importer('js/version.js');
@@ -229,13 +295,21 @@ if (mSauvegarde && typeof mSauvegarde.lire === 'function') {
   }
 }
 
-// Un module de règles présent qui ne se charge pas se mesure à zéro : il n'est jamais dit « absent ».
+// Des règles présentes mais illisibles arrêtent la mesure : jamais une ligne de zéros.
 if (existsSync(join(dossier, 'js/regles.js'))) {
   const mRegles = await importer('js/regles.js');
-  const { compte, ids } = mesurerDonnees(mRegles?.LIVRETS, mRegles?.DONNEES);
-  resultat.regles = compte;
-  resultat.combinaisons = mesurerCombinaisons(mRegles, ids);
+  const defaut = mRegles === null ? 'js/regles.js ne se charge pas' : defautModule(mRegles);
+  if (defaut !== null) resultat.erreur = `règles : ${defaut}`;
+  else {
+    const { compte, ids } = mesurerDonnees(mRegles.LIVRETS, mRegles.DONNEES);
+    const mesure = mesurerCombinaisons(mRegles, ids);
+    if (mesure.erreur) resultat.erreur = mesure.erreur;
+    else {
+      resultat.regles = compte;
+      resultat.combinaisons = mesure;
+    }
+  }
 }
 
 // La sortie écrite, on quitte : une minuterie laissée par le code mesuré ne retient pas le processus.
-process.stdout.write(`\n@@CONTRAT@@ ${JSON.stringify(resultat)}\n`, () => process.exit(0));
+ecrire(`\n${marqueur} ${enJson(resultat)}\n`, () => quitter(0));

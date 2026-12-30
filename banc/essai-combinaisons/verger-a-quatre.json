@@ -1,0 +1,5 @@
+{
+  "combinaison": { "boite": "verger", "brumes": false, "joueurs": 4 },
+  "permise": true,
+  "etapes": ["plateau-verger", "paniers", "premier-joueur"]
+}

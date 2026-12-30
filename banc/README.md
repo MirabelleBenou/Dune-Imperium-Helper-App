@@ -32,6 +32,10 @@ date, sans durée) ; chemins relatifs au dossier mesuré, séparateur `/`, trié
 **aucune écriture dans le dossier mesuré** (ce qui s'exécute, tests et modules de l'application, s'exécute sur une copie
 temporaire, supprimée ensuite) ; aucun réseau à l'usage.
 
+Le code mesuré (les tests, les modules du contrat) ne reçoit pas l'environnement de la session : il ne voit que `PATH`,
+`HOME`, `TMPDIR` et `LANG`. La ligne par laquelle le processus fils rend sa mesure porte un marqueur tiré au hasard à chaque
+exécution : ce qu'un module écrit sur sa sortie ne peut pas se faire passer pour elle.
+
 ## 2 · L'installation
 
 Le banc s'installe **dans une copie, hors du clone** : jamais de `node_modules/` dans le clone ni dans l'archive.
@@ -74,7 +78,7 @@ tests: <p> passed, <f> failed
 sauvegardes: lues=<ok>/<total> schema=<SCHEMA|absent>
 i18n: fr=<n> en=<n> manquantes=<n> orphelines=<n> inconnues=<n>
 regles: donnees=<n> sans_source=<n> sans_texte=<n> doublons=<n> non_precisees=<n>
-combinaisons: total=<n> permises=<n> abouties=<n> refusees=<n> reference=<ok>/<n>
+combinaisons: total=<n> permises=<n> abouties=<n> refusees=<n> indecises=<n> reference=<ok>/<n> couverture=<n>/<n>
 horsligne: externes=<n> precache=<n|absent> manquants=<n> en_trop=<n>
 version: code=<v|absente> changelog=<v|absente> cache=<nom|absent> coherente=<oui|non|sans-objet>
 changelog: a_completer=<n>
@@ -89,7 +93,8 @@ empreinte: <sha256>
   sans `package.json` à `"type": "module"`, laisse passer une erreur de syntaxe dès que le fichier utilise `import` ou
   `export`. Le rituel passe donc chaque fichier par l'entrée standard avec `--input-type=module --check`.*
 - **tests** : `node --test` lancé sur une copie temporaire du dossier, sur `tests/**/*.test.js` ; nombres de tests passés et
-  échoués (un fichier de test qui ne se charge pas compte pour un échec). Sans aucun fichier de test : `tests: aucun`.
+  échoués (un fichier de test qui ne se charge pas compte pour un échec). Sans aucun fichier de test : `tests: aucun`. Les
+  nombres sont lus dans le résumé final de `node --test` : un test qui écrit un faux résumé ne les change pas.
 - **sauvegardes** : pour chaque `*.json` (premier niveau) du dossier des états de référence — par défaut
   `banc/sauvegardes/`, sinon `--sauvegardes` —, `lire()` du module `js/sauvegarde.js` **de la copie temporaire** ; `ok` =
   ceux lus sans exception. Sans module, `schema=absent` et `lues=0/<total>`.
@@ -114,18 +119,28 @@ empreinte: <sha256>
   - `abouties` : parmi les permises, celles où `miseEnPlace()` rend un tableau non vide, sans `id` répété, dont chaque `id`
     existe dans `DONNEES` ;
   - `refusees` : parmi les non permises, celles où `miseEnPlace()` lève une exception ;
+  - `indecises` : celles où `permise()` répond autre chose que `true` ou `false` (exception et promesse comprises) ; elles
+    restent comptées comme non permises ;
   - `reference` : les combinaisons de référence tenues, sur le nombre de fichiers `*.json` (premier niveau) de
     `banc/combinaisons/`, ou du dossier de `--combinaisons`. Une référence est tenue si `permise()` rend la valeur dite et,
-    quand elle porte `etapes`, si `miseEnPlace()` rend exactement ces `id`, dans cet ordre. Un fichier illisible ou mal
-    formé compte dans le total, pas dans les tenues.
+    quand elle porte `etapes`, si `miseEnPlace()` rend exactement ces `id`, dans cet ordre. Ne sont **pas tenus**, mais
+    comptent dans le total : un fichier illisible ou mal formé, une combinaison qui n'a pas exactement les axes d'`AXES`,
+    chacun avec une valeur qui y figure (même type), et un fichier qui porte un autre champ que `combinaison`, `permise`,
+    `etapes` ;
+  - `couverture` : les valeurs d'axe prises par au moins une référence tenue, permise et portant `etapes`, sur le nombre de
+    valeurs d'axe au total.
 
-  Une exception ou une promesse dans `permise()` ou `miseEnPlace()` ne fait pas échouer l'instrument : la combinaison n'est
-  simplement pas comptée comme permise, ou pas aboutie. Au-delà de 200 000 combinaisons, l'instrument s'arrête (code 2)
-  avec la raison. Sans `js/regles.js` : `combinaisons: absentes`. La sortie d'erreur donne les vingt premières combinaisons
-  permises non abouties ou non permises acceptées, et chaque référence non tenue.
+  Sans `js/regles.js` : `combinaisons: absentes`. La sortie d'erreur donne les vingt premières combinaisons permises non
+  abouties, indécises ou non permises acceptées, chaque référence non tenue et chaque valeur d'axe non couverte.
 
-  Un `js/regles.js` présent mais qui ne se charge pas n'est pas dit absent : ses compteurs sont à zéro, la raison sur la
-  sortie d'erreur.
+  **Deux limites de cette mesure.** `abouties` prouve que les étapes rendues existent, **pas qu'aucune ne manque** ; seules les
+  références avec `etapes` le prouvent, et `couverture` dit combien de valeurs d'axe elles touchent — des valeurs, pas des
+  combinaisons.
+- **Des règles illisibles arrêtent le rituel** (code 2, avec la raison, jamais une ligne de zéros) : un `js/regles.js` présent
+  qui ne se charge pas ; un export absent ou du mauvais type (`LIVRETS` objet, `DONNEES` tableau, `AXES` objet non vide,
+  `permise` et `miseEnPlace` fonctions) ; un axe qui n'est pas un tableau, un axe vide ou une valeur en double dans un axe ;
+  plus de 200 000 combinaisons. Une exception ou une promesse dans `permise()` ou `miseEnPlace()`, elle, ne fait pas échouer
+  l'instrument : la combinaison est indécise, ou n'est pas aboutie.
 - **horsligne** : `externes` = occurrences de `http://` ou `https://` dans les `.html`, `.js`, `.mjs`, `.css`, `.json`,
   `.webmanifest` hors de `tests/`, commentaires compris, sauf les espaces de noms commençant par `http://www.w3.org/` et,
   dans `js/liens.js` seulement, les occurrences qui commencent une des valeurs (chaînes) de son export `LIENS` (la même
@@ -232,36 +247,55 @@ node banc/secrets.mjs <clone> <base> [--motif <expression>]
 ```
 
 Lit, dans le clone git `<clone>` (sa racine), **les lignes ajoutées depuis le commit `<base>`** : le diff net
-(`git diff <base> HEAD`), chaque commit de `<base>..HEAD` (un secret ajouté puis retiré se voit donc), et les messages de ces
-commits. Seul ce qui est commité est lu. Une ligne :
+(`git diff <base> HEAD`), chaque commit de `<base>..HEAD` (un secret ajouté puis retiré se voit donc), les messages de ces
+commits, et les noms des fichiers ajoutés ou renommés (une ligne lue chacun, au diff net et à chaque commit). Une ligne :
 
 ```
 secrets: commits=<n> lignes=<n> secrets=<n> motif=<n|sans>
 ```
 
 - `commits` : le nombre de commits de `<base>..HEAD` ;
-- `lignes` : le nombre de lignes ajoutées lues, messages compris ; une même ligne vue au diff net et dans un commit compte
+- `lignes` : le nombre de lignes lues, messages et noms compris ; une même ligne vue au diff net et dans un commit compte
   deux fois, comme ses alertes ;
-- `secrets` : les lignes qui portent une clé AWS, un jeton GitHub, une clé Anthropic, OpenAI ou Google, un jeton Slack, une
-  clé privée PEM, ou un mot de passe, secret, jeton ou clé d'API affecté à une chaîne de huit caractères ou plus ;
+- `secrets` : les lignes qui portent un secret (ci-dessous) ;
 - `motif` : les lignes qui répondent à l'expression régulière (JavaScript) de `--motif`, sensible à la casse ; `sans` si elle
   n'est pas donnée.
 
 La sortie d'erreur dit chaque alerte par son commit court (ou `diff`, ou `message` suivi du commit), son fichier et le genre
-du motif — **jamais la valeur trouvée**.
+du motif — **jamais la valeur trouvée** ; un nom de fichier qui la porte est masqué.
 
-Tout fichier est lu comme du texte pour les secrets : un attribut `binary` ou un octet nul ne soustrait rien. L'expression de
-`--motif` ne s'applique pas aux fichiers dont les lignes ajoutées portent un octet nul (des octets quelconques répondraient
-au hasard) ; ils sont nommés sur la sortie d'erreur. Elle ne lit ni les noms de fichiers ni les auteurs des commits. Un
-commit de fusion est lu contre son premier parent.
+**Ce qui alerte** :
+
+- par sa forme : l'identifiant d'une clé d'accès AWS (`AKIA…`, `ASIA…` — la clé secrète, elle, n'a pas de forme à elle : elle
+  n'est vue que si elle est affectée à un mot-clé) ; les jetons GitHub, GitLab et Slack ; les clés Anthropic, OpenAI et
+  Google ; une clé privée PEM ; `Bearer` suivi d'un jeton de 16 caractères ou plus ; des identifiants dans une adresse
+  (`://<nom>:<valeur>@`) ;
+- une affectation à un mot-clé, insensible à la casse : `password`, `passwd`, `mot de passe` (espaces, tirets ou soulignés),
+  `mdp`, `secret`, `token`, `jeton`, `api key`, `clé api` ou `clé d'API` (avec ou sans accent), `private key`, avec ce qui le
+  préfixe ou le suffixe. L'affectation est `=`, `:` ou `=>`. La valeur alerte :
+  - entre guillemets : huit caractères ou plus sans espace, fermée par le même guillemet ;
+  - nue : huit caractères ou plus sans espace, avec au moins un chiffre, ni appel de fonction, ni accès `a.b`, ne commençant
+    ni par `$`, ni par `<`, ni par `{`, et pas de la forme `mot=nombre`. La ponctuation qui la ferme (`;`, `,`, guillemet)
+    n'en fait pas partie.
+
+**Angles morts assumés** : une valeur faite seulement de lettres minuscules sans accent, de tirets, de points et de soulignés
+(un identifiant du code) n'alerte pas ; une valeur nue sans chiffre non plus, ni une valeur avec une espace. Un secret d'une
+autre forme, coupé sur plusieurs lignes ou encodé, passe. C'est un filet, pas une preuve.
+
+**Ce qu'il ne lit pas** : les étiquettes, les auteurs des commits, ce qui n'est pas commité.
+
+Tout fichier est lu comme du texte pour les secrets, octets nuls retirés : ni un attribut `binary` ni un texte en UTF-16 n'y
+soustraient les caractères ASCII (une lettre accentuée en UTF-16 n'est pas rétablie). L'expression de `--motif`, elle, ne lit
+pas les fichiers dont les lignes ajoutées portent un octet nul (des octets quelconques répondraient au hasard) ; ils sont
+nommés sur la sortie d'erreur. Un commit de fusion est lu contre son premier parent. Les greffes du clone (`info/grafts`) et
+ses objets de remplacement sont ignorés.
 
 **Code 2**, avec la raison, et jamais `secrets=0` par défaut : un `git` qui échoue (base inconnue, dossier qui n'est pas la
 racine d'un clone), une `<base>` qui n'est pas un ancêtre de `HEAD`, une expression invalide, ou un commit à lire dont les
 parents manquent (clone peu profond). Le commit de tête d'un clone peu profond, pris comme base, n'est pas relu.
 
 L'instrument n'écrit rien dans le clone et n'exécute rien de ce qu'il porte (ni diff externe, ni conversion de texte, ni
-transport). Ses motifs sont écrits de façon à ne pas se reconnaître eux-mêmes. C'est un filet, pas une preuve : un secret
-d'une autre forme, coupé sur plusieurs lignes ou encodé, passe.
+transport). Ses motifs sont écrits de façon à ne pas se reconnaître eux-mêmes.
 
 ### L'auto-essai
 
@@ -307,10 +341,10 @@ l'instrument : il s'affiche `absente`, `absent` ou `aucun` selon les lignes du �
     - `LIVRETS` : un objet `code → { pages: <entier> }`, le nombre de pages de chaque livret officiel ;
     - `DONNEES` : un tableau de données. Chacune porte `id` (chaîne unique), `texte` (`{ fr, en }`, deux chaînes non vides)
       et **soit** `sources`, un tableau d'au moins un `{ livret, page }` — un code de `LIVRETS`, une page entière de 1 au
-      nombre de pages du livret —, **soit** `nonPrecise: true`, quand aucun livret ne dit la règle. Les autres champs sont
-      libres : le banc les ignore ;
-    - `AXES` : un objet `nom → tableau de valeurs possibles` (la boîte de base, chaque extension, chaque module, le nombre de
-      joueurs) ;
+      nombre de pages du livret —, **soit** `nonPrecise: true`, quand aucun livret ne dit la règle (`sources` absent ou vide).
+      Les autres champs sont libres : le banc les ignore ;
+    - `AXES` : un objet non vide `nom → tableau de valeurs possibles`, non vide et sans doublon (la boîte de base, chaque
+      extension, chaque module, le nombre de joueurs) ;
     - `permise(combinaison)` : `true` si la combinaison se joue ; une combinaison est un objet `nom d'axe → valeur` ;
     - `miseEnPlace(combinaison)` : la liste ordonnée des étapes, chacune un objet portant au moins `id`, celui d'une donnée
       de `DONNEES` ; elle **lève une exception** pour une combinaison non permise.
@@ -321,7 +355,7 @@ l'instrument : il s'affiche `absente`, `absent` ou `aucun` selon les lignes du �
     {"combinaison": {"<axe>": "<valeur>"}, "permise": true, "etapes": ["<id>", "<id>"]}
     ```
 
-    `etapes` est facultatif et réservé aux combinaisons permises.
+    `combinaison` porte exactement les axes d'`AXES`. `etapes` est facultatif et réservé aux combinaisons permises.
 
 Les fichiers `.js` sont des modules ES (le rituel les contrôle comme tels).
 
@@ -332,13 +366,14 @@ Les fichiers `.js` sont des modules ES (le rituel les contrôle comme tels).
 livrets inventés), deux écrans (l'accueil avec un compteur, la partie avec sa mise en place), un service worker, un
 manifeste, deux dictionnaires, deux thèmes, sept tests. Ce n'est pas l'application : elle n'est jamais copiée dans le code
 servi. `banc/essai-sauvegardes/` porte son état de référence, `banc/essai-combinaisons/` ses combinaisons de référence,
-`banc/essai-controles.json` ses deux cas d'écran (l'accueil sans état ; la partie avec l'état de référence).
+`banc/essai-controles.json` ses deux cas d'écran (l'accueil sans état ; la la partie avec l'état de référence).
 
 `node banc/autotest.mjs` copie l'essai dans un dossier temporaire et y passe le rituel et le contrôle d'écran : **l'essai
 sain**. Il doit donner : `caches: 0` ; `syntaxe` total/total ; `tests` au moins 2 passés, 0 échoué ; états tous lus, au moins
 un, `schema=1` ; `i18n` à zéro partout, au moins 3 clés ; `sans_source=0 sans_texte=0 doublons=0`, au moins quatre données et
-une non précisée ; `abouties` = `permises`, `refusees` = `total` − `permises` ; références toutes tenues ; `horsligne` à zéro
-partout ; `coherente=oui` ; `a_completer=0` ; à l'écran, toutes les vérifications passées,
+une non précisée ; `abouties` = `permises`, `refusees` = `total` − `permises`, `indecises=0` ; références toutes tenues,
+couverture complète ; `horsligne` à zéro partout ; `coherente=oui` ; `a_completer=0` ; à l'écran, toutes les vérifications
+passées,
 `console=0 externes=0 debords=0 horsligne_reel=ok`. Il vérifie aussi le déterminisme (deux exécutions identiques), la relance
 d'un lancement en échec et que le dossier mesuré n'a pas bougé (empreinte avant = après).
 
@@ -378,9 +413,18 @@ dernière ligne et on cherche `ECHEC`. Il dure quelques minutes.
 | D25 | une référence fausse ajoutée (l'ordre des étapes inversé) | `combinaisons` `reference` total +1, tenues inchangées | une copie du dossier des combinaisons |
 | D26 | des dépôts git d'essai : sain ; un secret ajouté ; ajouté puis retiré ; dans un message ; un `--motif` présent ; une base inconnue ; une base qui n'est pas un ancêtre | `secrets=0` ; puis au moins 1 pour chacun des trois ; `motif` au moins 1 ; code 2 pour les deux derniers | des dépôts temporaires ; les faux secrets sont assemblés à l'exécution |
 
-L'auto-essai vérifie en plus : les règles aux bords (module absent, module qui ne se charge pas, `nonPrecise` avec des
-sources, donnée sans `id`, exception et promesse rejetée, plus de 200 000 combinaisons) et, pour les secrets, chaque genre
-reconnu, l'attribut `binary`, les codes 2 et le clone peu profond.
+**Un contrôle par cause** (`K…`), avec le rituel et l'instrument des secrets seulement, sans rendu d'écran :
+
+| contrôles | ce qu'ils prouvent |
+|---|---|
+| K01 à K09 | chaque cause de `sans_source`, `sans_texte` et `doublons` ; `nonPrecise` avec `sources: []` reste admise |
+| K10 à K17 | chaque cause d'une mise en place non aboutie et d'une réponse indécise de `permise()` |
+| K20 à K32 | chaque cause d'une référence non tenue ; ce qui compte dans la couverture |
+| K40 à K54 | chaque cause de règles illisibles (code 2) ; le module absent |
+| K60 à K63 | l'environnement non transmis ; une fausse ligne de contrat et un faux résumé de tests sans effet |
+| K70 à K110 | les affectations et les formes qui doivent alerter, et celles qui ne doivent pas |
+| K111 à K121 | chaque genre de secret |
+| K130 à K137 | les noms de fichiers, leur masquage, l'UTF-16, les binaires, les fusions, les greffes |
 
 Le choix de **l'endroit** où planter un défaut est ce qui garantit « et elle seule » : un défaut qui ferait bouger une
 deuxième ligne se replante ailleurs, on ne relâche pas la vérification.

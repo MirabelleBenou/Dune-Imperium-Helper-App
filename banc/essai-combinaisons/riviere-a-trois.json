@@ -1,4 +1,5 @@
 {
   "combinaison": { "boite": "riviere", "brumes": false, "joueurs": 3 },
-  "permise": true
+  "permise": true,
+  "etapes": ["plateau-riviere", "paniers", "premier-joueur"]
 }
