@@ -1,0 +1,26 @@
+{
+  "cas": [
+    {
+      "nom": "accueil",
+      "route": "#/",
+      "etat": null,
+      "verifs": [
+        { "selecteur": "#titre", "texte": { "fr": "Essai du banc", "en": "Bench test" } },
+        { "selecteur": "#compteur", "texte": { "fr": "Joueurs à table : 0", "en": "Players at the table: 0" } },
+        { "selecteur": "nav a", "compte": 2 },
+        { "selecteur": "#ecran", "visible": true }
+      ]
+    },
+    {
+      "nom": "partie",
+      "route": "#/partie",
+      "etat": "essai-sauvegardes/essai.json",
+      "verifs": [
+        { "selecteur": "#titre", "texte": { "fr": "Mise en place", "en": "Setup" } },
+        { "selecteur": ".etape", "compte": 5 },
+        { "selecteur": ".etape", "texte": { "fr": "Posez le plateau du verger au milieu de la table.", "en": "Place the orchard board in the middle of the table." } },
+        { "selecteur": ".etape", "visible": true }
+      ]
+    }
+  ]
+}
