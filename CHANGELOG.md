@@ -3,6 +3,15 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.3 — 30 décembre 2026
+
+**L'aide de jeu : les cases du plateau et les symboles**
+
+- Les 22 cases du jeu de base, avec leur coût, leur gain et la page du livret. Dites ce que vous cherchez, des Solari, des troupes, une carte à piocher : la case la plus généreuse vient en premier. Un bouton ne garde que les cases de Combat.
+- Les 26 symboles et termes expliqués, avec une recherche par nom, par mot ou par forme.
+- L'aide s'ouvre depuis l'accueil, pendant la mise en place et quand la table est prête.
+- Les Fremen, les ornithoptères, la moissonneuse et le ver sont redessinés.
+
 ## v0.2 — 30 décembre 2026
 
 **Le désert s'anime, et l'application se met à jour d'un bouton**
