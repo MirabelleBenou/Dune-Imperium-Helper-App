@@ -7,8 +7,10 @@ import { VERSION } from './version.js';
 
 const $ = (id) => document.getElementById(id);
 
+// Lot v0.3 — el, dessinerChoix et lienLivret servent aussi à l'aide de jeu (js/vues-aide.js) : ils sont exportés.
+
 // Crée un élément : `texte` devient textContent, `classe` la classe, les autres propriétés des attributs.
-function el(nom, proprietes = {}, ...enfants) {
+export function el(nom, proprietes = {}, ...enfants) {
   const element = document.createElement(nom);
   for (const [cle, valeur] of Object.entries(proprietes)) {
     if (cle === 'texte') element.textContent = valeur;
@@ -20,7 +22,7 @@ function el(nom, proprietes = {}, ...enfants) {
 }
 
 // Un choix à boutons radio. Les boutons ne se créent qu'une fois : le focus reste sur celui que l'on vient de prendre.
-function dessinerChoix(id, nom, options, courant) {
+export function dessinerChoix(id, nom, options, courant) {
   const boite = $(id);
   if (boite.childElementCount === 0) {
     boite.append(...options.map(([valeur]) => el('label', {},
@@ -59,7 +61,7 @@ function sceau(groupe) {
 // Lot v0.2 — le tableau du panneau final : une copie du <template id="tableau"> de la page.
 const tableau = () => el('div', { classe: 'tableau', 'aria-hidden': 'true' }, $('tableau').content.cloneNode(true));
 
-const lienLivret = (langue, page) => (page === undefined ? LIENS[langue] : `${LIENS[langue]}#page=${page}`);
+export const lienLivret = (langue, page) => (page === undefined ? LIENS[langue] : `${LIENS[langue]}#page=${page}`);
 
 export function dessinerAccueil(partie) {
   dessinerChoix('joueurs', 'n', AXES.joueurs.map((n) => [n, t('accueil.joueurs', { n })]), partie.joueurs);
@@ -104,7 +106,9 @@ export function dessinerTable(partie, langue) {
     ...sections,
     el('div', { classe: 'prete', id: 'prete' },
       tableau(),
-      el('div', { classe: 'annonce' }, el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') }))),
+      // Lot v0.3 — le bouton qui ouvre l'aide de jeu.
+      el('div', { classe: 'annonce' }, el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') }),
+        el('button', { classe: 'clair', 'data-va': '#/aide', texte: t('aide.ouvrir') }))),
     el('p', { style: 'margin-top:20px' }, el('button', { classe: 'nu', id: 'remise', texte: t('table.decocher') })),
     el('div', { id: 'confirme', role: 'group', 'aria-labelledby': 'question' },
       el('p', { id: 'question', style: 'margin-bottom:12px', texte: t('table.confirmer') }),

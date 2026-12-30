@@ -8,6 +8,8 @@ import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from './stocka
 import {
   dessinerAccueil, dessinerInstallation, dessinerIssue, dessinerProgres, dessinerReglages, dessinerTable,
 } from './vues.js';
+// Lot v0.3
+import { dessinerAide } from './vues-aide.js';
 
 const $ = (id) => document.getElementById(id);
 const racine = document.documentElement;
@@ -50,13 +52,17 @@ function appliquerLangue() {
 
 // Les routes sont des ancres ; une route inconnue mène à l'accueil.
 const ACCUEIL = '#/';
-const ECRANS = { [ACCUEIL]: 'partie', '#/mise-en-place': 'table', '#/reglages': 'reglages' };
+const ECRANS = { [ACCUEIL]: 'partie', '#/mise-en-place': 'table', '#/aide': 'aide', '#/reglages': 'reglages' };
 const ecranDemande = () => ECRANS[location.hash] ?? 'partie';
 let ecranMontre = null;
+// Lot v0.3 — le volet, les choix et la saisie de l'aide de jeu : gardés tant que l'application reste ouverte, jamais
+// enregistrés.
+const vueAide = { volet: 'cases', quoi: null, combat: false, mot: '' };
 
 function dessiner() {
   if (ecranMontre === 'partie') dessinerAccueil(partie);
   else if (ecranMontre === 'table') dessinerTable(partie, langue());
+  else if (ecranMontre === 'aide') dessinerAide(vueAide, langue()); // Lot v0.3
   else {
     dessinerReglages(langue(), ambiance());
     // Lot v0.2
@@ -213,12 +219,29 @@ function ecouter() {
     target.closest('.etape').classList.toggle('faite', target.checked);
     dessinerProgres(partie);
   });
+  // Lot v0.3 — les volets et la recherche de l'aide de jeu.
+  $('volets').addEventListener('change', (evenement) => {
+    vueAide.volet = evenement.target.value;
+    dessiner();
+  });
+  $('mot').addEventListener('input', (evenement) => {
+    vueAide.mot = evenement.target.value;
+    dessiner();
+  });
 
   document.addEventListener('click', (evenement) => {
     const bouton = evenement.target.closest('button');
     if (bouton === null) return;
     if (bouton.dataset.va !== undefined) ouvrir(bouton.dataset.va);
     else if (bouton.dataset.retour !== undefined) revenir();
+    // Lot v0.3 — le filtre des cases : toucher le choix actif le retire, en toucher un autre le remplace.
+    else if (bouton.dataset.quoi !== undefined) {
+      vueAide.quoi = vueAide.quoi === bouton.dataset.quoi ? null : bouton.dataset.quoi;
+      dessiner();
+    } else if (bouton.dataset.combat !== undefined) {
+      vueAide.combat = !vueAide.combat;
+      dessiner();
+    }
     // Lot v0.2 — l'installation et les mises à jour.
     else if (bouton.id === 'installer') installer();
     else if (bouton.id === 'verifier') verifier();

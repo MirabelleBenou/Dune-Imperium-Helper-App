@@ -17,6 +17,7 @@ export const PRECACHE = [
   'icons/icon-maskable-512.png',
   'icons/icon.svg',
   'index.html',
+  'js/aide.js', // Lot v0.3
   'js/app.js',
   'js/i18n.js',
   'js/liens.js',
@@ -26,6 +27,7 @@ export const PRECACHE = [
   'js/sauvegarde.js',
   'js/stockage.js',
   'js/version.js',
+  'js/vues-aide.js', // Lot v0.3
   'js/vues.js',
   'manifest.webmanifest',
   'sw.js',
