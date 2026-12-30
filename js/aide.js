@@ -1,0 +1,576 @@
+// Lot v0.3 — les données de l'aide de jeu : les 22 cases du plateau et les 26 symboles et termes, avec leurs sources ;
+// le filtre des cases et la recherche des symboles. Ce module s'importe dans Node : ni DOM, ni stockage.
+
+// Les icônes d'Agent, dans l'ordre du plateau.
+export const ICONES = ['empereur', 'guilde', 'bene', 'fremen', 'landsraad', 'cite', 'commerce'];
+
+// Une case : `icone` (l'icône d'Agent) ; `combat` ; `cout` (une ressource et un nombre ; null : de 2 à 5, au choix) ;
+// `gains` (des paires sorte, nombre) ; `requis` (2 Influence Fremen) ; `echange` (détruire 1 carte pour en piocher 2) ;
+// `vente` (des paires Épice, Solari) ; `controle` (à qui tient la case) ; `note` ; `page` (la page du livret dans chaque
+// langue) ; `sources` (le livret anglais et la FAQ).
+export const CASES = [
+  {
+    id: 'conspirer',
+    icone: 'empereur',
+    nom: { fr: 'Conspirer', en: 'Conspire' },
+    cout: ['epice', 4],
+    gains: [['influence', 1], ['solari', 5], ['troupe', 2], ['intrigue', 1]],
+    page: { fr: 17, en: 17 },
+    sources: [{ livret: 'base', page: 17 }],
+  },
+  {
+    id: 'richesse',
+    icone: 'empereur',
+    nom: { fr: 'Richesse', en: 'Wealth' },
+    gains: [['influence', 1], ['solari', 2]],
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'long-courrier',
+    icone: 'guilde',
+    nom: { fr: 'Long-Courrier', en: 'Heighliner' },
+    combat: true,
+    cout: ['epice', 6],
+    gains: [['influence', 1], ['troupe', 5], ['eau', 2]],
+    page: { fr: 18, en: 17 },
+    sources: [{ livret: 'base', page: 17 }],
+  },
+  {
+    id: 'espace-plisse',
+    icone: 'guilde',
+    nom: { fr: 'Espace Plissé', en: 'Foldspace' },
+    gains: [['influence', 1], ['espace', 1]],
+    note: {
+      fr: 'La carte vient de la Réserve et va dans votre défausse.',
+      en: 'The card comes from the Reserve and goes to your discard pile.',
+    },
+    page: { fr: 17, en: 17 },
+    sources: [{ livret: 'base', page: 17 }, { livret: 'base', page: 11 }],
+  },
+  {
+    id: 'selection-genetique',
+    icone: 'bene',
+    nom: { fr: 'Sélection Génétique', en: 'Selective Breeding' },
+    cout: ['epice', 2],
+    gains: [['influence', 1]],
+    echange: true,
+    note: {
+      fr: 'L’échange est facultatif : sans carte détruite, pas de pioche.',
+      en: 'The trade is optional: no card trashed, no cards drawn.',
+    },
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }, { livret: 'base', page: 9 }, { livret: 'faq', page: 3 }],
+  },
+  {
+    id: 'secrets',
+    icone: 'bene',
+    nom: { fr: 'Secrets', en: 'Secrets' },
+    gains: [['influence', 1], ['intrigue', 1], ['vol', 1]],
+    note: {
+      fr: 'Chaque adversaire qui tient au moins 4 cartes Intrigue vous en cède une, prise au hasard.',
+      en: 'Any opponent holding at least 4 Intrigue cards hands you one, picked at random.',
+    },
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'guerriers-endurcis',
+    icone: 'fremen',
+    nom: { fr: 'Guerriers Endurcis', en: 'Hardy Warriors' },
+    combat: true,
+    cout: ['eau', 1],
+    gains: [['influence', 1], ['troupe', 2]],
+    page: { fr: 17, en: 17 },
+    sources: [{ livret: 'base', page: 17 }],
+  },
+  {
+    id: 'distilles',
+    icone: 'fremen',
+    nom: { fr: 'Distilles', en: 'Stillsuits' },
+    combat: true,
+    gains: [['influence', 1], ['eau', 1]],
+    page: { fr: 17, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'haut-conseil',
+    icone: 'landsraad',
+    nom: { fr: 'Haut Conseil', en: 'High Council' },
+    cout: ['solari', 5],
+    gains: [['persuasion', 2]],
+    note: {
+      fr: 'Une seule fois par partie. Votre jeton Conseiller prend un siège libre ; la Persuasion revient à chacun de vos tours Révélation.',
+      en: 'Once per game. Your Councilor token takes a free seat; the Persuasion comes back on each of your Reveal turns.',
+    },
+    page: { fr: 18, en: 17 },
+    sources: [{ livret: 'base', page: 17 }],
+  },
+  {
+    id: 'hall-oratoire',
+    icone: 'landsraad',
+    nom: { fr: 'Hall de l’Oratoire', en: 'Hall of Oratory' },
+    gains: [['troupe', 1], ['persuasion', 1]],
+    note: {
+      fr: 'La Persuasion arrive à votre tour Révélation, si l’un de vos Agents est ici.',
+      en: 'The Persuasion comes on your Reveal turn, if one of your Agents is here.',
+    },
+    page: { fr: 18, en: 17 },
+    sources: [{ livret: 'base', page: 17 }],
+  },
+  {
+    id: 'mentat',
+    icone: 'landsraad',
+    nom: { fr: 'Mentat', en: 'Mentat' },
+    cout: ['solari', 2],
+    gains: [['carte', 1], ['mentat', 1]],
+    note: {
+      fr: 'S’il est sur sa case, le Mentat vous sert d’Agent de plus pour cette manche. Il y retourne au Rappel.',
+      en: 'If it is on its space, the Mentat serves you as an extra Agent this round. It goes back at Recall.',
+    },
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'rallier-troupes',
+    icone: 'landsraad',
+    nom: { fr: 'Rallier des Troupes', en: 'Rally Troops' },
+    cout: ['solari', 4],
+    gains: [['troupe', 4]],
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'maitre-armes',
+    icone: 'landsraad',
+    nom: { fr: 'Maître d’Armes', en: 'Swordmaster' },
+    cout: ['solari', 8],
+    gains: [['agent', 1]],
+    note: {
+      fr: 'Une seule fois par partie. Le troisième Agent sert dès cette manche, et jusqu’à la fin.',
+      en: 'Once per game. The third Agent is ready this very round, and stays to the end.',
+    },
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'arrakeen',
+    icone: 'cite',
+    nom: { fr: 'Arrakeen', en: 'Arrakeen' },
+    combat: true,
+    gains: [['troupe', 1], ['carte', 1]],
+    controle: ['solari', 1],
+    page: { fr: 17, en: 17 },
+    sources: [{ livret: 'base', page: 17 }, { livret: 'base', page: 10 }],
+  },
+  {
+    id: 'carthag',
+    icone: 'cite',
+    nom: { fr: 'Carthag', en: 'Carthag' },
+    combat: true,
+    gains: [['troupe', 1], ['intrigue', 1]],
+    controle: ['solari', 1],
+    page: { fr: 17, en: 17 },
+    sources: [{ livret: 'base', page: 17 }, { livret: 'base', page: 10 }],
+  },
+  {
+    id: 'station-recherche',
+    icone: 'cite',
+    nom: { fr: 'Station de Recherche', en: 'Research Station' },
+    combat: true,
+    cout: ['eau', 2],
+    gains: [['carte', 3]],
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'sietch-tabr',
+    icone: 'cite',
+    nom: { fr: 'Sietch Tabr', en: 'Sietch Tabr' },
+    combat: true,
+    requis: true,
+    gains: [['troupe', 1], ['eau', 1]],
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }, { livret: 'base', page: 9 }],
+  },
+  {
+    id: 'vendre-melange',
+    icone: 'commerce',
+    nom: { fr: 'Vendre le Mélange', en: 'Sell Melange' },
+    cout: ['epice', null],
+    gains: [],
+    vente: [[2, 6], [3, 8], [4, 10], [5, 12]],
+    note: {
+      fr: 'Un seul échange par tour.',
+      en: 'One trade per turn.',
+    },
+    page: { fr: 18, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'conclure-contrat',
+    icone: 'commerce',
+    nom: { fr: 'Conclure un Contrat', en: 'Secure Contract' },
+    gains: [['solari', 3]],
+    page: { fr: 17, en: 18 },
+    sources: [{ livret: 'base', page: 18 }],
+  },
+  {
+    id: 'bassin-imperial',
+    icone: 'commerce',
+    nom: { fr: 'Bassin Impérial', en: 'Imperial Basin' },
+    combat: true,
+    gains: [['epice', 1], ['bonus', 1]],
+    controle: ['epice', 1],
+    page: { fr: 17, en: 18 },
+    sources: [{ livret: 'base', page: 18 }, { livret: 'base', page: 10 }],
+  },
+  {
+    id: 'bassin-hagga',
+    icone: 'commerce',
+    nom: { fr: 'Bassin de Hagga', en: 'Hagga Basin' },
+    combat: true,
+    cout: ['eau', 1],
+    gains: [['epice', 2], ['bonus', 1]],
+    page: { fr: 17, en: 17 },
+    sources: [{ livret: 'base', page: 17 }],
+  },
+  {
+    id: 'grande-etendue',
+    icone: 'commerce',
+    nom: { fr: 'La Grande Étendue', en: 'The Great Flat' },
+    combat: true,
+    cout: ['eau', 2],
+    gains: [['epice', 3], ['bonus', 1]],
+    page: { fr: 17, en: 17 },
+    sources: [{ livret: 'base', page: 17 }],
+  },
+];
+
+// Un symbole : `dessins`, `nom`, `texte`, `sources`, `mots` (des mots voisins, pour la recherche seulement, jamais
+// affichés).
+export const SYMBOLES = [
+  {
+    id: 'acquerir',
+    dessins: ['acquerir'],
+    nom: { fr: 'Acquérir', en: 'Acquire' },
+    texte: {
+      fr: 'Un encadré sous le coût de la carte. Son effet joue une fois, au moment où vous prenez la carte ; il ne revient pas quand vous la jouez.',
+      en: 'A box below the card’s cost. Its effect happens once, when you take the card; it does not come back when you play it.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'acheter buy',
+  },
+  {
+    id: 'espace',
+    dessins: ['espace'],
+    nom: { fr: 'Espace Plissé', en: 'Foldspace' },
+    texte: {
+      fr: 'Prenez une carte Espace Plissé à la Réserve. Seul ce symbole permet de l’avoir.',
+      en: 'Take a Foldspace card from the Reserve. Only this symbol lets you have one.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'faq', page: 2 }],
+    mots: 'spirale rouge red',
+  },
+  {
+    id: 'agent',
+    dessins: ['agent'],
+    nom: { fr: 'Agent', en: 'Agent' },
+    texte: {
+      fr: 'Votre troisième Agent. Il se gagne sur la case Maître d’Armes et vous reste jusqu’à la fin de la partie.',
+      en: 'Your third Agent. You gain it on the Swordmaster space and keep it to the end of the game.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'pion pawn gris plus grey',
+  },
+  {
+    id: 'alliance',
+    dessins: ['alliance'],
+    nom: { fr: 'Alliance', en: 'Alliance' },
+    texte: {
+      fr: 'L’effet demande de détenir le jeton Alliance de la Faction montrée.',
+      en: 'The effect needs you to hold the Alliance token of the Faction shown.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'jeton token',
+  },
+  {
+    id: 'controle',
+    dessins: ['controle'],
+    nom: { fr: 'Contrôle', en: 'Control' },
+    texte: {
+      fr: 'Récompense d’un Conflit gagné pour Arrakeen, Carthag ou le Bassin Impérial : votre marqueur prend le drapeau de la case, même s’il y en avait un autre. Quand un Conflit revient sur un lieu à vous, vous pouvez y déployer 1 troupe de votre réserve.',
+      en: 'The prize for winning a Conflict over Arrakeen, Carthag or Imperial Basin: your marker takes that space’s flag, even from someone else. When a new Conflict comes up over a place you hold, you may deploy 1 troop to it from your supply.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 10 }],
+    mots: 'drapeau flag',
+  },
+  {
+    id: 'carte',
+    dessins: ['carte'],
+    nom: { fr: 'Piocher une carte', en: 'Draw a card' },
+    texte: {
+      fr: 'De votre propre deck. S’il est vide, mélangez votre défausse pour en refaire un, puis continuez.',
+      en: 'From your own deck. If it runs out, shuffle your discard pile into a new one and carry on.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'pioche vert verte green',
+  },
+  {
+    id: 'intrigue',
+    dessins: ['intrigue'],
+    nom: { fr: 'Piocher une Intrigue', en: 'Draw an Intrigue card' },
+    texte: {
+      fr: 'Elle reste face cachée jusqu’à ce que vous la jouiez. Vous pouvez la consulter quand vous voulez.',
+      en: 'It stays face down until you play it. You can check it whenever you like.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'pioche noir noire or black gold',
+  },
+  {
+    id: 'lien',
+    dessins: ['lien'],
+    nom: { fr: 'Lien Fremen', en: 'Fremen Bond' },
+    texte: {
+      fr: 'L’effet demande une autre carte Fremen en jeu devant vous. Deux cartes à Lien Fremen s’aident l’une l’autre, dans n’importe quel ordre.',
+      en: 'The effect needs another Fremen card in play in front of you. Two Fremen Bond cards help each other, in either order.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: '',
+  },
+  {
+    id: 'enjeu',
+    dessins: ['enjeu'],
+    nom: { fr: 'En jeu', en: 'In play' },
+    texte: {
+      fr: 'Les cartes que vous avez jouées ou révélées cette manche. Elles comptent comme en jeu jusqu’au nettoyage qui finit votre tour Révélation, sauf si on les détruit avant.',
+      en: 'The cards you have played or revealed this round. They count as in play until the clean-up that ends your Reveal turn, unless trashed before.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: '',
+  },
+  {
+    id: 'requis',
+    dessins: ['requis'],
+    nom: { fr: 'Influence requise', en: 'Influence needed' },
+    texte: {
+      fr: 'L’effet demande au moins ce niveau d’Influence avec la Faction montrée.',
+      en: 'The effect needs at least that much Influence with the Faction shown.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'condition',
+  },
+  {
+    id: 'influence',
+    dessins: ['inf-empereur', 'inf-guilde', 'inf-bene', 'inf-fremen'],
+    nom: { fr: 'Gagner de l’Influence', en: 'Gain Influence' },
+    texte: {
+      fr: 'Un cran de plus sur la piste de la Faction montrée : Empereur, Guilde Spatiale, Bene Gesserit ou Fremen.',
+      en: 'One step up the track of the Faction shown: Emperor, Spacing Guild, Bene Gesserit or Fremen.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 7 }],
+    mots: 'faction losange fleche diamond arrow',
+  },
+  {
+    id: 'choix',
+    dessins: ['choix-1', 'choix-2', 'choix-moins'],
+    nom: { fr: 'Influence au choix', en: 'Influence of your choice' },
+    texte: {
+      fr: 'Une de plus, deux de plus ou une de moins, avec la Faction que vous voulez. Les deux de plus vont à la même.',
+      en: 'One up, two up or one down, with any Faction you like. The two up go to the same one.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'faction losange fleche diamond arrow',
+  },
+  {
+    id: 'perdre',
+    dessins: ['perdre'],
+    nom: { fr: 'Perdre une troupe', en: 'Lose a troop' },
+    texte: {
+      fr: 'Elle part dans votre réserve, pas dans la garnison.',
+      en: 'It goes to your supply, not to your garrison.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: '',
+  },
+  {
+    id: 'faiseur',
+    dessins: ['faiseur'],
+    nom: { fr: 'Faiseur', en: 'Maker' },
+    texte: {
+      fr: 'Il marque trois cases : La Grande Étendue, Bassin de Hagga, Bassin Impérial. Celle qui est sans Agent à la phase Faiseurs reçoit 1 Épice bonus. Qui y envoie un Agent ramasse tout le bonus.',
+      en: 'It marks three spaces: The Great Flat, Hagga Basin, Imperial Basin. Each one with no Agent in the Makers phase receives 1 bonus spice. Whoever sends an Agent there collects the whole bonus.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 13 }],
+    mots: 'ver worm epice spice',
+  },
+  {
+    id: 'mentat',
+    dessins: ['mentat'],
+    nom: { fr: 'Mentat', en: 'Mentat' },
+    texte: {
+      fr: 'Prenez-le sur sa case, jamais ailleurs : il vous donne un tour Agent de plus. Gagné dans un Conflit, il vous attend pour la manche suivante au lieu de rentrer.',
+      en: 'Take it from its own space, never from elsewhere: it gives you one more Agent turn. Won in a Conflict, it waits with you for the next round instead of going back.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'noir black silhouette',
+  },
+  {
+    id: 'cout',
+    dessins: ['cout'],
+    nom: { fr: 'Payer un coût', en: 'Paying a cost' },
+    texte: {
+      fr: 'Avant la flèche, le coût ; après, l’effet. Vous pouvez refuser, et l’effet ne vient pas. Un même coût ne se paie qu’une fois. Une carte Intrigue, elle, ne se joue qu’en payant son coût.',
+      en: 'Before the arrow, the cost; after it, the effect. You may decline, and the effect does not happen. You pay a given cost only once. An Intrigue card, though, can only be played by paying its cost.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'faq', page: 2 }, { livret: 'faq', page: 3 }],
+    mots: 'fleche arrow triangle',
+  },
+  {
+    id: 'persuasion',
+    dessins: ['persuasion'],
+    nom: { fr: 'Persuasion', en: 'Persuasion' },
+    texte: {
+      fr: 'De quoi acheter des cartes de la Rangée Imperium et de la Réserve, à votre tour Révélation. Le reste est perdu.',
+      en: 'What you buy Imperium Row and Reserve cards with, on your Reveal turn. Any left over is lost.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 11 }],
+    mots: 'acheter buy losange bleu diamond blue',
+  },
+  {
+    id: 'rappel',
+    dessins: ['rappel'],
+    nom: { fr: 'Rappeler un Agent', en: 'Recall an Agent' },
+    texte: {
+      fr: 'L’un de vos Agents revient sur votre Dirigeant, prêt à repartir dans la même manche.',
+      en: 'One of your Agents comes back to your Leader, ready to go out again in the same round.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: '',
+  },
+  {
+    id: 'ressources',
+    dessins: ['solari', 'epice', 'eau'],
+    nom: { fr: 'Solari, Épice, eau', en: 'Solari, spice, water' },
+    texte: {
+      fr: 'Les trois ressources. On les prend à la banque, on les y rend ; le chiffre dit combien.',
+      en: 'The three resources. They come from the bank and go back to it; the number says how many.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'argent money rond gris hexagone orange goutte bleue coin drop',
+  },
+  {
+    id: 'repli',
+    dessins: ['repli'],
+    nom: { fr: 'Replier une troupe', en: 'Retreat a troop' },
+    texte: {
+      fr: 'Elle quitte le Conflit et rentre dans votre garnison.',
+      en: 'It leaves the Conflict and returns to your garrison.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: '',
+  },
+  {
+    id: 'anneau',
+    dessins: ['anneau'],
+    nom: { fr: 'Chevalière', en: 'Signet Ring' },
+    texte: {
+      fr: 'Jouez votre carte Chevalière à un tour Agent : elle déclenche la capacité de votre Dirigeant qui porte ce symbole.',
+      en: 'Play your Signet Ring card on an Agent turn: it sets off your Leader’s ability with this symbol.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'bague anneau ring',
+  },
+  {
+    id: 'vol',
+    dessins: ['vol'],
+    nom: { fr: 'Vol d’Intrigue', en: 'Steal Intrigue' },
+    texte: {
+      fr: 'Chaque adversaire qui tient au moins 4 cartes Intrigue vous en cède une, prise au hasard.',
+      en: 'Any opponent holding at least 4 Intrigue cards hands you one, picked at random.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'voler',
+  },
+  {
+    id: 'epee',
+    dessins: ['epee'],
+    nom: { fr: 'Épée', en: 'Sword' },
+    texte: {
+      fr: '+1 force par épée dans le Conflit. Sans troupe engagée, la force reste à 0.',
+      en: '+1 strength per sword in the Conflict. With no troop there, your strength stays at 0.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 11 }],
+    mots: 'combat rouge red',
+  },
+  {
+    id: 'detruire',
+    dessins: ['detruire'],
+    nom: { fr: 'Détruire une carte', en: 'Trash a card' },
+    texte: {
+      fr: 'Prise dans votre main, votre défausse ou en jeu, elle quitte la partie ; une carte de la Réserve rejoint sa pile. C’est facultatif, sauf pour payer un coût ou si la carte dit de se détruire elle-même.',
+      en: 'Taken from your hand, your discard pile or in play, it leaves the game; a Reserve card rejoins its stack. It is optional, except to pay a cost or when a card says to trash itself.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'faq', page: 3 }],
+    mots: 'supprimer remove croix cross',
+  },
+  {
+    id: 'troupe',
+    dessins: ['troupe'],
+    nom: { fr: 'Troupe', en: 'Troop' },
+    texte: {
+      fr: 'Un cube passe de votre réserve à votre garnison. S’il arrive pendant que vous envoyez un Agent sur une case de Combat, il peut aller droit au Conflit.',
+      en: 'One cube moves from your supply to your garrison. If it arrives while you send an Agent to a Combat space, it may go straight to the Conflict.',
+    },
+    sources: [{ livret: 'base', page: 16 }],
+    mots: 'recruter recruit cube gris grey',
+  },
+  {
+    id: 'pv',
+    dessins: ['pv'],
+    nom: { fr: 'Point de Victoire', en: 'Victory Point' },
+    texte: {
+      fr: 'Votre marqueur Score monte d’un cran, ou descend d’un cran si vous perdez le point. Au-delà de 12, continuez à compter.',
+      en: 'Your Score marker goes up a step, or down a step if you lose the point. Past 12, keep counting.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'faq', page: 4 }],
+    mots: 'score soleil or gold sun',
+  },
+];
+
+// Les choix du filtre « Je cherche… », dans l'ordre de l'écran.
+export const RECHERCHES = [
+  'solari', 'epice', 'eau', 'troupe', 'carte', 'intrigue', 'influence', 'persuasion', 'agent', 'detruire',
+];
+
+// La quantité d'un choix qu'une case donne : la somme de ses gains de cette sorte. Le meilleur prix d'une vente compte
+// en Solari ; l'échange compte 2 cartes et 1 carte détruite ; le Mentat compte comme un Agent. Le bonus de contrôle ne
+// compte jamais.
+export function quantite(lieu, quoi) {
+  if (quoi === 'solari' && lieu.vente) return Math.max(...lieu.vente.map(([, solari]) => solari));
+  if (quoi === 'carte' && lieu.echange) return 2;
+  if (quoi === 'detruire') return lieu.echange ? 1 : 0;
+  const sortes = quoi === 'agent' ? ['agent', 'mentat'] : [quoi];
+  return lieu.gains.filter(([sorte]) => sortes.includes(sorte)).reduce((somme, [, n]) => somme + n, 0);
+}
+
+// Les cases qui donnent le choix (null : toutes), de Combat seulement si on le demande, de la plus à la moins
+// généreuse ; à égalité, l'ordre de CASES (le tri est stable).
+export function chercherCases(quoi, combat) {
+  const retenues = CASES.filter((lieu) => (!combat || lieu.combat) && (quoi === null || quantite(lieu, quoi) > 0));
+  return quoi === null ? retenues : retenues.sort((a, b) => quantite(b, quoi) - quantite(a, quoi));
+}
+
+// Sans accents, sans casse, avec une seule forme d'apostrophe.
+const plat = (texte) => texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’ʼ]/g, "'").toLowerCase();
+
+// Les symboles dont chaque mot saisi se trouve dans le nom (français ou anglais), le texte de la langue ou les mots
+// voisins. Ceux dont le nom contient tous les mots passent devant ; puis l'ordre alphabétique de la langue.
+export function chercherSymboles(saisie, langue) {
+  const mots = plat(saisie).split(/\s+/).filter(Boolean);
+  const trouveDans = (texte) => mots.every((mot) => plat(texte).includes(mot));
+  const nomme = ({ nom }) => trouveDans(`${nom.fr} ${nom.en}`);
+  return SYMBOLES
+    .filter((symbole) => trouveDans(`${symbole.nom.fr} ${symbole.nom.en} ${symbole.texte[langue]} ${symbole.mots}`))
+    .sort((a, b) => nomme(b) - nomme(a) || a.nom[langue].localeCompare(b.nom[langue], langue));
+}
