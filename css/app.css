@@ -24,6 +24,7 @@ p{margin:0}
 button,input{font:inherit;color:inherit}
 a{color:var(--indigo);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--indigo);outline-offset:3px}
+h1:focus{outline:none} /* le titre reçoit le focus au changement d'écran : il s'annonce, il ne se montre pas */
 .plein{min-height:56px;padding:10px 26px;border:0;border-radius:4px;background:var(--indigo);color:var(--sur-indigo);font-weight:700;font-size:20px;cursor:pointer}
 .nu{min-height:48px;padding:6px 0;border:0;background:none;color:var(--indigo);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:start}
 
@@ -101,10 +102,12 @@ html{scroll-padding-top:214px}
 .etape b{font-size:22px}
 body{font-size:19px}}
 @media(min-width:1000px) and (orientation:landscape){
-html{scroll-padding-top:12px}
 #partie{grid-template:minmax(0,1fr)/55% 45%}
 #partie .ciel{height:100vh;height:100dvh;padding-top:48px}
-.bas{align-content:center;padding-inline:48px}
+.bas{align-content:center;padding-inline:48px}}
+/* La mise en place sur deux colonnes, quand la fenêtre est assez haute */
+@media(min-width:1000px) and (min-height:501px) and (orientation:landscape){
+html{scroll-padding-top:12px}
 #table{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:start}
 #table .ciel{height:100vh;height:100dvh;--d:96px}
 #table .ciel svg{height:34%}
@@ -113,3 +116,7 @@ html{scroll-padding-top:12px}
 .etat p{font-size:22px}
 .barre{padding-top:12px}
 .liste{padding-inline:44px}}
+/* Le téléphone couché : un ciel bas, pour laisser la place aux étapes */
+@media(max-height:500px) and (orientation:landscape){
+html{scroll-padding-top:118px}
+#table .ciel{height:104px;--d:46px}}

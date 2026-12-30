@@ -81,8 +81,8 @@ export function dessinerTable(partie, langue) {
     el('div', { classe: 'prete', id: 'prete' },
       el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') })),
     el('p', { style: 'margin-top:20px' }, el('button', { classe: 'nu', id: 'remise', texte: t('table.decocher') })),
-    el('div', { id: 'confirme' },
-      el('p', { style: 'margin-bottom:12px', texte: t('table.confirmer') }),
+    el('div', { id: 'confirme', role: 'group', 'aria-labelledby': 'question' },
+      el('p', { id: 'question', style: 'margin-bottom:12px', texte: t('table.confirmer') }),
       el('div', { classe: 'gestes' },
         el('button', { classe: 'plein', id: 'oui', texte: t('table.confirmer_oui') }),
         el('button', { classe: 'nu', id: 'non', texte: t('table.confirmer_non') }))));

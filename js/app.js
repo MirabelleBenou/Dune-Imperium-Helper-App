@@ -54,23 +54,26 @@ function dessiner() {
   else dessinerReglages(langue(), ambiance());
 }
 
-// L'élément qui a le focus le montre-t-il ? Oui quand on se sert du clavier, non au doigt ou à la souris.
+// L'élément qui a le focus le montre-t-il ? Oui quand on se sert du clavier, non au doigt ou à la souris. Un titre ne
+// compte pas : il n'a le focus que parce que afficher() le lui a donné.
 function focusVisible() {
   try {
-    return document.activeElement.matches(':focus-visible');
+    return document.activeElement.matches(':focus-visible:not(h1)');
   } catch {
     return false;
   }
 }
 
 function afficher() {
+  const premier = ecranMontre === null;
   const auClavier = focusVisible();
   ecranMontre = ecranDemande();
   dessiner();
   for (const ecran of Object.values(ECRANS)) $(ecran).hidden = ecran !== ecranMontre;
+  $('panne').hidden = true;
   window.scrollTo(0, 0);
-  // Au clavier, l'élément touché vient de disparaître : le focus passe au premier bouton de l'écran.
-  if (auClavier) $(ecranMontre).querySelector('button').focus({ preventScroll: true });
+  // L'élément touché vient de disparaître : le focus passe au premier bouton de l'écran au clavier, à son titre sinon.
+  if (!premier) $(ecranMontre).querySelector(auClavier ? 'button' : 'h1').focus({ preventScroll: true });
   racine.dataset.pret = '1';
 }
 
@@ -162,6 +165,7 @@ async function demarrer() {
   afficher();
   window.__DIH__ = { importer };
 }
+// Un échec n'est pas rattrapé ici : index.html l'entend et montre l'écran de repli.
 demarrer();
 
 if ('serviceWorker' in navigator) {

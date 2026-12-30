@@ -10,9 +10,13 @@ export function installerDictionnaires(nouveaux) {
   dictionnaires = nouveaux;
 }
 
-// Les deux langues d'un coup : en changer ne demande plus rien au réseau ni au cache.
+// Les deux langues d'un coup : en changer ne demande plus rien au réseau ni au cache. Rejette si l'une manque.
 export async function chargerDictionnaires() {
-  const [fr, en] = await Promise.all(LANGUES.map(async (code) => (await fetch(`i18n/${code}.json`)).json()));
+  const [fr, en] = await Promise.all(LANGUES.map(async (code) => {
+    const reponse = await fetch(`i18n/${code}.json`);
+    if (!reponse.ok) throw new Error(`dictionnaire ${code} absent (${reponse.status})`);
+    return reponse.json();
+  }));
   installerDictionnaires({ fr, en });
 }
 
