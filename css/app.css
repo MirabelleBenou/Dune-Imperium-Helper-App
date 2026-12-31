@@ -1,4 +1,4 @@
-/* Lot v0.3 — toute la mise en forme : polices, thèmes jour et nuit, le ciel et ses acteurs, les quatre écrans. */
+/* Lot v0.4 — toute la mise en forme : polices, thèmes jour et nuit, le ciel et ses acteurs, les quatre écrans. */
 @font-face{font-family:"Alegreya Sans";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:500;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
@@ -11,14 +11,14 @@
 --dune1:#cf7439;--dune2:#e2a368;--astre:#fff3d6;--titre-ciel:#2a1830;--trait:#c79c68;
 --aube1:#e79a86;--aube2:#fbd9ae;--midi1:#eda63f;--midi2:#fbdc98;--halo:rgb(255 243 214/.34);--rayon:rgb(255 243 214/.17);--ombre-lune:rgb(237 166 63/.3);
 --vague:#d98f52;--ver:#8a4030;--ver-trait:#d08a5a;--gueule:#2a1018;--dents:#fbe6c2;--poudre:#fff0d0;--epice:#b4431c;
---ombre:#4a2024;--ombre2:#a3583d;--feu:#ffe3a3;--noir:#1f1216;--rouge:#e2452a;--ibad:#5d8bff;--loin:#8f4433;--t-ciel:#d96a2b;--t-rayon:#e58440;--t-h1:#ee9b50;--t-h2:#f8c47e;--t-devant:#f1d3a4}
+--ombre:#4a2024;--ombre2:#a3583d;--feu:#ffe3a3;--noir:#1f1216;--rouge:#e2452a;--ibad:#5d8bff;--loin:#8f4433}
 [data-theme="nuit"]{color-scheme:dark;
 --sable:#241420;--creux:#35202d;--encre:#f3dfc3;--doux:#c9a9a4;
 --indigo:#b0c0ff;--sur-indigo:#1c1230;--ciel1:#140a16;--ciel2:#6a2a38;
 --dune1:#47202f;--dune2:#341927;--astre:#f7e7d0;--titre-ciel:#f3dfc3;--trait:#543544;
 --aube1:#1d0d1e;--aube2:#7a3036;--midi1:#0b0a1c;--midi2:#33234f;--halo:rgb(247 231 208/.11);--rayon:rgb(247 231 208/.05);--ombre-lune:rgb(11 10 28/.3);
 --vague:#40202f;--ver:#6b3340;--ver-trait:#a8606a;--gueule:#12060c;--dents:#f3dfc3;--poudre:#c98f7c;--epice:#ff9a5c;
---ombre:#0f0610;--ombre2:#7a4450;--feu:#ffc56b;--noir:#050205;--rouge:#ff5a3c;--ibad:#7fa4ff;--loin:#2a1122;--t-ciel:#140a16;--t-rayon:#1e0f20;--t-h1:#2f1626;--t-h2:#4b2432;--t-devant:#241420}
+--ombre:#0f0610;--ombre2:#7a4450;--feu:#ffc56b;--noir:#050205;--rouge:#ff5a3c;--ibad:#7fa4ff;--loin:#2a1122}
 
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -83,7 +83,7 @@ box-shadow:0 0 0 calc(var(--d)*.16) var(--halo),0 0 0 calc(var(--d)*.36) var(--h
 @supports not (width:1cqw){.sol{display:none}}
 .acteur{position:absolute;pointer-events:none;--haut:23px}
 .acteur svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
-svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50%);z-index:-1}
+svg.citadelle{height:54%;width:auto;left:47%;bottom:23%;transform:translateX(-50%);z-index:-1}
 .pieton,.moisson{left:0;top:0;transform:translate(calc(var(--x)*1cqw - 50%),calc(var(--y)*1cqh - 94%))}
 .pieton{height:var(--haut);aspect-ratio:34/48;animation-timing-function:linear;animation-iteration-count:infinite}
 /* Un pas irrégulier pour les Fremen, une cadence pour la troupe */
@@ -92,20 +92,22 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 .soldat svg{animation:cadence .9s steps(2,jump-none) infinite}
 @keyframes pas-libre{0%,34%{transform:none}14%{transform:translateY(-5%) rotate(2deg)}47%{transform:translateY(-3%)}58%,70%{transform:none}86%{transform:translateY(-6%) rotate(-2deg)}}
 @keyframes cadence{0%{transform:none}100%{transform:translateY(-4%)}}
-.moisson{height:calc(var(--haut)*1.35);aspect-ratio:170/84}
+.moisson{height:calc(var(--haut)*1.35);aspect-ratio:200/96}
 .moisson svg{animation:labour 1.4s ease-in-out infinite alternate}
 @keyframes labour{to{transform:translateY(-1.5%)}}
-.moisson .panache{inset:auto auto 78% 74%;width:62%;height:auto;aspect-ratio:100/60;transform-origin:0 100%;animation:panache 5s ease-in-out infinite alternate}
+.moisson .panache{inset:auto auto 95% 78%;width:62%;height:auto;aspect-ratio:100/60;transform-origin:0 100%;animation:panache 5s ease-in-out infinite alternate}
 @keyframes panache{0%{transform:scale(.8);opacity:.55}100%{transform:scale(1.12);opacity:1}}
-.orni{width:calc(var(--haut)*1.9);aspect-ratio:120/80;left:var(--ox);top:var(--oy);animation:survol 13s ease-in-out infinite alternate}
+.orni{width:calc(var(--haut)*2.3);aspect-ratio:140/90;left:var(--ox);top:var(--oy);animation:survol 13s ease-in-out infinite alternate}
 .o1{--ox:33%;--oy:27%}
 .o2{--ox:58%;--oy:33%;scale:.66;animation-duration:17s;animation-delay:-6s}
 @keyframes survol{0%{transform:translate(20%,8%) rotate(3deg)}50%{transform:translate(-10%,-10%) rotate(-3deg)}100%{transform:translate(-45%,6%) rotate(2deg)}}
-.orni .aile{transform-origin:48% 50%;animation:battre .34s ease-in-out infinite alternate}
-.orni .fond{opacity:.55;translate:7% 0;animation-delay:-.17s}
-@keyframes battre{to{transform:scaleY(-.45)}}
+/* Lot v0.4 — chaque aile tourne autour de son articulation ; au repos (mouvement réduit), l'une est levée, l'autre baissée */
+.orni .aile{transform-origin:41.4% 55.6%;transform:rotate(58deg);animation:battre .3s ease-in-out infinite alternate}
+.orni .fond{opacity:.7;translate:-4% -4%;transform:rotate(22deg);animation-name:battre-fond;animation-delay:-.12s}
+@keyframes battre{0%{transform:rotate(16deg)}100%{transform:rotate(66deg)}}
+@keyframes battre-fond{0%{transform:rotate(-6deg)}100%{transform:rotate(38deg)}}
 /* La nuit, ce qui vole prend la lumière des lunes */
-[data-theme="nuit"] :is(.orni,.t-air){--ombre:#a77c8e;--ombre2:#4a2a3c}
+[data-theme="nuit"] .orni{--ombre:#5b3a4c;--ombre2:#b08799}
 /* La journée en quatre scènes : la caravane, la récolte, la troupe, le ver */
 #ciel .acteur{opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 0s 1.2s}
 #ciel[data-scene="1"] .sc1,#ciel[data-scene="2"] .sc2,#ciel[data-scene="3"] .sc3,#ciel[data-scene="4"] .sc4{opacity:1;visibility:visible;transition:opacity 1.2s}
@@ -130,7 +132,10 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 /* Mise en place */
 #table .ciel{--d:46px;height:148px;position:sticky;top:0;z-index:5}
 .barre{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:4px max(18px,4vw);z-index:2}
-.barre button{color:var(--titre-ciel);font-size:17px}
+.barre button{position:relative;isolation:isolate;padding-inline:10px;color:var(--titre-ciel);font-size:17px}
+/* Lot v0.4 — une plaque de sable : ni l'astre ni le ver n'efface un bouton */
+.barre button::before{content:"";position:absolute;inset:7px 0;z-index:-1;border-radius:4px;background:var(--sable);opacity:.86}
+.barre>button:first-child{margin-inline-start:-10px}.barre>:last-child{margin-inline-end:-10px}
 .etat{position:absolute;inset:auto 0 0;padding:0 max(18px,4vw) 7px;z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .etat h1{font-size:25px}
 .etat p{font-weight:700;white-space:nowrap}
@@ -163,9 +168,9 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 .pile span b{display:inline;font-size:18px;padding:0}
 /* Le panneau final : un cadre à degrés, un tableau, l'annonce */
 .prete{--pas:7px;margin-top:36px;background:var(--indigo);color:var(--sur-indigo);padding:calc(var(--pas)*2);clip-path:polygon(calc(var(--pas)*2) 0,calc(100% - var(--pas)*2) 0,calc(100% - var(--pas)*2) var(--pas),calc(100% - var(--pas)) var(--pas),calc(100% - var(--pas)) calc(var(--pas)*2),100% calc(var(--pas)*2),100% calc(100% - var(--pas)*2),calc(100% - var(--pas)) calc(100% - var(--pas)*2),calc(100% - var(--pas)) calc(100% - var(--pas)),calc(100% - var(--pas)*2) calc(100% - var(--pas)),calc(100% - var(--pas)*2) 100%,calc(var(--pas)*2) 100%,calc(var(--pas)*2) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)*2),0 calc(100% - var(--pas)*2),0 calc(var(--pas)*2),var(--pas) calc(var(--pas)*2),var(--pas) var(--pas),calc(var(--pas)*2) var(--pas))}
-.tableau>svg{display:block;width:100%;aspect-ratio:2/1}
-.t-nuit{display:none}
-[data-theme="nuit"] .t-nuit{display:block}
+/* Lot v0.4 — le tableau, de jour ou de nuit selon le thème */
+.tableau{aspect-ratio:2/1;background:var(--ciel1) url(../img/tableau-jour.webp) center/cover}
+[data-theme="nuit"] .tableau{background-image:url(../img/tableau-nuit.webp)}
 .annonce{padding:20px 12px 12px}
 .prete h2{font-size:32px;margin-bottom:8px}
 
@@ -177,6 +182,10 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 #reglages ul{margin:0;padding:0;list-style:none}
 #reglages li a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
 
+#droits dl{margin:0 0 6px;max-width:38em}
+#droits dt{font-weight:700}
+#droits dd{margin:0 0 14px}
+
 #application{display:grid;gap:14px;justify-items:start}
 #application h2{margin:0}
 #table .epice{bottom:17px}
@@ -187,8 +196,10 @@ svg.citadelle{height:46%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 /* Sous un ciel haut, l'ondulation s'aplatit : elle reste une onde, pas une bosse */
 #partie .acteur{--haut:clamp(30px,5.5vh,50px)}
 #partie .o1{--ox:20%;--oy:41%}
-#partie .o2{--ox:52%;--oy:50%}
-#partie svg.citadelle{height:25%;bottom:14%;left:54%}
+#partie .o2{--ox:66%;--oy:46%}
+/* Sous un ciel court, ils volent plus petit et plus bas : rien ne touche le titre */
+@media(max-height:900px) and (max-width:699px) and (orientation:portrait){#partie .orni{width:calc(var(--haut)*1.7)}#partie .o1{--ox:24%;--oy:56%}#partie .o2{--oy:52%}}
+#partie svg.citadelle{height:31%;bottom:14%;left:54%}
 #partie .passage svg{transform:scale(1.7,.78);transform-origin:50% 40%}
 /* Le bandeau couvre le bas : la page se prolonge d'autant, et le focus s'arrête au-dessus */
 html[data-neuve]{scroll-padding-bottom:170px}
@@ -211,6 +222,8 @@ body{font-size:19px}}
 @media(min-width:1000px) and (orientation:landscape){
 #partie{grid-template:minmax(0,1fr)/55% 45%}
 #partie .ciel{height:100vh;height:100dvh;padding-top:48px}
+/* Lot v0.4 — le titre tient sur deux lignes */
+#partie h1{font-size:min(84px,6.6vw)}
 .bas{align-content:center;padding-inline:48px}}
 /* La mise en place sur deux colonnes, quand la fenêtre est assez haute */
 @media(min-width:1000px) and (min-height:501px) and (orientation:landscape){
@@ -220,7 +233,7 @@ html{scroll-padding-top:12px}
 #table .ciel{height:100vh;height:100dvh;--d:96px}
 #table .dunes{height:34%}
 #table .acteur{--haut:40px}
-#table svg.citadelle{height:17%;bottom:16%}
+#table svg.citadelle{height:22%;bottom:16%}
 #table .ver{height:auto;width:66%;bottom:19%}
 .etat{flex-direction:column;gap:2px;padding-bottom:30px}
 .etat h1{font-size:44px}
@@ -241,12 +254,12 @@ html{scroll-padding-top:118px}
 #partie .ciel{--d:84px}
 #partie h1{font-size:46px;max-width:none}
 #partie .astre{bottom:calc(16% + (84% - var(--d) - 10px)*var(--h))}
-#partie .o1{--ox:46%;--oy:44%}}
+#partie .o1{--ox:35%;--oy:43%}}
 
 /* L'aide de jeu. --bord : le trait des symboles ; --sceau : le fond sombre des sceaux d'icône, le même jour et nuit */
 :root{--bord:#2a1830;--sceau:#2a1830}
 [data-theme="nuit"]{--bord:#e9d3b8;--sceau:#0e0610}
-.droite{display:flex;gap:20px}
+.droite{display:flex;gap:8px}
 .clair{min-height:52px;margin-top:16px;padding:8px 22px;border:0;border-radius:4px;background:var(--sur-indigo);color:var(--indigo);font-weight:700;cursor:pointer}
 #aide .dunes{height:58%}
 #aide .ciel{--d:44px;height:126px;position:sticky;top:0;z-index:5}
