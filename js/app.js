@@ -3,10 +3,11 @@
 import { chargerDictionnaires, choisirLangue, LANGUES, poserLangue, t, traduirePage } from './i18n.js';
 // Lot v0.2
 import { ecouterInstallation, etatCourant, installer, surveillerControleur, verifierMisesAJour } from './pwa.js';
-import { changerJoueurs, cocher, lire, partieNeuve, toutDecocher } from './sauvegarde.js';
+import { changer, cocher, lire, partieNeuve, toutDecocher } from './sauvegarde.js';
 import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from './stockage.js';
 import {
   dessinerAccueil, dessinerInstallation, dessinerIssue, dessinerProgres, dessinerReglages, dessinerTable,
+  dessinerAvis, dessinerPartie, // Lot v0.7
 } from './vues.js';
 // Lot v0.3
 import { dessinerAide } from './vues-aide.js';
@@ -52,7 +53,8 @@ function appliquerLangue() {
 
 // Les routes sont des ancres ; une route inconnue mène à l'accueil.
 const ACCUEIL = '#/';
-const ECRANS = { [ACCUEIL]: 'partie', '#/mise-en-place': 'table', '#/aide': 'aide', '#/reglages': 'reglages' };
+// Lot v0.7 — « La partie » est #composer : l'id « partie » est déjà celui de l'accueil.
+const ECRANS = { [ACCUEIL]: 'partie', '#/partie': 'composer', '#/mise-en-place': 'table', '#/aide': 'aide', '#/reglages': 'reglages' };
 const ecranDemande = () => ECRANS[location.hash] ?? 'partie';
 let ecranMontre = null;
 // Lot v0.3 — le volet, les choix et la saisie de l'aide de jeu : gardés tant que l'application reste ouverte, jamais
@@ -63,8 +65,11 @@ const vueAide = { volet: 'manche', quoi: null, combat: false, mot: '' };
 function dessiner() {
   if (ecranMontre === 'partie') dessinerAccueil(partie);
   else if (ecranMontre === 'table') dessinerTable(partie, langue());
-  else if (ecranMontre === 'aide') dessinerAide(vueAide, langue(), partie.joueurs); // Lot v0.3, v0.6
-  else {
+  else if (ecranMontre === 'composer') dessinerPartie(partie); // Lot v0.7
+  else if (ecranMontre === 'aide') {
+    dessinerAvis(partie, langue()); // Lot v0.7
+    dessinerAide(vueAide, langue(), partie.joueurs); // Lot v0.3, v0.6
+  } else {
     dessinerReglages(langue(), ambiance());
     // Lot v0.2
     dessinerInstallation(etatCourant());
@@ -225,7 +230,12 @@ function ecouter() {
   sombre.addEventListener('change', appliquerTheme);
 
   $('joueurs').addEventListener('change', (evenement) => {
-    garderPartie(changerJoueurs(partie, Number(evenement.target.value)));
+    garderPartie(changer(partie, { joueurs: Number(evenement.target.value) }));
+    dessiner();
+  });
+  // Lot v0.7 — la boîte d'Ix ; la Partie Épique est un bouton, pris plus bas avec les autres.
+  $('b-ix').addEventListener('change', (evenement) => {
+    garderPartie(changer(partie, { ix: evenement.target.checked }));
     dessiner();
   });
   $('langues').addEventListener('change', (evenement) => {
@@ -279,6 +289,11 @@ function ecouter() {
       vueAide.combat = !vueAide.combat;
       dessiner();
       montrerResultat(vueAide.combat);
+    }
+    // Lot v0.7 — la Partie Épique se prend et se laisse.
+    else if (bouton.id === 'epique') {
+      garderPartie(changer(partie, { epique: !partie.epique }));
+      dessiner();
     }
     // Lot v0.2 — l'installation et les mises à jour.
     else if (bouton.id === 'installer') installer();

@@ -3,6 +3,15 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.7 — 31 décembre 2026
+
+**L'Avènement d'Ix entre dans la mise en place**
+
+- À l'accueil, « Changer » ouvre « La partie » : prenez L'Avènement d'Ix, et la Partie Épique si vous la jouez.
+- La mise en place reste une seule liste, dans l'ordre de la table. Une marque signale les étapes de l'extension, et leur lien ouvre son livret.
+- Si vous ajoutez l'extension en cours de route, vos étapes cochées sont gardées ; celles qu'elle modifie se présentent à nouveau.
+- L'aide de jeu décrit encore le jeu de base seul : elle le dit quand l'extension est prise.
+
 ## v0.6 — 31 décembre 2026
 
 **Une manche, étape par étape**

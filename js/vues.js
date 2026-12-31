@@ -1,4 +1,4 @@
-// Lot v0.1 — ce que montrent les trois écrans. Le squelette est dans index.html ; ce module y pose ce qui dépend de la
+// Lot v0.1 — ce que montrent les écrans. Le squelette est dans index.html ; ce module y pose ce qui dépend de la
 // partie, de la langue et des réglages. Il n'écoute rien et n'enregistre rien : c'est js/app.js.
 import { LANGUES, t } from './i18n.js';
 import { LIENS } from './liens.js';
@@ -52,7 +52,7 @@ export function dessinerChoix(id, nom, options, courant) {
   });
 }
 
-const etapesDe = ({ boite, joueurs }) => miseEnPlace({ boite, joueurs });
+const etapesDe = ({ boite, ix, epique, joueurs }) => miseEnPlace({ boite, ix, epique, joueurs });
 
 // Lot v0.2 — la scène du ciel, de 1 à 4, selon la part des étapes cochées : 4 quand toutes le sont, 1 sous le quart,
 // 2 sous les 60 %, 3 sinon.
@@ -82,9 +82,52 @@ const sceau = (groupe) => el('span', { classe: 'sceau' }, dessin(`s-${groupe}`))
 // Lot v0.4 — le tableau du panneau final : un élément vide, dont l'image est un fond que pose css/app.css selon le thème.
 const tableau = () => el('div', { classe: 'tableau', 'aria-hidden': 'true' });
 
-export const lienLivret = (langue, page) => (page === undefined ? LIENS[langue] : `${LIENS[langue]}#page=${page}`);
+// Lot v0.7 — `livret` : « base », le livret du jeu de base, ou « ix », celui de l'extension.
+export const lienLivret = (langue, page, livret = 'base') => {
+  const adresse = livret === 'ix' ? LIENS[`ix_${langue}`] : LIENS[langue];
+  return page === undefined ? adresse : `${adresse}#page=${page}`;
+};
+
+// Lot v0.7 — les boîtes prises : leur dessin et leur nom. Le jeu de base est toujours là.
+const boitesPrises = ({ ix }) => [
+  ['s-boite-base', t('boite.base')],
+  ...(ix ? [['s-boite-ix', t('boite.ix')]] : []),
+];
+
+// Lot v0.7 — la ligne de l'accueil : un sceau par boîte prise, puis leurs noms, et la Partie Épique si elle est jouée.
+function dessinerLigne(partie) {
+  const boites = boitesPrises(partie);
+  $('sceaux').replaceChildren(...boites.map(([symbole]) => el('i', {}, dessin(symbole, '0 0 48 48'))));
+  const noms = boites.map(([, nom]) => nom);
+  if (partie.epique) noms.push(t('partie.epique_court'));
+  $('resume').textContent = noms.join(', ');
+}
+
+// Lot v0.7 — l'écran « La partie ». La boîte de base est prise et fixe, dans la page ; les boutons ne sont pas recréés :
+// le focus reste sur celui que l'on vient de toucher.
+export function dessinerPartie({ ix, epique }) {
+  $('b-ix').checked = ix;
+  $('options-ix').hidden = !ix;
+  $('epique').setAttribute('aria-pressed', String(epique));
+}
+
+// Lot v0.7 — l'avis de l'aide de jeu, qui décrit encore le jeu de base seul : il ne se voit que si Ix est pris.
+const PAGE_AVIS_IX = 12;
+
+export function dessinerAvis({ ix, epique }, langue) {
+  $('avis').hidden = !ix;
+  $('avis').replaceChildren(
+    el('h2', { texte: t('aide.avis') }),
+    el('p', { texte: t('aide.avis_detail') }),
+    ...(epique ? [el('p', { texte: t('aide.avis_epique') })] : []),
+    el('a', {
+      href: lienLivret(langue, PAGE_AVIS_IX, 'ix'), target: '_blank', rel: 'noopener',
+      texte: t('table.page_ix', { page: PAGE_AVIS_IX }),
+    }));
+}
 
 export function dessinerAccueil(partie) {
+  dessinerLigne(partie); // Lot v0.7
   dessinerChoix('joueurs', 'n', AXES.joueurs.map((n) => [n, t('accueil.joueurs', { n })]), partie.joueurs);
   $('aller').textContent = partie.faites.length > 0 ? t('accueil.reprendre') : t('accueil.preparer');
 }
@@ -98,9 +141,16 @@ const titresGroupes = () => [
   ['fin', t('groupe.fin')],
 ];
 
+// Lot v0.7 — la marque d'une étape d'extension, devant son titre ; son `id` dit d'où elle vient.
+function marque({ id }) {
+  if (id.startsWith('ix-')) return [el('span', { classe: 'marque', texte: t('table.marque_ix') })];
+  if (id.startsWith('epique-')) return [el('span', { classe: 'marque', texte: t('table.marque_epique') })];
+  return [];
+}
+
 function ligneEtape(etape, faite, langue) {
   const corps = el('span', {},
-    el('b', { texte: etape.titre[langue] }),
+    el('b', {}, ...marque(etape), etape.titre[langue]),
     el('span', { classe: 'detail', texte: etape.texte[langue] }));
   if (etape.pile) {
     corps.append(el('span', { classe: 'pile' }, ...etape.pile.map(({ cartes, niveau }) => el('span', {},
@@ -109,10 +159,14 @@ function ligneEtape(etape, faite, langue) {
   }
   const coche = el('input', { type: 'checkbox', id: etape.id });
   coche.checked = faite;
-  const { page } = etape.sources.find((source) => source.livret === 'base');
+  // Lot v0.7 — le lien ouvre le livret de la première source.
+  const [{ livret, page }] = etape.sources;
   return el('li', { classe: faite ? 'etape faite' : 'etape' },
     el('label', {}, coche, corps),
-    el('a', { classe: 'page', href: lienLivret(langue, page), target: '_blank', rel: 'noopener', texte: t('table.page', { page }) }));
+    el('a', {
+      classe: 'page', href: lienLivret(langue, page, livret), target: '_blank', rel: 'noopener',
+      texte: livret === 'ix' ? t('table.page_ix', { page }) : t('table.page', { page }),
+    }));
 }
 
 export function dessinerTable(partie, langue) {
@@ -129,6 +183,8 @@ export function dessinerTable(partie, langue) {
       tableau(),
       // Lot v0.3 — le bouton qui ouvre l'aide de jeu. Lot v0.6 — au volet « Une manche ».
       el('div', { classe: 'annonce' }, el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') }),
+        // Lot v0.7 — la Partie Épique va plus loin.
+        ...(partie.epique ? [el('p', { texte: t('table.prete_epique') })] : []),
         el('button', { classe: 'clair', 'data-va': '#/aide', 'data-volet': 'manche', texte: t('manche.ouvrir') }))),
     el('button', { classe: 'contour', id: 'remise', texte: t('table.decocher') }),
     el('div', { classe: 'cadre question', id: 'confirme', role: 'group', 'aria-labelledby': 'question' },
@@ -168,9 +224,13 @@ export function dessinerReglages(langue, ambiance) {
   // Le nom d'une langue s'écrit dans cette langue : il ne se traduit pas.
   dessinerChoix('langues', 'l', [['fr', 'Français'], ['en', 'English']], langue);
   dessinerChoix('ambiances', 'a', [['auto', t('reglages.auto')], ['jour', t('reglages.jour')], ['nuit', t('reglages.nuit')]], ambiance);
-  const titres = { fr: t('reglages.livret_fr'), en: t('reglages.livret_en') };
-  $('liens').replaceChildren(...LANGUES.map((code) => el('li', {},
-    el('a', { href: lienLivret(code), target: '_blank', rel: 'noopener', texte: titres[code] }))));
+  // Lot v0.7 — le livret de base dans les deux langues, puis celui d'Ix.
+  const livrets = [
+    ['base', { fr: t('reglages.livret_fr'), en: t('reglages.livret_en') }],
+    ['ix', { fr: t('reglages.livret_ix_fr'), en: t('reglages.livret_ix_en') }],
+  ];
+  $('liens').replaceChildren(...livrets.flatMap(([livret, titres]) => LANGUES.map((code) => el('li', {},
+    el('a', { href: lienLivret(code, undefined, livret), target: '_blank', rel: 'noopener', texte: titres[code] })))));
   // Lot v0.4 — les deux liens de « Droits et sources ».
   const droits = [[LIENS.code, t('droits.lien_code')], [LIENS.fans, t('droits.lien_fans')]];
   $('liens-droits').replaceChildren(...droits.map(([adresse, texte]) => el('li', {},

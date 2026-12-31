@@ -1,0 +1,38 @@
+{
+ "combinaison": {
+  "boite": "base",
+  "ix": true,
+  "epique": true,
+  "joueurs": 4
+ },
+ "permise": true,
+ "etapes": [
+  "base-plateau",
+  "ix-choam",
+  "base-mentat",
+  "base-alliances",
+  "epique-conflits",
+  "ix-plateau",
+  "ix-technologies",
+  "ix-intrigues",
+  "ix-imperium",
+  "base-reserve",
+  "base-banque",
+  "ix-chefs",
+  "epique-paquets",
+  "base-eau",
+  "base-couleurs",
+  "base-agents",
+  "base-score-1",
+  "base-combat",
+  "base-influence",
+  "epique-garnison",
+  "ix-cargo",
+  "ix-cuirasses",
+  "base-reserve-perso",
+  "epique-intrigue",
+  "base-premier",
+  "ix-tessia",
+  "base-baron"
+ ]
+}

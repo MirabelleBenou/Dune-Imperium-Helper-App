@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<!-- Lot v0.4 — la page, ses ornements et ses quatre écrans : l'accueil, la mise en place, l'aide de jeu, les réglages. Tous partent cachés ;
-     js/app.js montre celui de la route une fois ses textes posés. Un cinquième, #panne, les remplace si l'application
+<!-- Lot v0.7 — la page, ses ornements et ses cinq écrans : l'accueil, « La partie », la mise en place, l'aide de jeu, les réglages. Tous partent cachés ;
+     js/app.js montre celui de la route une fois ses textes posés. Un sixième, #panne, les remplace si l'application
      ne démarre pas. -->
 <html lang="fr" data-theme="jour">
 <head>
@@ -96,6 +96,8 @@
 <symbol id="s-ver" viewBox="0 0 48 48"><path d="M9 41c-1-17 5-30 17-31M20 41c0-9 2-14 8-16M26 10a5 7.700 18 1 0 .02 0M27.500 14v2M27 20.500v-2M11 31l8.500 2M12.500 23.500l8.500 4M17 16l7 5M5 41h38"/></symbol>
 <symbol id="s-nuit" viewBox="0 0 48 48"><path d="M29 9a15.500 15.500 0 1 0 9.500 22A13 13 0 0 1 29 9zM38 10v7M34.500 13.500h7M39 22.500v.01"/></symbol>
 <symbol id="s-victoire" viewBox="0 0 48 48"><path d="M24 6l4.600 9.800 10.700 1.400-7.900 7.400 2 10.600L24 30l-9.400 5.200 2-10.600-7.900-7.400 10.700-1.400zM12 42h24"/></symbol>
+<symbol id="s-boite-base" viewBox="0 0 48 48"><path d="M4 37c7-7 13-9 20-5s13 4 20-3M10 43.500c8-4 14-4 20-2M12 31a10 10 0 1 1 18.500 2M21 11V6M9.500 16.500L6 13M32.500 16.500L36 13M7 26H3"/></symbol>
+<symbol id="s-boite-ix" viewBox="0 0 48 48"><path d="M24 12.500a11.500 11.500 0 1 0 .01 0M12.800 27.500C7.500 31.200 4.200 34.500 5 36.300c1.300 2.800 12.500-1.300 24.500-9.300S46 13.500 44.500 11c-1-1.700-5.500-.6-11.300 2.300M24 12.500V7.500M32.100 32.100l3.500 3.500M24 35.500v5M15.900 15.900l-3.500-3.500"/></symbol>
 <symbol id="s-langue" viewBox="0 0 48 48"><path d="M8 12h20v14H18l-6 6v-6H8zM32 20h8v14h-4v6l-6-6H20v-4M13 17h10M13 21h6"/></symbol>
 <symbol id="s-ambiance" viewBox="0 0 48 48"><path d="M24 12a12 12 0 0 0 0 24zM24 12a12 12 0 0 1 0 24M24 5v3M24 40v3M5 24h3M10.5 10.5l2 2M10.5 37.5l2-2M31 19a7 7 0 0 0 0 10"/></symbol>
 <symbol id="s-app" viewBox="0 0 48 48"><path d="M14 7h20v34H14zM14 13h20M14 35h20M24 17v11M19 24l5 5 5-5"/></symbol>
@@ -138,7 +140,7 @@
  <div class="bas">
   <p class="accroche" data-i18n="accueil.accroche"></p>
   <div class="ride">
-   <div class="cadre question"><h2 id="lj" data-i18n="accueil.combien"></h2><div class="choix" id="joueurs" role="radiogroup" aria-labelledby="lj"></div><button class="plein" id="aller" data-va="#/mise-en-place"></button></div>
+   <div class="cadre question"><button class="contour ligne" id="ligne" data-va="#/partie"><span class="sceaux" id="sceaux" aria-hidden="true"></span><span class="changer" data-i18n="accueil.changer"></span><span class="resume" id="resume"></span></button><h2 id="lj" data-i18n="accueil.combien"></h2><div class="choix" id="joueurs" role="radiogroup" aria-labelledby="lj"></div><button class="plein" id="aller" data-va="#/mise-en-place"></button></div>
    <div class="deux"><button class="contour" data-va="#/aide"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#s-livrets"/></svg><span data-i18n="aide.titre"></span></button><button class="contour" id="versreglages" data-va="#/reglages"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#s-roue"/></svg><span data-i18n="commun.reglages"></span></button></div>
   </div>
   <div class="fin"><i class="lampe"></i><p class="pied" data-i18n="accueil.pied"></p></div>
@@ -172,7 +174,15 @@
  </div>
  <nav id="frise"></nav>
  </div>
- <div class="resultat"><p id="bilan" role="status"></p><div class="ride" id="fiches"></div><div class="fin"><i class="lampe"></i></div></div>
+ <div class="resultat"><aside class="aparte" id="avis" hidden></aside><p id="bilan" role="status"></p><div class="ride" id="fiches"></div><div class="fin"><i class="lampe"></i></div></div>
+</main>
+<main id="composer" hidden>
+ <div class="ciel" style="--p:.24;--h:.5"><div class="barre"><button class="nu" data-retour data-i18n="commun.retour"></button></div><svg class="etoiles" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M22 30h.01M61 74h.01M104 22h.01M150 52h.01M196 18h.01M243 66h.01M287 28h.01M331 58h.01M372 20h.01M84 104h.01M318 98h.01"/></svg><i class="astre"></i><i class="lune2"></i><svg class="acteur citadelle" aria-hidden="true" viewBox="0 0 200 120"><use href="#a-citadelle"/></svg>
+ <svg class="dunes" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--dune1)" d="M0 110C160 30 250 20 360 80S620 150 760 50 930 30 1000 70V300H0Z"/></svg>
+ <svg class="dunes" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--dune2)" d="M0 150C120 110 250 70 420 105S700 160 1000 85V300H0Z"/></svg>
+ <svg class="dunes" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--sable)" d="M0 175C220 130 380 185 620 160S900 135 1000 150V300H0Z"/></svg>
+ <div class="etat"><h1 tabindex="-1" data-i18n="partie.titre"></h1></div></div>
+ <div class="page-reglages"><div class="ride"><section class="cadre groupe"><header><span class="sceau"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#s-plateau"/></svg></span><h2 data-i18n="partie.boites"></h2></header><ul class="boites" id="boites"><li class="boite"><label><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#s-boite-base"/></svg><span><b data-i18n="boite.base"></b><span class="detail" data-i18n="boite.base_detail"></span></span><input type="checkbox" id="b-base" checked disabled></label></li><li class="boite"><label><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#s-boite-ix"/></svg><span><b data-i18n="boite.ix"></b></span><input type="checkbox" id="b-ix"></label><div class="puces" id="options-ix" hidden><button class="puce" id="epique" data-i18n="partie.epique"></button></div></li></ul></section><button class="plein" data-retour data-i18n="partie.fait"></button></div><div class="fin"><i class="lampe"></i></div></div>
 </main>
 <main id="reglages" hidden>
  <div class="ciel" style="--p:.62;--h:.8"><div class="barre"><button class="nu" id="fermer" data-retour data-i18n="commun.retour"></button></div><svg class="etoiles" viewBox="0 0 400 200" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M22 30h.01M61 74h.01M104 22h.01M150 52h.01M196 18h.01M243 66h.01M287 28h.01M331 58h.01M372 20h.01M84 104h.01M318 98h.01"/></svg><i class="astre"></i><i class="lune2"></i><svg class="acteur citadelle" aria-hidden="true" viewBox="0 0 200 120"><use href="#a-citadelle"/></svg>

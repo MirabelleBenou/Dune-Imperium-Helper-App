@@ -1,0 +1,21 @@
+{
+ "format": "dune-imperium-helper",
+ "schema": 2,
+ "partie": {
+  "boite": "base",
+  "ix": true,
+  "epique": true,
+  "joueurs": 2,
+  "faites": [
+   "base-plateau",
+   "ix-choam",
+   "base-mentat",
+   "base-alliances",
+   "epique-conflits",
+   "ix-plateau",
+   "ix-technologies",
+   "ix-intrigues",
+   "ix-imperium"
+  ]
+ }
+}

@@ -1,6 +1,8 @@
 {
  "combinaison": {
   "boite": "base",
+  "ix": false,
+  "epique": false,
   "joueurs": 2
  },
  "permise": true,

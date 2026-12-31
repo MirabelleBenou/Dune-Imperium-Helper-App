@@ -3,7 +3,8 @@ import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from '../js/stockage.js';
 
-const PARTIE = { boite: 'base', joueurs: 4, faites: ['base-plateau', 'base-score-1'] };
+// Lot v0.7 — la partie porte les boîtes et la Partie Épique.
+const PARTIE = { boite: 'base', ix: true, epique: true, joueurs: 4, faites: ['base-plateau', 'ix-choam', 'base-score-1'] };
 
 const poser = (descripteur) => Object.defineProperty(globalThis, 'localStorage', { configurable: true, ...descripteur });
 
@@ -35,6 +36,19 @@ test('la partie et les réglages écrits se relisent, chacun sous sa clé', () =
   assert.deepEqual(Object.keys(contenu).sort(), ['dih-partie', 'dih-reglages']);
   assert.deepEqual(lirePartie(), PARTIE);
   assert.deepEqual(lireReglages(), { langue: 'en', ambiance: 'nuit' });
+  // Lot v0.7
+  assert.equal(JSON.parse(contenu['dih-partie']).schema, 2);
+});
+
+// Lot v0.7
+test('une partie de schéma 1 déjà gardée se relit sans extension, et reste telle quelle jusqu\'à l\'écriture suivante', () => {
+  const brut = '{"format":"dune-imperium-helper","schema":1,"partie":{"boite":"base","joueurs":3,"faites":["base-conflits"]}}';
+  const contenu = fauxStockage({ 'dih-partie': brut });
+  const partie = lirePartie();
+  assert.deepEqual(partie, { boite: 'base', ix: false, epique: false, joueurs: 3, faites: ['base-conflits'] });
+  assert.deepEqual(contenu, { 'dih-partie': brut });
+  ecrirePartie(partie);
+  assert.equal(JSON.parse(contenu['dih-partie']).schema, 2);
 });
 
 test('rien de gardé : pas de partie, pas de réglage', () => {
@@ -71,6 +85,10 @@ test('un état illisible rend null et reste intact', () => {
     'null',
     '[]',
     '{"format":"dune-imperium-helper","schema":2,"partie":{}}',
+    // Lot v0.7 — un schéma inconnu, une partie sans ses boîtes, une Partie Épique sans Ix.
+    '{"format":"dune-imperium-helper","schema":3,"partie":{"boite":"base","ix":false,"epique":false,"joueurs":3,"faites":[]}}',
+    '{"format":"dune-imperium-helper","schema":2,"partie":{"boite":"base","joueurs":3,"faites":[]}}',
+    '{"format":"dune-imperium-helper","schema":2,"partie":{"boite":"base","ix":false,"epique":true,"joueurs":3,"faites":[]}}',
     '{"format":"dune-imperium-helper","schema":1,"partie":{"boite":"base","joueurs":7,"faites":[]}}',
   ];
   for (const brut of illisibles) {
