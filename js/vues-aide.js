@@ -1,9 +1,12 @@
 // Lot v0.3 — ce que montre l'écran « Aide de jeu » : les volets, le filtre, les cases et les symboles. Le squelette est
 // dans index.html. Il n'écoute rien et n'enregistre rien : c'est js/app.js, qui lui passe la vue
 // { volet, quoi, combat, mot }.
+// Lot v0.6 — le volet « Une manche » est dessiné par js/vues-manche.js.
 import { chercherCases, chercherSymboles, ICONES, quantite, RECHERCHES } from './aide.js';
 import { t } from './i18n.js';
 import { dessin, dessinerChoix, el, lienLivret } from './vues.js';
+// Lot v0.6
+import { dessinerManche } from './vues-manche.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -145,7 +148,7 @@ function fiche(lieu, langue) {
     dessinNomme(`i-${lieu.icone}`, nomsIcones()[lieu.icone]), corps);
 }
 
-// ---- Les deux volets -------------------------------------------------------------------------------
+// ---- Les volets « Cases » et « Symboles » ----------------------------------------------------------
 
 // Les boutons du filtre ne se créent qu'une fois : le focus reste sur celui que l'on vient de toucher.
 function dessinerPuces({ quoi, combat }) {
@@ -213,12 +216,15 @@ function dessinerSymboles({ mot }, langue) {
 }
 
 // Le champ de recherche est dans la page : il n'est jamais recréé, sa saisie y reste.
-export function dessinerAide(vue, langue) {
-  dessinerChoix('volets', 'v', [['cases', t('aide.cases')], ['symboles', t('aide.symboles')]], vue.volet);
-  const cases = vue.volet === 'cases';
-  $('filtres').hidden = !cases;
-  $('recherche').hidden = cases;
+// Lot v0.6 — trois volets ; `joueurs` : le nombre de la partie en cours, que suit « Une manche ».
+export function dessinerAide(vue, langue, joueurs) {
+  dessinerChoix('volets', 'v',
+    [['manche', t('manche.titre')], ['cases', t('aide.cases')], ['symboles', t('aide.symboles')]], vue.volet);
+  $('frise').hidden = vue.volet !== 'manche';
+  $('filtres').hidden = vue.volet !== 'cases';
+  $('recherche').hidden = vue.volet !== 'symboles';
   dessinerPuces(vue);
-  if (cases) dessinerCases(vue, langue);
+  if (vue.volet === 'manche') dessinerManche(langue, joueurs);
+  else if (vue.volet === 'cases') dessinerCases(vue, langue);
   else dessinerSymboles(vue, langue);
 }

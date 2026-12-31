@@ -6,6 +6,8 @@ import { choisirLangue, installerDictionnaires, poserLangue, t } from '../js/i18
 // Lot v0.5
 import * as aide from '../js/aide.js';
 import * as regles from '../js/regles.js';
+// Lot v0.6
+import * as manche from '../js/manche.js';
 
 const dictionnaire = (langue) => JSON.parse(readFileSync(new URL(`../i18n/${langue}.json`, import.meta.url), 'utf8'));
 
@@ -57,6 +59,7 @@ test('aucun texte français n\'a d\'espace ordinaire devant : ; ? ! » ni après
     'i18n/fr.json': Object.values(dictionnaire('fr')),
     'js/regles.js': textesFr({ ...regles }),
     'js/aide.js': textesFr({ ...aide }),
+    'js/manche.js': textesFr({ ...manche }), // Lot v0.6
   };
   for (const [fichier, textes] of Object.entries(sources)) {
     assert.ok(textes.length > 0, `aucun texte français lu dans ${fichier}`);

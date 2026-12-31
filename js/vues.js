@@ -7,7 +7,8 @@ import { VERSION } from './version.js';
 
 const $ = (id) => document.getElementById(id);
 
-// Lot v0.3 — el, dessin, dessinerChoix et lienLivret servent aussi à l'aide de jeu (js/vues-aide.js) : ils sont exportés.
+// Lot v0.3 — el, dessin, dessinerChoix et lienLivret servent aussi à l'aide de jeu (js/vues-aide.js, js/vues-manche.js) :
+// ils sont exportés.
 
 // Crée un élément : `texte` devient textContent, `classe` la classe, les autres propriétés des attributs.
 export function el(nom, proprietes = {}, ...enfants) {
@@ -23,7 +24,10 @@ export function el(nom, proprietes = {}, ...enfants) {
 
 // Lot v0.5 — le dessin de chaque choix illustré ; les noms de langue n'en ont pas. Un nombre de joueurs montre autant de
 // pions que de joueurs.
-const DESSINS_CHOIX = { auto: 's-ambiance', jour: 's-soleil', nuit: 's-lune', cases: 's-plateau', symboles: 's-symboles' };
+const DESSINS_CHOIX = {
+  auto: 's-ambiance', jour: 's-soleil', nuit: 's-lune',
+  manche: 's-manche', cases: 's-plateau', symboles: 's-symboles', // Lot v0.6 — « Une manche »
+};
 
 function illustration(nom, valeur) {
   if (nom === 'n') {
@@ -123,9 +127,9 @@ export function dessinerTable(partie, langue) {
     ...sections,
     el('div', { classe: 'prete cadre', id: 'prete' },
       tableau(),
-      // Lot v0.3 — le bouton qui ouvre l'aide de jeu.
+      // Lot v0.3 — le bouton qui ouvre l'aide de jeu. Lot v0.6 — au volet « Une manche ».
       el('div', { classe: 'annonce' }, el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') }),
-        el('button', { classe: 'clair', 'data-va': '#/aide', texte: t('aide.ouvrir') }))),
+        el('button', { classe: 'clair', 'data-va': '#/aide', 'data-volet': 'manche', texte: t('manche.ouvrir') }))),
     el('button', { classe: 'contour', id: 'remise', texte: t('table.decocher') }),
     el('div', { classe: 'cadre question', id: 'confirme', role: 'group', 'aria-labelledby': 'question' },
       el('p', { id: 'question', texte: t('table.confirmer') }),

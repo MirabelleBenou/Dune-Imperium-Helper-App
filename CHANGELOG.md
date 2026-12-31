@@ -3,6 +3,15 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.6 — 31 décembre 2026
+
+**Une manche, étape par étape**
+
+- L'aide de jeu s'ouvre sur « Une manche » : les cinq phases dans l'ordre, ce que l'on fait à chacune, puis la fin de partie et ses départages.
+- Touchez un sceau de la frise pour aller droit à une phase.
+- Le texte suit votre partie : la Maison Hagal à deux joueurs, la troisième récompense à quatre.
+- Quand la table est prête, un bouton y mène directement.
+
 ## v0.5 — 31 décembre 2026
 
 **Des menus aux couleurs du désert**

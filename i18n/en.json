@@ -89,7 +89,6 @@
   "aide.requis_fremen": "2 Fremen Influence",
   "aide.a_qui": "to whoever controls it",
   "aide.combat": "Combat",
-  "aide.ouvrir": "Open the player aid",
   "ic.empereur": "Emperor",
   "ic.guilde": "Spacing Guild",
   "ic.bene": "Bene Gesserit",
@@ -129,5 +128,11 @@
   "q.influence": "Influence",
   "q.persuasion": "Persuasion",
   "q.agent": "Extra Agent",
-  "q.detruire": "Trash a card"
+  "q.detruire": "Trash a card",
+  "manche.titre": "A round",
+  "manche.frise": "The five phases",
+  "manche.memo": "Do not forget",
+  "manche.hagal": "House Hagal",
+  "manche.pour": "For a {n}-player game. Change the number on the home screen.",
+  "manche.ouvrir": "See the steps of a round"
 }

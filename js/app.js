@@ -57,12 +57,13 @@ const ecranDemande = () => ECRANS[location.hash] ?? 'partie';
 let ecranMontre = null;
 // Lot v0.3 — le volet, les choix et la saisie de l'aide de jeu : gardés tant que l'application reste ouverte, jamais
 // enregistrés.
-const vueAide = { volet: 'cases', quoi: null, combat: false, mot: '' };
+// Lot v0.6 — « Une manche » est le volet de départ.
+const vueAide = { volet: 'manche', quoi: null, combat: false, mot: '' };
 
 function dessiner() {
   if (ecranMontre === 'partie') dessinerAccueil(partie);
   else if (ecranMontre === 'table') dessinerTable(partie, langue());
-  else if (ecranMontre === 'aide') dessinerAide(vueAide, langue()); // Lot v0.3
+  else if (ecranMontre === 'aide') dessinerAide(vueAide, langue(), partie.joueurs); // Lot v0.3, v0.6
   else {
     dessinerReglages(langue(), ambiance());
     // Lot v0.2
@@ -71,8 +72,8 @@ function dessiner() {
   }
 }
 
-// L'élément qui a le focus le montre-t-il ? Oui quand on se sert du clavier, non au doigt ou à la souris. Un titre ne
-// compte pas : il n'a le focus que parce que afficher() le lui a donné.
+// L'élément qui a le focus le montre-t-il ? Oui quand on se sert du clavier, non au doigt ou à la souris. Un titre
+// d'écran ne compte pas : il n'a le focus que parce que afficher() le lui a donné.
 function focusVisible() {
   try {
     return document.activeElement.matches(':focus-visible:not(h1)');
@@ -131,6 +132,15 @@ function montrerResultat(active) {
   const haut = ciel.right > bilan.left ? Math.max(ciel.bottom, 0) : 0;
   if (bilan.top < haut) $('bilan').scrollIntoView({ block: 'start' });
   else if (active) $('fiches').querySelector('.lieu')?.scrollIntoView({ block: 'nearest' });
+}
+
+// ---- Lot v0.6 — la frise d'« Une manche » -----------------------------------------------------------
+
+// La phase vient en haut — la feuille de style réserve la place du ciel et de la frise — et son titre prend le focus.
+function allerPhase(id) {
+  const phase = $(`phase-${id}`);
+  phase.scrollIntoView({ block: 'start' });
+  phase.querySelector('h2').focus({ preventScroll: true });
 }
 
 // ---- Lot v0.2 — les mises à jour -------------------------------------------------------------------
@@ -255,8 +265,11 @@ function ecouter() {
   document.addEventListener('click', (evenement) => {
     const bouton = evenement.target.closest('button');
     if (bouton === null) return;
+    // Lot v0.6 — un bouton qui mène à un volet précis de l'aide le choisit avant de l'ouvrir.
+    if (bouton.dataset.volet !== undefined) vueAide.volet = bouton.dataset.volet;
     if (bouton.dataset.va !== undefined) ouvrir(bouton.dataset.va);
     else if (bouton.dataset.retour !== undefined) revenir();
+    else if (bouton.dataset.phase !== undefined) allerPhase(bouton.dataset.phase); // Lot v0.6
     // Lot v0.3 — le filtre des cases : toucher le choix actif le retire, en toucher un autre le remplace.
     else if (bouton.dataset.quoi !== undefined) {
       vueAide.quoi = vueAide.quoi === bouton.dataset.quoi ? null : bouton.dataset.quoi;

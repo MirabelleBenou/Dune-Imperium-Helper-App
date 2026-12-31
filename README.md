@@ -1,8 +1,9 @@
 # Dune Imperium Helper
 
 **Un compagnon de table pour *Dune: Imperium*, sur tablette et téléphone.**
-La mise en place pas à pas, puis l'aide de jeu : ce que coûte et donne chaque case du plateau, ce que veut dire chaque
-symbole. Il fonctionne hors ligne, en français et en anglais. Il accompagne le livret, il ne le remplace pas.
+La mise en place pas à pas, puis l'aide de jeu : les phases d'une manche, ce que coûte et donne chaque case du plateau,
+ce que veut dire chaque symbole. Il fonctionne hors ligne, en français et en anglais. Il accompagne le livret, il ne le
+remplace pas.
 
 **👉 Ouvrir l'application : <https://mirabellebenou.github.io/Dune-Imperium-Helper-App/>**
 
@@ -13,6 +14,7 @@ symbole. Il fonctionne hors ligne, en français et en anglais. Il accompagne le 
 ## Ce que fait l'application
 
 - **La mise en place**, étape par étape, pour deux, trois ou quatre : on coche ce qui est fait, et la partie reprend où on l'avait laissée.
+- **Une manche**, phase par phase, et la fin de partie, selon votre nombre de joueurs.
 - **Les 22 cases du plateau**, avec leur coût et leur gain. Dites ce que vous cherchez, des Solari, des troupes, une carte à piocher :
   la case la plus généreuse vient en premier.
 - **Les 26 symboles et termes** expliqués, avec une recherche.
@@ -83,7 +85,7 @@ Copyright © 2026 MirabelleBenou.
 
 ## In English
 
-**Dune Imperium Helper** is a table companion for *Dune: Imperium* on tablets and phones: step-by-step setup for two, three or four players, what each of
+**Dune Imperium Helper** is a table companion for *Dune: Imperium* on tablets and phones: step-by-step setup for two, three or four players, the phases of a round, what each of
 the 22 board spaces costs and gives, and the 26 symbols and terms explained, with search. It speaks **French and English**, has a **day** and a
 **night** theme, works **offline** once installed, and keeps your game **on your device**.
 

@@ -89,7 +89,6 @@
   "aide.requis_fremen": "2 Influence Fremen",
   "aide.a_qui": "à qui contrôle la case",
   "aide.combat": "Combat",
-  "aide.ouvrir": "Ouvrir l’aide de jeu",
   "ic.empereur": "Empereur",
   "ic.guilde": "Guilde Spatiale",
   "ic.bene": "Bene Gesserit",
@@ -129,5 +128,11 @@
   "q.influence": "Influence",
   "q.persuasion": "Persuasion",
   "q.agent": "Agent en plus",
-  "q.detruire": "Détruire une carte"
+  "q.detruire": "Détruire une carte",
+  "manche.titre": "Une manche",
+  "manche.frise": "Les cinq phases",
+  "manche.memo": "À ne pas oublier",
+  "manche.hagal": "La Maison Hagal",
+  "manche.pour": "Pour une partie à {n} joueurs. Le nombre se change à l’accueil.",
+  "manche.ouvrir": "Voir les étapes d’une manche"
 }

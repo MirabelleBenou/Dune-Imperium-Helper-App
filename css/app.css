@@ -428,6 +428,68 @@ html[data-neuve] :is(#table,#reglages) .ciel{height:calc(100vh - 100px);height:c
 #aide .recolte{bottom:46%}
 #aide .etat h1{font-size:24px}}
 
+/* ——— Lot v0.6 — « Une manche » : la frise des cinq phases, puis un cadre par phase ——— */
+#frise{position:sticky;top:125px;z-index:4;display:flex;justify-content:center;padding:8px 6px 6px;background:var(--sable);border-bottom:2px solid var(--encre)}
+#frise button{position:relative;flex:1;max-width:108px;min-height:62px;padding:0;border:0;background:none;display:grid;gap:3px;justify-items:center;align-content:center;font:400 17px/1.1 Federo,"Alegreya Sans",sans-serif;color:var(--encre);cursor:pointer}
+/* Le fil du jour relie les sceaux */
+#frise button+button::before{content:"";position:absolute;top:22px;right:calc(50% + 25px);left:calc(-50% + 25px);height:4px;border-block:1.5px solid var(--encre)}
+#frise .sceau,.phase .sceau{background:var(--sceau)}
+#frise :is(.large,.mot-long){display:none}
+[data-theme="nuit"] :is(#frise,.phase) .sceau{background:#f3dfc3}
+[data-theme="nuit"] :is(#frise,.phase) .sceau svg{stroke:#241420}
+#aide :is(#frise,.phase) .sceau svg{padding:1px;fill:none;stroke:#f9e6c5;stroke-width:2.3}
+[data-theme="nuit"] #aide :is(#frise,.phase) .sceau svg{stroke:#241420}
+/* S'ajoute au scroll-padding de la page, qui compte déjà le ciel : il reste la frise */
+.phase,.phase a{scroll-margin-top:54px}
+.phase header .page{min-height:48px;display:inline-flex;align-items:center;font-size:16px;white-space:nowrap}
+.phase h2:focus{outline:none}
+.phase .intro{padding-top:14px;max-width:40em}
+.blocs{display:grid;gap:22px}
+#aide .phase h3{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px}
+#aide .bloc>h3{margin-top:18px;padding-bottom:4px;border-bottom:2px solid var(--encre);font-size:23px}
+.bloc h3 svg{width:28px;height:28px;flex:none}
+.bloc h3 .page{margin-inline-start:auto;min-height:48px;display:inline-flex;align-items:center;font:400 16px/1.4 "Alegreya Sans",system-ui,sans-serif;white-space:nowrap}
+.gestes-manche{counter-reset:geste}
+.geste{counter-increment:geste;display:grid;grid-template-columns:26px minmax(0,1fr);column-gap:10px;padding:12px 0 13px;border-bottom:1px solid var(--trait)}
+.geste::before{content:counter(geste);font:400 29px/1 Federo,"Alegreya Sans",sans-serif;color:var(--epice);text-align:center}
+#aide .geste :is(h3,h4){margin:0;padding-top:3px;font:400 21px/1.2 Federo,"Alegreya Sans",sans-serif}
+.geste p{margin-top:3px;max-width:36em}
+.geste .page{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-10px;font-size:16px}
+.rangs{display:grid;gap:4px;margin:8px 0 0;max-width:420px}
+.rangs div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding:5px 12px;background:var(--creux)}
+.rangs dd{margin:0;font-weight:700}
+#aide .lieux,#aide .departage{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+.lieux li,.departage li{display:inline-flex;align-items:center;gap:7px;font-weight:700}
+.lieux svg,.departage svg{width:28px;height:28px;flex:none}
+.departage li+li::before{content:"›";margin-inline-end:7px;color:var(--epice);font-size:22px;line-height:1}
+.departage{padding:0}
+/* Un aparté : « À ne pas oublier », ou la Maison Hagal à deux joueurs */
+.aparte{margin-top:16px;padding:11px 14px 13px;background:var(--creux);border-inline-start:5px solid var(--epice)}
+#aide .aparte h3{font-size:20px}
+.aparte h3 svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.aparte p{margin-top:4px;max-width:40em}
+.aparte .page{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-10px;font-size:16px}
+#phase-final{--ligne:var(--indigo)}
+@media(max-width:699px){#volets label>span{flex-direction:column;gap:1px}}
+@media(min-width:700px){
+#frise{top:157px;padding-block:12px 9px}
+#frise button{max-width:130px;font-size:19px}
+.phase,.phase a{scroll-margin-top:52px}
+.blocs{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px}
+#aide .geste :is(h3,h4){font-size:22px}}
+/* Tablette couchée : la frise reste à gauche, sous le choix */
+@media(min-width:1000px) and (min-height:501px) and (orientation:landscape){
+#volets label>span{flex-direction:column;gap:1px}
+#frise{position:static;display:grid;gap:4px;border:0;background:none;padding:4px 14px 20px 26px}
+#frise button,#frise .large{max-width:none;min-height:56px;display:flex;align-items:center;gap:14px;font-size:22px;text-align:start}
+#frise .mot{display:none}
+#frise .mot-long{display:block}
+#frise button+button::before{inset:-9px auto auto 21px;width:4px;height:18px;border-block:0;border-inline:1.5px solid var(--encre)}
+.phase,.phase a{scroll-margin-top:0}}
+/* Téléphone couché, ou fenêtre basse : la frise défile avec la page */
+@media(max-height:640px){#frise{position:static}.phase,.phase a{scroll-margin-top:0}}
+@media(forced-colors:active){#frise button{border:1px solid ButtonText}}
+
 /* Lot v0.5 — les contrastes élevés du système effacent les fonds : de vraies bordures, et un choix coché qui se voit */
 @media(forced-colors:active){
 .plein,.contour,.clair,.puce,.barre button{border:2px solid ButtonText;background:ButtonFace}

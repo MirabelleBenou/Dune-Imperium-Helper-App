@@ -89,6 +89,13 @@
 <symbol id="y-repli" viewBox="0 0 32 32"><g transform="translate(-2 -1)"><path fill="#eceae6" d="M16 5l10 5.500-10 5.500L6 10.500z"/><path fill="#b9b6b3" d="M6 10.500L16 16v11L6 21.500z"/><path fill="#8d8a8a" d="M26 10.500L16 16v11l10-5.500z"/><path fill="none" stroke="var(--bord)" stroke-width="1.600" stroke-linejoin="round" d="M16 5l10 5.500v11L16 27 6 21.500v-11z"/></g><circle cx="24.500" cy="24" r="6.800" fill="var(--indigo)" stroke="var(--bord)" stroke-width="1.400"/><path fill="none" stroke="var(--sur-indigo)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M28 25.500a3.500 3.500 0 0 0-6.500-1.700M21 20.800v3.200h3.200"/></symbol>
 <symbol id="y-cout" viewBox="0 0 32 32"><path fill="#fff" stroke="var(--bord)" stroke-width="1.800" stroke-linejoin="round" d="M3 12h13V5.500L29 16 16 26.500V20H3z"/></symbol>
 <symbol id="y-anneau" viewBox="0 0 32 32"><circle cx="16" cy="19.500" r="8.500" fill="none" stroke="var(--bord)" stroke-width="6"/><circle cx="16" cy="19.500" r="8.500" fill="none" stroke="#f0b83a" stroke-width="3.400"/><path fill="#f0b83a" stroke="var(--bord)" stroke-width="1.500" stroke-linejoin="round" d="M9 3h14l2 5.500-5 5.500h-8L7 8.500z"/><path fill="#7a2a1c" d="M16 5l3.500 3.500L16 12l-3.500-3.500z"/></symbol>
+<symbol id="s-manche" viewBox="0 0 48 48"><path d="M40 20A17 17 0 1 0 40.500 29M41 10v10.500H30.500M24 16v9l6 4"/></symbol>
+<symbol id="s-aube" viewBox="0 0 48 48"><path d="M7 33h34M13 38.500h22M19 43h10M14 33a10 10 0 0 1 20 0M24 13v5M10.500 19.500l3.500 3.500M37.500 19.500l-3.500 3.500M6 28l3.500 1M42 28l-3.500 1"/></symbol>
+<symbol id="s-jour" viewBox="0 0 48 48"><path d="M24 15a9 9 0 1 0 .01 0M24 5v4M24 39v4M5 24h4M39 24h4M10.500 10.500l3 3M34.500 34.500l3 3M10.500 37.500l3-3M34.500 13.500l3-3"/></symbol>
+<symbol id="s-couchant" viewBox="0 0 48 48"><path d="M12 7l21 23M36 7L15 30M29 32.500l7-6.500M12 26l7 6.500M33.500 31l4 4M14.500 31l-4 4M8 40h32M17 44h14"/></symbol>
+<symbol id="s-ver" viewBox="0 0 48 48"><path d="M9 41c-1-17 5-30 17-31M20 41c0-9 2-14 8-16M26 10a5 7.700 18 1 0 .02 0M27.500 14v2M27 20.500v-2M11 31l8.500 2M12.500 23.500l8.500 4M17 16l7 5M5 41h38"/></symbol>
+<symbol id="s-nuit" viewBox="0 0 48 48"><path d="M29 9a15.500 15.500 0 1 0 9.500 22A13 13 0 0 1 29 9zM38 10v7M34.500 13.500h7M39 22.500v.01"/></symbol>
+<symbol id="s-victoire" viewBox="0 0 48 48"><path d="M24 6l4.600 9.800 10.700 1.400-7.900 7.400 2 10.600L24 30l-9.400 5.200 2-10.600-7.900-7.400 10.700-1.400zM12 42h24"/></symbol>
 <symbol id="s-langue" viewBox="0 0 48 48"><path d="M8 12h20v14H18l-6 6v-6H8zM32 20h8v14h-4v6l-6-6H20v-4M13 17h10M13 21h6"/></symbol>
 <symbol id="s-ambiance" viewBox="0 0 48 48"><path d="M24 12a12 12 0 0 0 0 24zM24 12a12 12 0 0 1 0 24M24 5v3M24 40v3M5 24h3M10.5 10.5l2 2M10.5 37.5l2-2M31 19a7 7 0 0 0 0 10"/></symbol>
 <symbol id="s-app" viewBox="0 0 48 48"><path d="M14 7h20v34H14zM14 13h20M14 35h20M24 17v11M19 24l5 5 5-5"/></symbol>
@@ -163,6 +170,7 @@
  <div class="cadre question" id="filtres"><h2 id="lq" data-i18n="aide.cherche"></h2><div class="puces" id="quoi" role="group" aria-labelledby="lq"></div><div class="puces" id="combat"></div></div>
  <div class="cadre question" id="recherche"><label for="mot" data-i18n="aide.chercher"></label><input type="search" id="mot" autocomplete="off" enterkeyhint="search"></div>
  </div>
+ <nav id="frise"></nav>
  </div>
  <div class="resultat"><p id="bilan" role="status"></p><div class="ride" id="fiches"></div><div class="fin"><i class="lampe"></i></div></div>
 </main>

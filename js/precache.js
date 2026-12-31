@@ -23,6 +23,7 @@ export const PRECACHE = [
   'js/app.js',
   'js/i18n.js',
   'js/liens.js',
+  'js/manche.js', // Lot v0.6
   'js/precache.js',
   'js/pwa.js',
   'js/regles.js',
@@ -30,6 +31,7 @@ export const PRECACHE = [
   'js/stockage.js',
   'js/version.js',
   'js/vues-aide.js', // Lot v0.3
+  'js/vues-manche.js', // Lot v0.6
   'js/vues.js',
   'manifest.webmanifest',
   'sw.js',
