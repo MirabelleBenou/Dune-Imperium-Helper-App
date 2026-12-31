@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scene } from '../js/vues.js';
+import { lienLivret, scene } from '../js/vues.js';
 // Lot v0.5
 import { DONNEES } from '../js/regles.js';
 
@@ -43,4 +43,23 @@ test('js/vues.js : chaque dessin « s- » nommé ou construit est un <symbol> d\
   const sceaux = [...new Set(DONNEES.map(({ groupe }) => `s-${groupe}`))];
   assert.ok(sceaux.length > 0, 'aucun groupe lu dans js/regles.js');
   assert.deepEqual(sceaux.filter((id) => !symboles.includes(id)), [], 'sceau de groupe sans <symbol>');
+});
+
+// Lot v0.7 — le lien vers un livret : celui de la boîte demandée, dans la langue demandée, à la page demandée. Les
+// adresses sont écrites ici : les reprendre de js/liens.js ne verrait pas deux d'entre elles échangées.
+test('lienLivret : le livret de la bonne boîte, dans la bonne langue, avec ou sans page', () => {
+  const CDN = 'https://d19y2ttatozxjp.cloudfront.net/pdfs/';
+  const LIVRETS_ATTENDUS = [
+    ['base', 'fr', 'FR_DUNE_IMPERIUM_Rules_2021_5_4.pdf'],
+    ['base', 'en', 'DUNE_IMPERIUM_Rules_2020_10_26.pdf'],
+    ['ix', 'fr', 'FR_DUNE_IMPERIUM_RISE_OF_IX_Rulebook_22-2-11.pdf'],
+    ['ix', 'en', 'DUNE_IMPERIUM_RISE_OF_IX_Rulebook_22-2-11.pdf'],
+  ];
+  for (const [livret, langue, fichier] of LIVRETS_ATTENDUS) {
+    assert.equal(lienLivret(langue, 12, livret), `${CDN}${fichier}#page=12`, `${livret} ${langue}`);
+    assert.equal(lienLivret(langue, undefined, livret), `${CDN}${fichier}`, `${livret} ${langue}, sans page`);
+  }
+  // Sans livret dit, celui du jeu de base.
+  assert.equal(lienLivret('fr', 4), `${CDN}FR_DUNE_IMPERIUM_Rules_2021_5_4.pdf#page=4`);
+  assert.equal(lienLivret('en'), `${CDN}DUNE_IMPERIUM_Rules_2020_10_26.pdf`);
 });

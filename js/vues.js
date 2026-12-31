@@ -111,19 +111,16 @@ export function dessinerPartie({ ix, epique }) {
   $('epique').setAttribute('aria-pressed', String(epique));
 }
 
-// Lot v0.7 — l'avis de l'aide de jeu, qui décrit encore le jeu de base seul : il ne se voit que si Ix est pris.
+// Lot v0.7 — l'avis de l'aide de jeu, qui décrit encore le jeu de base seul : il ne se voit que si Ix est pris. Il est
+// tout entier dans la page : rien n'y est recréé, ouvert il le reste. Seul son lien se pose ici.
 const PAGE_AVIS_IX = 12;
 
 export function dessinerAvis({ ix, epique }, langue) {
   $('avis').hidden = !ix;
-  $('avis').replaceChildren(
-    el('h2', { texte: t('aide.avis') }),
-    el('p', { texte: t('aide.avis_detail') }),
-    ...(epique ? [el('p', { texte: t('aide.avis_epique') })] : []),
-    el('a', {
-      href: lienLivret(langue, PAGE_AVIS_IX, 'ix'), target: '_blank', rel: 'noopener',
-      texte: t('table.page_ix', { page: PAGE_AVIS_IX }),
-    }));
+  $('avis-epique').hidden = !epique;
+  const lien = $('avis-livret');
+  lien.href = lienLivret(langue, PAGE_AVIS_IX, 'ix');
+  lien.textContent = t('table.page_ix', { page: PAGE_AVIS_IX });
 }
 
 export function dessinerAccueil(partie) {

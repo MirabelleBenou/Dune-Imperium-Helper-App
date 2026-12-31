@@ -396,8 +396,8 @@ export const DONNEES = [
     si: { ix: true },
     titre: { fr: 'Le Cargo', en: 'The Freighter' },
     texte: {
-      fr: 'Le disque de L’Avènement d’Ix, sur la case la plus basse de la piste d’Expédition.',
-      en: 'The disc from Rise of Ix, on the lowest space of the Shipping track.',
+      fr: 'Le disque de L’Avènement d’Ix, tout en bas de la piste d’Expédition.',
+      en: 'The disc from Rise of Ix, at the very bottom of the Shipping track.',
     },
     sources: [{ livret: 'ix', page: 3 }],
   },
