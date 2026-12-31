@@ -85,9 +85,9 @@ Copyright © 2026 MirabelleBenou.
 
 ## In English
 
-**Dune Imperium Helper** is a table companion for *Dune: Imperium* on tablets and phones: step-by-step setup for two, three or four players, the phases of a round, what each of
-the 22 board spaces costs and gives, and the 26 symbols and terms explained, with search. It speaks **French and English**, has a **day** and a
-**night** theme, works **offline** once installed, and keeps your game **on your device**.
+**Dune Imperium Helper** is a table companion for *Dune: Imperium* on tablets and phones: step-by-step setup for two, three or four players, the phases of
+a round, what each of the 22 board spaces costs and gives, and the 26 symbols and terms explained, with search. It speaks **French and English**, has a
+**day** and a **night** theme, works **offline** once installed, and keeps your game **on your device**.
 
 It goes with the rulebook and does not replace it. It is a **free, unofficial fan tool**, not affiliated with Dire Wolf Digital, Lucky Duck Games or
 Legendary. All drawings and symbols are made for the app; no game artwork is used. The “table is ready” picture was generated with Gemini, an AI by
