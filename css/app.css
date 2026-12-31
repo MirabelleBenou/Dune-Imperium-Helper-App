@@ -256,6 +256,13 @@ html{scroll-padding-top:118px}
 #partie .astre{bottom:calc(16% + (84% - var(--d) - 10px)*var(--h))}
 #partie .o1{--ox:35%;--oy:43%}}
 
+/* Lot v0.4 — petite tablette, ciel court : le titre tient sur une ligne et l'astre passe à droite, comme sur le téléphone couché */
+@media(min-width:700px) and (max-width:999px) and (min-height:501px) and (max-height:960px){
+#partie .ciel{--p:.95!important;--d:84px}
+#partie h1{font-size:46px;max-width:none}
+#partie .astre{bottom:calc(16% + (84% - var(--d) - 10px)*var(--h))}
+#partie .o1{--ox:35%;--oy:43%}}
+
 /* L'aide de jeu. --bord : le trait des symboles ; --sceau : le fond sombre des sceaux d'icône, le même jour et nuit */
 :root{--bord:#2a1830;--sceau:#2a1830}
 [data-theme="nuit"]{--bord:#e9d3b8;--sceau:#0e0610}

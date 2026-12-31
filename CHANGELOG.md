@@ -11,7 +11,7 @@ Ce qui change pour vous, version par version, la plus récente en tête. Chaque 
 - Les Fremen, les Harkonnen, la moissonneuse, les ornithoptères et la forteresse sont redessinés dans le même style.
 - Aux réglages, « Droits et sources » dit d'où viennent les règles, les dessins et les polices, avec le lien vers le code.
 - Pendant la mise en place, les boutons du haut restent lisibles quand la lune ou le ver passe derrière.
-- À l'accueil, un ornithoptère ne passe plus sur le titre des petits écrans.
+- À l'accueil, sur petit téléphone et petite tablette, le titre se lit en entier : ni la dune ni un ornithoptère ne passe dessus.
 
 ## v0.3 — 31 décembre 2026
 

@@ -88,10 +88,10 @@ the 22 board spaces costs and gives, and the 26 symbols and terms explained, wit
 **night** theme, works **offline** once installed, and keeps your game **on your device**.
 
 It goes with the rulebook and does not replace it. It is a **free, unofficial fan tool**, not affiliated with Dire Wolf Digital, Lucky Duck Games or
-Legendary. All drawings and symbols are made for the app; no game artwork is used. The “table is ready” picture was generated with Gemini, an AI by Google,
-and the scenery is traced from its images.
+Legendary. All drawings and symbols are made for the app; no game artwork is used. The “table is ready” picture was generated with Gemini, an AI by
+Google, and the characters, machines and fortress in the scenery are traced from its images.
 
 **Open the app: <https://mirabellebenou.github.io/Dune-Imperium-Helper-App/>**, then use your browser's *Install app* or *Add to Home screen*.
 
-The code is free software under the **[GNU AGPL 3.0 or later](LICENSE)**; the game's names and rules and the typefaces keep their own rights and
-licences.
+The code is free software under the **[GNU AGPL 3.0 or later](LICENSE)**; the game's names and rules, the “table is ready” pictures and the typefaces keep
+their own rights and licences.
