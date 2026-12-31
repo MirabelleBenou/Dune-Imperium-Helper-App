@@ -57,7 +57,10 @@ L'historique des versions est au [`CHANGELOG.md`](CHANGELOG.md).
   sans lien avec eux.
 - Les **règles** sont reformulées d'après les livrets officiels, le livret anglais faisant foi ; les **noms** des cases et des termes sont ceux du jeu.
   Tous les droits sur ces contenus restent à leurs auteurs et éditeurs.
-- Les **dessins et les symboles** sont faits pour l'application : aucune image du jeu n'est reprise.
+- Les **dessins et les symboles** sont faits pour l'application : aucune image du jeu n'est reprise. Le tableau de « La table est prête » a été
+  généré avec Gemini, une IA de Google ; les personnages, les engins et la forteresse du décor sont tracés d'après ses images.
+- Dire Wolf Digital dit ce que les fans peuvent créer autour de ses jeux sur
+  **[sa page dédiée, en anglais](https://direwolfdigital.com/fan-art-policy)**.
 - **Polices** : Federo (Cyreal) et Alegreya Sans (Huerta Tipográfica), sous SIL Open Font License 1.1 ; leurs licences sont dans `fonts/`.
 
 ---
@@ -70,7 +73,8 @@ Le code de Dune Imperium Helper est un **logiciel libre**, sous licence
 En clair : chacun peut lire ce code, le reprendre, le modifier et le redistribuer, **à condition que sa version reste libre**, sous la même
 licence, **garde les mentions d'auteur**, et que son code source soit proposé à ceux qui l'utilisent, y compris quand elle est servie en ligne.
 
-La licence couvre **le code seulement** : ni les noms et les règles du jeu, dont les droits restent à leurs auteurs et éditeurs, ni les polices,
+La licence couvre **le code seulement** : ni les noms et les règles du jeu, dont les droits restent à leurs auteurs et éditeurs, ni les images
+du tableau, ni les polices,
 qui gardent leur licence OFL.
 
 Copyright © 2026 MirabelleBenou.
@@ -84,7 +88,8 @@ the 22 board spaces costs and gives, and the 26 symbols and terms explained, wit
 **night** theme, works **offline** once installed, and keeps your game **on your device**.
 
 It goes with the rulebook and does not replace it. It is a **free, unofficial fan tool**, not affiliated with Dire Wolf Digital, Lucky Duck Games or
-Legendary. All drawings and symbols are made for the app; no game artwork is used.
+Legendary. All drawings and symbols are made for the app; no game artwork is used. The “table is ready” picture was generated with Gemini, an AI by Google,
+and the scenery is traced from its images.
 
 **Open the app: <https://mirabellebenou.github.io/Dune-Imperium-Helper-App/>**, then use your browser's *Install app* or *Add to Home screen*.
 

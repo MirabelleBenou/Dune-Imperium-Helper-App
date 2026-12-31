@@ -3,6 +3,16 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.4 — 31 décembre 2026
+
+**Un tableau illustré, et un désert redessiné**
+
+- Quand la table est prête, un grand tableau du désert s'affiche, de jour ou de nuit selon votre ambiance.
+- Les Fremen, les Harkonnen, la moissonneuse, les ornithoptères et la forteresse sont redessinés dans le même style.
+- Aux réglages, « Droits et sources » dit d'où viennent les règles, les dessins et les polices, avec le lien vers le code.
+- Pendant la mise en place, les boutons du haut restent lisibles quand la lune ou le ver passe derrière.
+- À l'accueil, un ornithoptère ne passe plus sur le titre des petits écrans.
+
 ## v0.3 — 31 décembre 2026
 
 **L'aide de jeu : les cases du plateau et les symboles**

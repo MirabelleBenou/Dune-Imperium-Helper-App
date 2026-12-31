@@ -62,8 +62,8 @@ export function dessin(symbole, cadre) {
 // Lot v0.2 — le sceau d'un groupe.
 const sceau = (groupe) => el('span', { classe: 'sceau' }, dessin(`s-${groupe}`));
 
-// Lot v0.2 — le tableau du panneau final : une copie du <template id="tableau"> de la page.
-const tableau = () => el('div', { classe: 'tableau', 'aria-hidden': 'true' }, $('tableau').content.cloneNode(true));
+// Lot v0.4 — le tableau du panneau final : un élément vide, dont l'image est un fond que pose css/app.css selon le thème.
+const tableau = () => el('div', { classe: 'tableau', 'aria-hidden': 'true' });
 
 export const lienLivret = (langue, page) => (page === undefined ? LIENS[langue] : `${LIENS[langue]}#page=${page}`);
 
@@ -154,6 +154,10 @@ export function dessinerReglages(langue, ambiance) {
   const titres = { fr: t('reglages.livret_fr'), en: t('reglages.livret_en') };
   $('liens').replaceChildren(...LANGUES.map((code) => el('li', {},
     el('a', { href: lienLivret(code), target: '_blank', rel: 'noopener', texte: titres[code] }))));
+  // Lot v0.4 — les deux liens de « Droits et sources ».
+  const droits = [[LIENS.code, t('droits.lien_code')], [LIENS.fans, t('droits.lien_fans')]];
+  $('liens-droits').replaceChildren(...droits.map(([adresse, texte]) => el('li', {},
+    el('a', { href: adresse, target: '_blank', rel: 'noopener', texte }))));
   $('version').textContent = t('reglages.version', { version: VERSION });
 }
 

@@ -1,6 +1,7 @@
 // Lot v0.2 — tests de la scène du ciel : ses quatre valeurs, aux seuils du quart et des 60 %.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { scene } from '../js/vues.js';
 
 // [étapes cochées, scène attendue]
@@ -18,3 +19,13 @@ for (const [total, cas] of Object.entries(CAS)) {
     }
   });
 }
+
+// Lot v0.4 — les dessins de la page : chaque reprise mène à un symbole, et aucun symbole de décor ne reste sans emploi.
+test('index.html : chaque <use> mène à un <symbol>, et chaque symbole « a- » sert', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const symboles = [...page.matchAll(/<symbol\b[^>]*?\sid="([^"]+)"/g)].map(([, id]) => id);
+  const reprises = [...page.matchAll(/<use\b[^>]*?\shref="#([^"]*)"/g)].map(([, id]) => id);
+  assert.ok(reprises.length > 0, 'aucun <use> lu dans la page');
+  assert.deepEqual(reprises.filter((id) => !symboles.includes(id)), [], '<use> sans <symbol>');
+  assert.deepEqual(symboles.filter((id) => id.startsWith('a-') && !reprises.includes(id)), [], '<symbol> sans emploi');
+});

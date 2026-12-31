@@ -16,6 +16,8 @@ export const PRECACHE = [
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
   'icons/icon.svg',
+  'img/tableau-jour.webp', // Lot v0.4
+  'img/tableau-nuit.webp', // Lot v0.4
   'index.html',
   'js/aide.js', // Lot v0.3
   'js/app.js',

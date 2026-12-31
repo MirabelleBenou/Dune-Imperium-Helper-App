@@ -1,6 +1,10 @@
 // Lot v0.1 — les adresses que l'utilisateur ouvre d'un toucher, jamais demandées par l'application.
-// C'est le seul endroit du code servi où une adresse extérieure apparaît ; « #page=<n> » s'ajoute au moment du lien.
+// C'est le seul endroit du code servi où une adresse extérieure apparaît ; « #page=<n> » s'ajoute au moment du lien
+// vers un livret.
+// Lot v0.4 — `code` et `fans` sont les deux liens de « Droits et sources » : les livrets, eux, ont leur langue pour clé.
 export const LIENS = {
   fr: 'https://d19y2ttatozxjp.cloudfront.net/pdfs/FR_DUNE_IMPERIUM_Rules_2021_5_4.pdf',
   en: 'https://d19y2ttatozxjp.cloudfront.net/pdfs/DUNE_IMPERIUM_Rules_2020_10_26.pdf',
+  code: 'https://github.com/MirabelleBenou/Dune-Imperium-Helper-App',
+  fans: 'https://direwolfdigital.com/fan-art-policy',
 };
