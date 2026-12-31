@@ -488,7 +488,10 @@ html[data-neuve] :is(#table,#reglages) .ciel{height:calc(100vh - 100px);height:c
 .phase,.phase a{scroll-margin-top:0}}
 /* Téléphone couché, ou fenêtre basse : la frise défile avec la page */
 @media(max-height:640px){#frise{position:static}.phase,.phase a{scroll-margin-top:0}}
-@media(forced-colors:active){#frise button{border:1px solid ButtonText}}
+@media(forced-colors:active){
+#frise button{border:1px solid ButtonText}
+/* Le trait des sceaux suit la couleur du système, sinon il se perd sur le fond */
+:is(#table,#reglages,#frise,.phase) .sceau svg{stroke:CanvasText!important}}
 
 /* Lot v0.5 — les contrastes élevés du système effacent les fonds : de vraies bordures, et un choix coché qui se voit */
 @media(forced-colors:active){

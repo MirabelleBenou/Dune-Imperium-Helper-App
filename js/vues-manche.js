@@ -13,6 +13,10 @@ const lien = (langue, page) => el('a', {
   classe: 'page', href: lienLivret(langue, page), target: '_blank', rel: 'noopener', texte: t('table.page', { page }),
 });
 
+// Un paragraphe par ligne de texte qui vaut pour ce nombre de joueurs.
+const paragraphes = (lignes, langue, joueurs) => lignes.filter((ligne) => vaut(ligne, joueurs))
+  .map((ligne) => el('p', { texte: ligne[langue] }));
+
 // Les boutons de la frise ne se créent qu'une fois : un changement de langue ne change que les mots.
 function dessinerFrise(langue) {
   const frise = $('frise');
@@ -45,7 +49,7 @@ function ligneGeste(geste, niveau, pageCourante, langue, joueurs) {
     corps.append(el('ol', { classe: 'departage' }, ...geste.departage.map((critere) => el('li', {},
       symbole(critere.symbole), critere[langue]))));
   }
-  if (geste.apres && vaut(geste.apres, joueurs)) corps.append(el('p', { texte: geste.apres[langue] }));
+  corps.append(...paragraphes(geste.apres ?? [], langue, joueurs));
   const { page } = geste.sources.find(({ livret }) => livret === 'base');
   if (page !== pageCourante) corps.append(lien(langue, page));
   return el('li', { classe: 'geste' }, corps);
@@ -70,16 +74,14 @@ function cadre(phase, numero, langue, joueurs) {
   if (phase.hagal && vaut(phase.hagal, joueurs)) {
     section.append(el('div', { classe: 'aparte' },
       el('h3', {}, dessin('s-hagal', '0 0 48 48'), t('manche.hagal')),
-      el('p', { texte: phase.hagal[langue] }),
+      ...paragraphes(phase.hagal.lignes, langue, joueurs),
       lien(langue, phase.hagal.page)));
   }
   section.append(el('div', { classe: 'blocs' },
     ...phase.blocs.map((bloc) => partieBloc(bloc, phase.page, langue, joueurs))));
-  const memo = (phase.memo ?? []).filter((ligne) => vaut(ligne, joueurs));
+  const memo = paragraphes(phase.memo ?? [], langue, joueurs);
   if (memo.length > 0) {
-    section.append(el('div', { classe: 'aparte memo' },
-      el('h3', { texte: t('manche.memo') }),
-      ...memo.map((ligne) => el('p', { texte: ligne[langue] }))));
+    section.append(el('div', { classe: 'aparte memo' }, el('h3', { texte: t('manche.memo') }), ...memo));
   }
   return section;
 }
