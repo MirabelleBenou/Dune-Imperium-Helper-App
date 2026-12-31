@@ -1,4 +1,4 @@
-/* Lot v0.4 — toute la mise en forme : polices, thèmes jour et nuit, le ciel et ses acteurs, les quatre écrans. */
+/* Lot v0.5 — toute la mise en forme : polices, thèmes jour et nuit, les pièces de l'habillage, le ciel et ses acteurs, les quatre écrans. */
 @font-face{font-family:"Alegreya Sans";font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:500;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Alegreya Sans";font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
@@ -8,14 +8,14 @@
 :root{color-scheme:light;
 --sable:#f1d3a4;--creux:#e6bf87;--encre:#2a1830;--doux:#5f4148;
 --indigo:#243b9b;--sur-indigo:#fff6e6;--ciel1:#d96a2b;--ciel2:#f2a758;
---dune1:#cf7439;--dune2:#e2a368;--astre:#fff3d6;--titre-ciel:#2a1830;--trait:#c79c68;
+--dune1:#cf7439;--dune2:#e2a368;--astre:#fff3d6;--titre-ciel:#2a1830;--trait:#c79c68;--feuille:#f9e6c5;
 --aube1:#e79a86;--aube2:#fbd9ae;--midi1:#eda63f;--midi2:#fbdc98;--halo:rgb(255 243 214/.34);--rayon:rgb(255 243 214/.17);--ombre-lune:rgb(237 166 63/.3);
 --vague:#d98f52;--ver:#8a4030;--ver-trait:#d08a5a;--gueule:#2a1018;--dents:#fbe6c2;--poudre:#fff0d0;--epice:#b4431c;
 --ombre:#4a2024;--ombre2:#a3583d;--feu:#ffe3a3;--noir:#1f1216;--rouge:#e2452a;--ibad:#5d8bff;--loin:#8f4433}
 [data-theme="nuit"]{color-scheme:dark;
---sable:#241420;--creux:#35202d;--encre:#f3dfc3;--doux:#c9a9a4;
+--sable:#241420;--creux:#4a2e42;--encre:#f3dfc3;--doux:#c9a9a4;
 --indigo:#b0c0ff;--sur-indigo:#1c1230;--ciel1:#140a16;--ciel2:#6a2a38;
---dune1:#47202f;--dune2:#341927;--astre:#f7e7d0;--titre-ciel:#f3dfc3;--trait:#543544;
+--dune1:#47202f;--dune2:#341927;--astre:#f7e7d0;--titre-ciel:#f3dfc3;--trait:#5e3c4c;--feuille:#321d2c;
 --aube1:#1d0d1e;--aube2:#7a3036;--midi1:#0b0a1c;--midi2:#33234f;--halo:rgb(247 231 208/.11);--rayon:rgb(247 231 208/.05);--ombre-lune:rgb(11 10 28/.3);
 --vague:#40202f;--ver:#6b3340;--ver-trait:#a8606a;--gueule:#12060c;--dents:#f3dfc3;--poudre:#c98f7c;--epice:#ff9a5c;
 --ombre:#0f0610;--ombre2:#7a4450;--feu:#ffc56b;--noir:#050205;--rouge:#ff5a3c;--ibad:#7fa4ff;--loin:#2a1122}
@@ -31,20 +31,63 @@ button,input{font:inherit;color:inherit}
 a{color:var(--indigo);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--indigo);outline-offset:3px}
 h1:focus{outline:none} /* le titre reçoit le focus au changement d'écran : il s'annonce, il ne se montre pas */
-.plein{min-height:56px;padding:10px 26px;border:0;border-radius:4px;background:var(--indigo);color:var(--sur-indigo);font-weight:700;font-size:20px;cursor:pointer}
 .nu{min-width:44px;min-height:48px;padding:6px 0;border:0;background:none;color:var(--indigo);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:start}
 
 /* Les choix : le bouton radio couvre toute sa case, trait de séparation compris, et porte lui-même l'état et le focus ;
    le texte passe devant. */
-.choix{display:flex;gap:0;border:2px solid var(--encre);border-radius:4px;overflow:hidden;max-width:420px}
-.choix label{flex:1;position:relative;display:grid;place-items:center;min-height:56px;padding:4px 8px;font-weight:700;cursor:pointer;text-align:center}
+.choix{display:flex;gap:0;border:2px solid var(--encre);background:var(--feuille);overflow:hidden}
+.choix label{flex:1;position:relative;display:grid;place-items:center;min-height:60px;padding:7px 4px;font:400 19px/1.2 Federo,"Alegreya Sans",sans-serif;cursor:pointer;text-align:center}
 .choix label+label{border-inline-start:2px solid var(--encre)}
 .choix input{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;-webkit-appearance:none;appearance:none;cursor:pointer}
 .choix label+label input{inset-inline-start:-2px;width:calc(100% + 2px)}
 .choix span{position:relative;pointer-events:none}
 .choix input:checked{background:var(--encre)}
-.choix input:checked+span{color:var(--sable)}
-.choix input:focus-visible{outline:3px solid var(--indigo);outline-offset:-5px}
+.choix input:checked+span{color:var(--feuille)}
+.choix input:focus-visible{outline:3px solid var(--indigo);outline-offset:-6px}
+.choix input:checked:focus-visible{outline-color:var(--feuille)}
+
+/* ——— Lot v0.5 — les pièces de l'habillage, les mêmes sur tous les écrans ———
+   Le contour à degrés : deux marches de --pas à chaque coin. Il se dessine sur ::before (le fond) et ::after (le filet,
+   épais de --e), jamais sur l'élément : son contenu et son contour de focus ne sont donc pas coupés. */
+.plein,.contour,.clair,.puce,.barre button{--pas:5px;--e:2px;--fond:var(--feuille);--filet:var(--encre);position:relative;isolation:isolate;border:0;border-radius:0;background:none;font-family:Federo,"Alegreya Sans",sans-serif;font-weight:400;cursor:pointer}
+:is(.plein,.contour,.clair,.puce,.barre button)::before,.cadre::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--fond);clip-path:polygon(calc(2*var(--pas)) 0,calc(100% - (2*var(--pas))) 0,calc(100% - (2*var(--pas))) var(--pas),calc(100% - var(--pas)) var(--pas),calc(100% - var(--pas)) calc(2*var(--pas)),100% calc(2*var(--pas)),100% calc(100% - (2*var(--pas))),calc(100% - var(--pas)) calc(100% - (2*var(--pas))),calc(100% - var(--pas)) calc(100% - var(--pas)),calc(100% - (2*var(--pas))) calc(100% - var(--pas)),calc(100% - (2*var(--pas))) 100%,calc(2*var(--pas)) 100%,calc(2*var(--pas)) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)),var(--pas) calc(100% - (2*var(--pas))),0 calc(100% - (2*var(--pas))),0 calc(2*var(--pas)),var(--pas) calc(2*var(--pas)),var(--pas) var(--pas),calc(2*var(--pas)) var(--pas))}
+:is(.plein,.contour,.clair,.puce,.barre button)::after{content:"";position:absolute;inset:var(--rentre,0);z-index:-1;background:var(--filet);clip-path:polygon(evenodd,calc(2*var(--pas)) 0,calc(100% - (2*var(--pas))) 0,calc(100% - (2*var(--pas))) var(--pas),calc(100% - var(--pas)) var(--pas),calc(100% - var(--pas)) calc(2*var(--pas)),100% calc(2*var(--pas)),100% calc(100% - (2*var(--pas))),calc(100% - var(--pas)) calc(100% - (2*var(--pas))),calc(100% - var(--pas)) calc(100% - var(--pas)),calc(100% - (2*var(--pas))) calc(100% - var(--pas)),calc(100% - (2*var(--pas))) 100%,calc(2*var(--pas)) 100%,calc(2*var(--pas)) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)),var(--pas) calc(100% - (2*var(--pas))),0 calc(100% - (2*var(--pas))),0 calc(2*var(--pas)),var(--pas) calc(2*var(--pas)),var(--pas) var(--pas),calc(2*var(--pas)) var(--pas),calc(2*var(--pas)) 0,calc(2*var(--pas) + var(--e)) var(--e),calc(100% - (2*var(--pas) + var(--e))) var(--e),calc(100% - (2*var(--pas) + var(--e))) calc(var(--pas) + var(--e)),calc(100% - (var(--pas) + var(--e))) calc(var(--pas) + var(--e)),calc(100% - (var(--pas) + var(--e))) calc(2*var(--pas) + var(--e)),calc(100% - var(--e)) calc(2*var(--pas) + var(--e)),calc(100% - var(--e)) calc(100% - (2*var(--pas) + var(--e))),calc(100% - (var(--pas) + var(--e))) calc(100% - (2*var(--pas) + var(--e))),calc(100% - (var(--pas) + var(--e))) calc(100% - (var(--pas) + var(--e))),calc(100% - (2*var(--pas) + var(--e))) calc(100% - (var(--pas) + var(--e))),calc(100% - (2*var(--pas) + var(--e))) calc(100% - var(--e)),calc(2*var(--pas) + var(--e)) calc(100% - var(--e)),calc(2*var(--pas) + var(--e)) calc(100% - (var(--pas) + var(--e))),calc(var(--pas) + var(--e)) calc(100% - (var(--pas) + var(--e))),calc(var(--pas) + var(--e)) calc(100% - (2*var(--pas) + var(--e))),var(--e) calc(100% - (2*var(--pas) + var(--e))),var(--e) calc(2*var(--pas) + var(--e)),calc(var(--pas) + var(--e)) calc(2*var(--pas) + var(--e)),calc(var(--pas) + var(--e)) calc(var(--pas) + var(--e)),calc(2*var(--pas) + var(--e)) calc(var(--pas) + var(--e)),calc(2*var(--pas) + var(--e)) var(--e))}
+.plein{--fond:var(--indigo);--filet:var(--sur-indigo);--e:1px;--rentre:5px;min-height:56px;padding:10px 28px;color:var(--sur-indigo);font-size:22px}
+:is(.plein,.clair)::after{opacity:.6}
+.contour{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:8px 24px;color:var(--encre);font-size:21px}
+.contour svg{flex:none;width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.clair{--fond:var(--sur-indigo);--filet:var(--indigo);--e:1px;--rentre:4px;min-height:56px;padding:8px 26px;color:var(--indigo);font-size:21px}
+/* Le cadre : double filet, coins à degrés, un losange à chaque coin */
+.cadre{--pas:8px;--fond:var(--feuille);position:relative;isolation:isolate;padding:22px 17px 24px}
+.cadre::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ligne,var(--encre));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(0 0)'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='2' d='M34 1H17V9H9V17H1V34'/%3E%3Cpath stroke-width='1' d='M34 6.5H22.5V14.5H14.5V22.5H6.5V34'/%3E%3C/g%3E%3Cpath d='M5 .5L9.5 5 5 9.5 .5 5z'/%3E%3C/g%3E%3C/svg%3E") left top/34px 34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(34 0) scale(-1 1)'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='2' d='M34 1H17V9H9V17H1V34'/%3E%3Cpath stroke-width='1' d='M34 6.5H22.5V14.5H14.5V22.5H6.5V34'/%3E%3C/g%3E%3Cpath d='M5 .5L9.5 5 5 9.5 .5 5z'/%3E%3C/g%3E%3C/svg%3E") right top/34px 34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(0 34) scale(1 -1)'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='2' d='M34 1H17V9H9V17H1V34'/%3E%3Cpath stroke-width='1' d='M34 6.5H22.5V14.5H14.5V22.5H6.5V34'/%3E%3C/g%3E%3Cpath d='M5 .5L9.5 5 5 9.5 .5 5z'/%3E%3C/g%3E%3C/svg%3E") left bottom/34px 34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(34 34) scale(-1 -1)'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='2' d='M34 1H17V9H9V17H1V34'/%3E%3Cpath stroke-width='1' d='M34 6.5H22.5V14.5H14.5V22.5H6.5V34'/%3E%3C/g%3E%3Cpath d='M5 .5L9.5 5 5 9.5 .5 5z'/%3E%3C/g%3E%3C/svg%3E") right bottom/34px 34px no-repeat,linear-gradient(#000 0 0) 50% 0/calc(100% - 68px) 2px no-repeat,linear-gradient(#000 0 0) 50% 6px/calc(100% - 68px) 1px no-repeat,linear-gradient(#000 0 0) 50% 100%/calc(100% - 68px) 2px no-repeat,linear-gradient(#000 0 0) 50% calc(100% - 6px)/calc(100% - 68px) 1px no-repeat,linear-gradient(#000 0 0) 0 50%/2px calc(100% - 68px) no-repeat,linear-gradient(#000 0 0) 6px 50%/1px calc(100% - 68px) no-repeat,linear-gradient(#000 0 0) 100% 50%/2px calc(100% - 68px) no-repeat,linear-gradient(#000 0 0) calc(100% - 6px) 50%/1px calc(100% - 68px) no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(0 0)'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='2' d='M34 1H17V9H9V17H1V34'/%3E%3Cpath stroke-width='1' d='M34 6.5H22.5V14.5H14.5V22.5H6.5V34'/%3E%3C/g%3E%3Cpath d='M5 .5L9.5 5 5 9.5 .5 5z'/%3E%3C/g%3E%3C/svg%3E") left top/34px 34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(34 0) scale(-1 1)'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='2' d='M34 1H17V9H9V17H1V34'/%3E%3Cpath stroke-width='1' d='M34 6.5H22.5V14.5H14.5V22.5H6.5V34'/%3E%3C/g%3E%3Cpath d='M5 .5L9.5 5 5 9.5 .5 5z'/%3E%3C/g%3E%3C/svg%3E") right top/34px 34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(0 34) scale(1 -1)'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='2' d='M34 1H17V9H9V17H1V34'/%3E%3Cpath stroke-width='1' d='M34 6.5H22.5V14.5H14.5V22.5H6.5V34'/%3E%3C/g%3E%3Cpath d='M5 .5L9.5 5 5 9.5 .5 5z'/%3E%3C/g%3E%3C/svg%3E") left bottom/34px 34px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Cg transform='translate(34 34) scale(-1 -1)'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath stroke-width='2' d='M34 1H17V9H9V17H1V34'/%3E%3Cpath stroke-width='1' d='M34 6.5H22.5V14.5H14.5V22.5H6.5V34'/%3E%3C/g%3E%3Cpath d='M5 .5L9.5 5 5 9.5 .5 5z'/%3E%3C/g%3E%3C/svg%3E") right bottom/34px 34px no-repeat,linear-gradient(#000 0 0) 50% 0/calc(100% - 68px) 2px no-repeat,linear-gradient(#000 0 0) 50% 6px/calc(100% - 68px) 1px no-repeat,linear-gradient(#000 0 0) 50% 100%/calc(100% - 68px) 2px no-repeat,linear-gradient(#000 0 0) 50% calc(100% - 6px)/calc(100% - 68px) 1px no-repeat,linear-gradient(#000 0 0) 0 50%/2px calc(100% - 68px) no-repeat,linear-gradient(#000 0 0) 6px 50%/1px calc(100% - 68px) no-repeat,linear-gradient(#000 0 0) 100% 50%/2px calc(100% - 68px) no-repeat,linear-gradient(#000 0 0) calc(100% - 6px) 50%/1px calc(100% - 68px) no-repeat}
+.cadre::after{z-index:-2}
+/* Un cadre qui pose une question : titre au milieu, réponses en pleine largeur */
+.question{display:grid;gap:16px}
+.question h2{text-align:center;font-size:27px}
+/* Le sable ridé, derrière les cadres et les boutons, jamais sous un texte ; il s'efface en haut et en bas */
+.ride{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,var(--l,720px));justify-content:center;gap:20px;padding:20px 10px}
+.ride::before,.ride::after{content:"";position:absolute;inset:0;z-index:-1}
+.ride::before{background:var(--trait);opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.5' d='M0 8Q30-4 60 8T120 8M0 24Q30 12 60 24T120 24M0 40Q30 28 60 40T120 40'/%3E%3C/svg%3E") 50% 0;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.5' d='M0 8Q30-4 60 8T120 8M0 24Q30 12 60 24T120 24M0 40Q30 28 60 40T120 40'/%3E%3C/svg%3E") 50% 0}
+.ride::after{background:linear-gradient(var(--sable),transparent) 0 0/100% 34px,linear-gradient(transparent,var(--sable)) 0 100%/100% 34px;background-repeat:no-repeat}
+/* Le cul-de-lampe, au bas de chaque écran */
+.fin{display:grid;gap:8px;justify-items:center;text-align:center;padding:8px max(18px,4vw) 34px}
+.lampe{width:260px;max-width:100%;height:22px;background:var(--encre);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='22' viewBox='0 0 260 22'%3E%3Cpath d='M130 2L139 11 130 20 121 11z'/%3E%3Cg stroke='%23000'%3E%3Cpath stroke-width='2' d='M20 11H112M148 11H240'/%3E%3Cpath stroke-width='1.5' d='M52 6.5H108M152 6.5H208M52 15.5H108M152 15.5H208'/%3E%3C/g%3E%3Cpath d='M12 7L16 11 12 15 8 11zM248 7L252 11 248 15 244 11z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='22' viewBox='0 0 260 22'%3E%3Cpath d='M130 2L139 11 130 20 121 11z'/%3E%3Cg stroke='%23000'%3E%3Cpath stroke-width='2' d='M20 11H112M148 11H240'/%3E%3Cpath stroke-width='1.5' d='M52 6.5H108M152 6.5H208M52 15.5H108M152 15.5H208'/%3E%3C/g%3E%3Cpath d='M12 7L16 11 12 15 8 11zM248 7L252 11 248 15 244 11z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Les choix illustrés : un dessin au-dessus du mot */
+.choix svg{display:block;width:30px;height:30px;margin:0 auto 1px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pions{display:flex;justify-content:center;gap:1px;margin-bottom:3px}
+.choix .pions svg{width:20px;height:26px;margin:0;fill:currentColor;stroke:none}
+@media(max-width:380px){.choix.choix label{font-size:17px;padding-inline:2px}.question #aller{font-size:22px}}
+@media(max-width:340px){.choix.choix label{font-size:15px}.pile.pile span{padding-inline:6px}}
+/* Une liste de liens, un losange d'épice devant chacun */
+.liens a{display:inline-flex;align-items:center;gap:11px;min-height:48px;font-weight:700}
+.liens a::before{content:"";flex:none;width:9px;height:9px;rotate:45deg;background:var(--epice)}
+@media(min-width:700px){
+.cadre{padding:28px 30px 30px}
+.question{gap:20px}
+.question h2{font-size:30px}
+.ride{gap:24px;padding:26px 24px}
+.choix svg{width:34px;height:34px}
+.choix .pions svg{width:24px;height:32px}}
 
 /* Le ciel, une journée : l'astre avance avec les étapes cochées et la lumière change avec lui. --p : la part faite. */
 .ciel{position:relative;overflow:hidden;background:linear-gradient(var(--midi1),var(--midi2) 80%);isolation:isolate}
@@ -121,53 +164,61 @@ svg.citadelle{height:54%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 
 /* Accueil */
 #partie{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:minmax(290px,1fr) auto}
+#partie .bas{margin-top:-1px;background:var(--sable);position:relative}
 #partie .ciel{--d:clamp(74px,15vw,132px);padding:28px max(22px,6vw)}
 #partie h1{color:var(--titre-ciel);font-size:clamp(42px,9vw,84px);width:fit-content;max-width:8em;padding-bottom:26px;background:linear-gradient(var(--titre-ciel) 0 0) 0 calc(100% - 9px)/230px 3px,linear-gradient(var(--titre-ciel) 0 0) 0 calc(100% - 4px)/165px 2px,linear-gradient(var(--titre-ciel) 0 0) 0 100%/100px 1px;background-repeat:no-repeat}
 .bas{padding:26px max(22px,6vw) 36px;display:grid;gap:24px;align-content:start;max-width:760px}
-.bas h2{font-size:26px;margin-bottom:10px}
+#partie .bas{padding:0;gap:0;max-width:none}
+.accroche{padding:14px max(18px,6vw) 0;text-align:center;text-wrap:balance}
+#aller{min-height:64px;padding-inline:12px;font-size:25px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.deux .contour{padding-inline:8px}
 .pied{font-size:16px;color:var(--doux)}
-.contour{min-height:52px;padding:8px 20px;border:2px solid var(--encre);border-radius:4px;background:none;font-weight:700;cursor:pointer}
 .gestes{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center}
 
 /* Mise en place */
 #table .ciel{--d:46px;height:148px;position:sticky;top:0;z-index:5}
 .barre{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:4px max(18px,4vw);z-index:2}
-.barre button{position:relative;isolation:isolate;padding-inline:10px;color:var(--titre-ciel);font-size:17px}
+.barre button{--pas:4px;--e:1px;--fond:var(--sable);--filet:var(--titre-ciel);padding-inline:14px;color:var(--titre-ciel);font-size:18px;text-decoration:none}
 /* Lot v0.4 — une plaque de sable : ni l'astre ni le ver n'efface un bouton */
-.barre button::before{content:"";position:absolute;inset:7px 0;z-index:-1;border-radius:4px;background:var(--sable);opacity:.86}
-.barre>button:first-child{margin-inline-start:-10px}.barre>:last-child{margin-inline-end:-10px}
+.barre button::before{inset:5px 0;opacity:.88}
+.barre button::after{inset:5px 0;opacity:.5}
 .etat{position:absolute;inset:auto 0 0;padding:0 max(18px,4vw) 7px;z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .etat h1{font-size:25px}
 .etat p{font-weight:700;white-space:nowrap}
-.liste{padding:6px max(18px,4vw) 48px;max-width:860px}
-.groupe{padding-top:26px}
+#remise{justify-self:center}
+#question{text-align:center;font-size:20px}
+#confirme .gestes{justify-content:center}
 .groupe header{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:13px;align-items:center;padding-bottom:17px}
 /* Trois filets en degrés */
 .groupe header::after{content:"";position:absolute;inset:auto 0 0;height:10px;background:linear-gradient(var(--encre) 0 0) 0 0/100% 2px,linear-gradient(var(--encre) 0 0) 0 5px/72% 1.5px,linear-gradient(var(--encre) 0 0) 0 9px/44% 1px;background-repeat:no-repeat}
 .sceau{width:46px;height:46px;background:var(--encre);clip-path:polygon(14px 0,32px 0,32px 5px,41px 5px,41px 14px,46px 14px,46px 32px,41px 32px,41px 41px,32px 41px,32px 46px,14px 46px,14px 41px,5px 41px,5px 32px,0 32px,0 14px,5px 14px,5px 5px,14px 5px);transition:background .5s}
-.sceau svg{display:block;width:46px;height:46px;padding:1px;fill:none;stroke:var(--sable);stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
+.sceau svg{display:block;width:46px;height:46px;padding:1px;fill:none;stroke:var(--feuille);stroke-width:2.1;stroke-linejoin:round;stroke-linecap:round}
 .complet .sceau{background:var(--indigo)}
 .complet .sceau svg{stroke:var(--sur-indigo)}
-.groupe h2{font-size:25px}
+.groupe h2{font-size:26px}
 .groupe header p{color:var(--doux);white-space:nowrap}
 .groupe ol{list-style:none;margin:0;padding:0}
+.groupe ol>:last-child,.cadre li:last-child{border-bottom:0!important}
 .etape{position:relative;border-bottom:1px solid var(--trait);display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px}
 .etape label{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:14px;padding:14px 0;cursor:pointer;align-items:start}
 .etape input{-webkit-appearance:none;appearance:none;width:36px;height:36px;margin:0;border:2px solid var(--encre);border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .etape input:checked{background:var(--indigo);border-color:var(--indigo)}
 .etape input:checked::after{content:"";width:9px;height:17px;border:solid var(--sur-indigo);border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
-.etape b{display:block;font-size:20px;line-height:1.25;padding-top:5px}
+.etape b{display:block;font:400 21px/1.2 Federo,"Alegreya Sans",sans-serif;padding-top:6px}
 .etape .detail{display:block;margin-top:4px;max-width:36em}
 .etape .page{align-self:start;min-height:48px;padding:19px 0 6px 6px;font-size:16px;white-space:nowrap}
-.etape.faite b{font-weight:500;color:var(--doux)}
+.etape.faite b{color:var(--doux)}
 .etape.faite .detail,.etape.faite .pile{display:none}
 .etape.faite label{padding:7px 0}
 .etape.faite .page{padding-top:13px}
 .pile{display:grid;gap:4px;margin-top:10px;max-width:330px}
-.pile span{display:flex;justify-content:space-between;padding:5px 12px;background:var(--creux);border-radius:3px}
-.pile span b{display:inline;font-size:18px;padding:0}
-/* Le panneau final : un cadre à degrés, un tableau, l'annonce */
-.prete{--pas:7px;margin-top:36px;background:var(--indigo);color:var(--sur-indigo);padding:calc(var(--pas)*2);clip-path:polygon(calc(var(--pas)*2) 0,calc(100% - var(--pas)*2) 0,calc(100% - var(--pas)*2) var(--pas),calc(100% - var(--pas)) var(--pas),calc(100% - var(--pas)) calc(var(--pas)*2),100% calc(var(--pas)*2),100% calc(100% - var(--pas)*2),calc(100% - var(--pas)) calc(100% - var(--pas)*2),calc(100% - var(--pas)) calc(100% - var(--pas)),calc(100% - var(--pas)*2) calc(100% - var(--pas)),calc(100% - var(--pas)*2) 100%,calc(var(--pas)*2) 100%,calc(var(--pas)*2) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)),var(--pas) calc(100% - var(--pas)*2),0 calc(100% - var(--pas)*2),0 calc(var(--pas)*2),var(--pas) calc(var(--pas)*2),var(--pas) var(--pas),calc(var(--pas)*2) var(--pas))}
+.pile span{display:flex;justify-content:space-between;padding:5px 12px;background:var(--creux)}
+.pile span b{display:inline;font:700 18px/1.4 "Alegreya Sans",sans-serif;padding:0}
+/* Le panneau final : le même cadre, au filet et au fond indigo, un tableau, l'annonce */
+.prete{--ligne:var(--indigo);--fond:var(--indigo);color:var(--sur-indigo);padding:20px}
+.prete::after{inset:5px}
+.prete :focus-visible{outline-color:var(--sur-indigo)}
 /* Lot v0.4 — le tableau, de jour ou de nuit selon le thème */
 .tableau{aspect-ratio:2/1;background:var(--ciel1) url(../img/tableau-jour.webp) center/cover}
 [data-theme="nuit"] .tableau{background-image:url(../img/tableau-nuit.webp)}
@@ -175,19 +226,18 @@ svg.citadelle{height:54%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 .prete h2{font-size:32px;margin-bottom:8px}
 
 /* Réglages */
-#reglages{padding:12px max(22px,6vw) 48px;max-width:760px}
-#reglages h1{font-size:40px;margin:10px 0 24px}
-#reglages section{padding:18px 0;border-top:1px solid var(--trait)}
-#reglages h2{font-size:24px;margin-bottom:12px}
+#reglages .groupe header{margin-bottom:16px}
 #reglages ul{margin:0;padding:0;list-style:none}
-#reglages li a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
+/* Les droits se lisent comme un générique : le nom, puis son texte */
+#droits dl{margin:-6px 0 8px}
+#droits dl div{display:grid;gap:3px;padding:12px 0;border-bottom:1px solid var(--trait)}
+#droits dt{font:400 20px/1.2 Federo,"Alegreya Sans",sans-serif;color:var(--epice)}
+#droits dd{margin:0}
 
-#droits dl{margin:0 0 6px;max-width:38em}
-#droits dt{font-weight:700}
-#droits dd{margin:0 0 14px}
-
-#application{display:grid;gap:14px;justify-items:start}
-#application h2{margin:0}
+#application{display:grid;gap:14px}
+#application .plein{justify-self:start}
+#reglages #application header{margin-bottom:2px}
+#version{color:var(--doux)}
 #table .epice{bottom:17px}
 /* Sur téléphone, la crête monte un peu : personne ne marche sur le titre */
 @media(max-width:699px){#table .dunes{height:56%}}
@@ -198,7 +248,7 @@ svg.citadelle{height:54%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 #partie .o1{--ox:20%;--oy:41%}
 #partie .o2{--ox:66%;--oy:46%}
 /* Sous un ciel court, ils volent plus petit et plus bas : rien ne touche le titre */
-@media(max-height:900px) and (max-width:699px) and (orientation:portrait){#partie .orni{width:calc(var(--haut)*1.7)}#partie .o1{--ox:24%;--oy:56%}#partie .o2{--oy:52%}}
+@media(max-height:1040px) and (max-width:699px) and (orientation:portrait){#partie .orni{width:calc(var(--haut)*1.7)}#partie .o1{--ox:24%;--oy:56%}#partie .o2{--oy:52%}}
 #partie svg.citadelle{height:31%;bottom:14%;left:54%}
 #partie .passage svg{transform:scale(1.7,.78);transform-origin:50% 40%}
 /* Le bandeau couvre le bas : la page se prolonge d'autant, et le focus s'arrête au-dessus */
@@ -208,8 +258,8 @@ html[data-neuve] body{padding-bottom:160px}
 .lu{position:absolute;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* Une nouvelle version est prête : un bandeau en bas, sur tous les écrans */
-#neuve{position:fixed;inset:auto 0 0;z-index:9;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:14px max(18px,4vw) calc(14px + env(safe-area-inset-bottom));background:var(--creux);border-top:2px solid var(--encre)}
-#neuve .plein{min-height:50px;padding-block:6px}
+#neuve{position:fixed;inset:auto 0 0;z-index:9;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:22px max(18px,4vw) calc(14px + env(safe-area-inset-bottom));background:linear-gradient(var(--encre) 0 0) 50% 0/100% 2px,linear-gradient(var(--encre) 0 0) 50% 5px/72% 1.5px,linear-gradient(var(--encre) 0 0) 50% 9px/44% 1px,var(--creux);background-repeat:no-repeat}
+#neuve .plein{min-height:52px;padding-block:6px}
 
 @media(min-width:700px){
 html{scroll-padding-top:214px}
@@ -217,14 +267,24 @@ html{scroll-padding-top:214px}
 #table .ciel{height:200px;--d:64px}
 #table .acteur{--haut:32px}
 .etat h1{font-size:32px}
-.etape b{font-size:22px}
+.etape b{font-size:23px}
+.groupe h2{font-size:28px}
+.choix label{font-size:21px}
+.accroche{padding-top:18px;font-size:20px}
+#partie .ride{gap:20px}
+#aller{min-height:72px;font-size:28px}
+.deux{gap:16px}
+#droits dl div{grid-template-columns:140px minmax(0,1fr);gap:18px}
+#droits dt{padding-top:1px}
 body{font-size:19px}}
 @media(min-width:1000px) and (orientation:landscape){
 #partie{grid-template:minmax(0,1fr)/55% 45%}
 #partie .ciel{height:100vh;height:100dvh;padding-top:48px}
 /* Lot v0.4 — le titre tient sur deux lignes */
 #partie h1{font-size:min(84px,6.6vw)}
-.bas{align-content:center;padding-inline:48px}}
+#partie .bas{align-content:center}
+#partie .ride{padding-inline:36px}
+#aller{font-size:min(28px,2.4vw)}}
 /* La mise en place sur deux colonnes, quand la fenêtre est assez haute */
 @media(min-width:1000px) and (min-height:501px) and (orientation:landscape){
 html{scroll-padding-top:12px}
@@ -239,7 +299,7 @@ html{scroll-padding-top:12px}
 .etat h1{font-size:44px}
 .etat p{font-size:22px}
 .barre{padding-top:12px}
-.liste{padding-inline:44px}}
+#table .fin{grid-column:2}}
 /* Le téléphone couché : un ciel bas, pour laisser la place aux étapes */
 @media(max-height:500px) and (orientation:landscape){
 html{scroll-padding-top:118px}
@@ -250,14 +310,28 @@ html{scroll-padding-top:118px}
 #table .guet{display:none}
 #table .sol{-webkit-mask:linear-gradient(90deg,transparent 21%,#000 27%,#000 80%,transparent 84%);mask:linear-gradient(90deg,transparent 21%,#000 27%,#000 80%,transparent 84%)}
 #table .astre{left:calc(22% + (62% - var(--d))*var(--p))}
-#partie .ciel{--p:.95!important}
-#partie .ciel{--d:84px}
-#partie h1{font-size:46px;max-width:none}
-#partie .astre{bottom:calc(16% + (84% - var(--d) - 10px)*var(--h))}
-#partie .o1{--ox:35%;--oy:43%}}
+}
+/* L'accueil du téléphone couché : le ciel à gauche, le choix à droite, comme sur la tablette couchée */
+@media(min-width:600px) and (max-height:500px) and (orientation:landscape){
+#partie{grid-template:minmax(0,1fr)/42% 58%;align-items:start}
+#partie .ciel{height:100vh;height:100dvh;position:sticky;top:0;--d:70px;padding:18px 22px}
+#partie h1{font-size:min(40px,5vw)}
+#partie .astre{bottom:min(16% + (84% - var(--d) - 10px)*var(--h),100% - var(--d) - 2.16*min(40px,5vw) - 70px)}
+#partie .orni{width:calc(var(--haut)*1.7)}
+#partie .o1{--ox:24%;--oy:56%}
+#partie .o2{--oy:52%}
+#partie .bas{align-self:center}
+.accroche{padding-top:10px;font-size:17px}
+#partie .ride{gap:12px;padding:12px 18px}
+#partie .question{gap:10px;padding:16px 20px 18px}
+#partie .question h2{font-size:23px}
+#partie .choix label{min-height:54px;padding-block:4px}
+#aller{min-height:52px;font-size:22px}
+.deux .contour{min-height:48px;font-size:19px}
+#partie .fin{padding-bottom:12px}}
 
 /* Lot v0.4 — petite tablette, ciel court : le titre tient sur une ligne et l'astre passe à droite, comme sur le téléphone couché */
-@media(min-width:700px) and (max-width:999px) and (min-height:501px) and (max-height:960px){
+@media(min-width:700px) and (max-width:999px) and (min-height:501px) and (max-height:960px),(min-width:700px) and (max-width:999px) and (min-height:501px) and (min-aspect-ratio:7/10){
 #partie .ciel{--p:.95!important;--d:84px}
 #partie h1{font-size:46px;max-width:none}
 #partie .astre{bottom:calc(16% + (84% - var(--d) - 10px)*var(--h))}
@@ -267,33 +341,35 @@ html{scroll-padding-top:118px}
 :root{--bord:#2a1830;--sceau:#2a1830}
 [data-theme="nuit"]{--bord:#e9d3b8;--sceau:#0e0610}
 .droite{display:flex;gap:8px}
-.clair{min-height:52px;margin-top:16px;padding:8px 22px;border:0;border-radius:4px;background:var(--sur-indigo);color:var(--indigo);font-weight:700;cursor:pointer}
-#aide .dunes{height:58%}
-#aide .ciel{--d:44px;height:126px;position:sticky;top:0;z-index:5}
+.annonce .clair{margin-top:18px}
+:is(#aide,#reglages) .dunes{height:58%}
+:is(#aide,#reglages) .ciel{--d:44px;height:126px;position:sticky;top:0;z-index:5}
+#reglages svg.citadelle{height:46%;bottom:36%;left:80%}
 #aide .recolte{position:absolute;right:15%;bottom:36%;width:74px;height:37px}
 #aide .astre{left:46%}
 #aide .outils{display:contents}
-.reglette{padding:14px max(18px,4vw) 0;display:grid;gap:16px;max-width:860px}
-#aide h2{font-size:25px}
-#filtres{display:grid;gap:11px}
+#volets label{min-height:54px}
+#volets label>span{display:flex;align-items:center;gap:9px}
+#volets svg{margin:0}
+#filtres{gap:12px}
 .puces{display:flex;flex-wrap:wrap;gap:8px}
-.puce{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:4px 13px 4px 8px;border:2px solid var(--trait);border-radius:4px;background:none;font-weight:500;font-size:17px;cursor:pointer}
+.puce{--pas:3px;--e:1.5px;--filet:var(--doux);display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:4px 13px 4px 9px;font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif}
 .puce svg{width:26px;height:26px;flex:none}
-.puce[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--sur-indigo);font-weight:700}
-#recherche{display:grid;gap:8px}
-#recherche label{font-weight:700}
-#mot{width:100%;max-width:420px;min-height:54px;padding:6px 14px;border:2px solid var(--encre);border-radius:4px;background:none;font-size:19px;-webkit-appearance:none;appearance:none}
-.resultat{padding:16px max(18px,4vw) 48px;max-width:860px}
-#bilan{color:var(--doux)}
+.puce[aria-pressed="true"]{--fond:var(--indigo);--filet:var(--indigo);color:var(--sur-indigo);font-weight:700}
+#recherche label{font:400 24px/1.1 Federo,"Alegreya Sans",sans-serif;text-align:center}
+#mot{width:100%;min-height:54px;padding:6px 14px;border:2px solid var(--encre);border-radius:0;background:none;font-size:19px;-webkit-appearance:none;appearance:none}
+.resultat{padding-top:4px}
+#bilan{padding:0 max(18px,4vw);color:var(--doux);text-align:center;text-wrap:balance}
 #aide ul{list-style:none;margin:0;padding:0}
 #aide .sceau{background:var(--sceau)}
 #aide .sceau svg{padding:9px;fill:revert;stroke:none;--bord:transparent}
-.regle{display:flex;gap:10px;align-items:start;margin-top:10px;padding:10px 14px;background:var(--creux);border-radius:3px}
+#fiches .cadre:not(.groupe){padding-block:14px}
+.regle{display:flex;gap:10px;align-items:start;padding:10px 14px;background:var(--creux)}
 .regle svg{width:24px;height:24px;flex:none}
 .lieu{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:13px;padding:13px 0 14px;border-bottom:1px solid var(--trait)}
 .lieu>svg{width:32px;height:32px;margin-top:2px}
 .tete{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
-#aide h3{margin:0;font-weight:700;font-size:20px;line-height:1.25}
+#aide h3{margin:0;font:400 21px/1.2 Federo,"Alegreya Sans",sans-serif}
 .combat{display:inline-flex;align-items:center;gap:5px;font-size:16px;color:var(--doux)}
 .combat svg{width:16px;height:16px;align-self:center}
 #aide .tete .page{position:relative;z-index:1;margin-inline-start:auto;font-size:16px;white-space:nowrap;padding:12px 0 12px 8px;margin-block:-12px}
@@ -320,10 +396,10 @@ html{scroll-padding-top:118px}
 .voir{margin-top:18px}
 .voir a{display:inline-flex;align-items:center;min-height:48px;font-weight:700}
 @media(min-width:700px){
-#aide .ciel{height:158px;--d:58px}
-#aide .dunes{height:52%}
+:is(#aide,#reglages) .ciel{height:158px;--d:58px}
+:is(#aide,#reglages) .dunes{height:52%}
 #aide .recolte{width:104px;height:52px}
-#aide h3{font-size:22px}}
+#aide h3{font-size:23px}}
 /* Tablette couchée : le choix reste à gauche, les cases défilent à droite */
 @media(min-width:1000px) and (min-height:501px) and (orientation:landscape){
 #aide{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:start}
@@ -332,12 +408,18 @@ html{scroll-padding-top:118px}
 #aide .dunes{height:46%}
 #aide .recolte{width:130px;height:65px;bottom:26%}
 #aide .etat{padding-bottom:12px}
-.reglette{padding:18px max(18px,4vw)}
+.reglette{padding:20px 14px}
+#filtres,#recherche{padding-inline:20px}
 /* Le bandeau de nouvelle version ne couvre pas les filtres */
 html[data-neuve] #aide .outils{height:calc(100vh - 150px);height:calc(100dvh - 150px)}
-.resultat{padding:26px 44px 48px}}
+.resultat{padding-top:26px}
+#reglages{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:start}
+#reglages .ciel{height:100vh;height:100dvh;--d:96px}
+#reglages .dunes{height:34%}
+#reglages .etat{padding-bottom:30px}
+#reglages svg.citadelle{height:24%;bottom:15%;left:62%}}
 @media(max-height:500px) and (orientation:landscape){
-#aide .ciel{height:104px;--d:38px}
-#aide .dunes{height:62%}
+:is(#aide,#reglages) .ciel{height:104px;--d:38px}
+:is(#aide,#reglages) .dunes{height:62%}
 #aide .recolte{bottom:46%}
 #aide .etat h1{font-size:24px}}

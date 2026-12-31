@@ -29,3 +29,12 @@ test('index.html : chaque <use> mène à un <symbol>, et chaque symbole « a- »
   assert.deepEqual(reprises.filter((id) => !symboles.includes(id)), [], '<use> sans <symbol>');
   assert.deepEqual(symboles.filter((id) => id.startsWith('a-') && !reprises.includes(id)), [], '<symbol> sans emploi');
 });
+
+// Lot v0.5 — les dessins que js/vues.js nomme en toutes lettres existent dans la page.
+test('js/vues.js : chaque dessin « s- » nommé est un <symbol> d\'index.html', () => {
+  const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8');
+  const symboles = [...lire('../index.html').matchAll(/<symbol\b[^>]*?\sid="([^"]+)"/g)].map(([, id]) => id);
+  const nommes = [...lire('../js/vues.js').matchAll(/(['"`])(s-[a-z0-9-]+)\1/g)].map(([, , id]) => id);
+  assert.ok(nommes.length > 0, 'aucun dessin lu dans js/vues.js');
+  assert.deepEqual(nommes.filter((id) => !symboles.includes(id)), [], 'dessin sans <symbol>');
+});

@@ -3,6 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { choisirLangue, installerDictionnaires, poserLangue, t } from '../js/i18n.js';
+// Lot v0.5
+import * as aide from '../js/aide.js';
+import * as regles from '../js/regles.js';
 
 const dictionnaire = (langue) => JSON.parse(readFileSync(new URL(`../i18n/${langue}.json`, import.meta.url), 'utf8'));
 
@@ -39,5 +42,24 @@ test('les dictionnaires FR et EN ont les mêmes clés, les mêmes marqueurs, auc
   for (const cle of Object.keys(fr)) {
     assert.ok(fr[cle].trim() !== '' && en[cle].trim() !== '', `${cle} vide`);
     assert.deepEqual(marqueurs(fr[cle]), marqueurs(en[cle]), `${cle} : marqueurs différents`);
+  }
+});
+
+// Lot v0.5 — en français, l'espace devant « : ; ? ! » et à l'intérieur des guillemets est insécable.
+test('aucun texte français n\'a d\'espace ordinaire devant : ; ? ! » ni après «', () => {
+  // Les textes des données : toute chaîne rangée sous une clé « fr », à n'importe quelle profondeur.
+  const textesFr = (valeur, sousFr = false) => {
+    if (typeof valeur === 'string') return sousFr ? [valeur] : [];
+    if (valeur === null || typeof valeur !== 'object') return [];
+    return Object.entries(valeur).flatMap(([cle, v]) => textesFr(v, sousFr || cle === 'fr'));
+  };
+  const sources = {
+    'i18n/fr.json': Object.values(dictionnaire('fr')),
+    'js/regles.js': textesFr({ ...regles }),
+    'js/aide.js': textesFr({ ...aide }),
+  };
+  for (const [fichier, textes] of Object.entries(sources)) {
+    assert.ok(textes.length > 0, `aucun texte français lu dans ${fichier}`);
+    assert.deepEqual(textes.filter((texte) => / [:;?!»]|« /.test(texte)), [], `espace ordinaire dans ${fichier}`);
   }
 });

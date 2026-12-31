@@ -3,6 +3,15 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.5 — 31 décembre 2026
+
+**Des menus aux couleurs du désert**
+
+- Tous les écrans prennent des cadres art déco, des boutons taillés et un fond de sable ridé.
+- À l'accueil, des pions montrent le nombre de joueurs, et « Préparer la table » se touche plus facilement.
+- Les réglages ont leur ciel et un sceau par rubrique ; « Droits et sources » se lit mieux.
+- Sur un téléphone couché, l'accueil tient sur l'écran : le ciel à gauche, le choix à droite.
+
 ## v0.4 — 31 décembre 2026
 
 **Un tableau illustré, et un désert redessiné**

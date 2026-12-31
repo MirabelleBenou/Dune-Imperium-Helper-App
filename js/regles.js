@@ -38,7 +38,7 @@ export const DONNEES = [
     joueurs: [2, 3, 4],
     titre: { fr: 'Les 4 jetons Alliance', en: 'The 4 Alliance tokens' },
     texte: {
-      fr: 'Un sur chaque piste d’Influence, à l’endroit marqué : Empereur, Guilde Spatiale, Bene Gesserit, Fremen.',
+      fr: 'Un sur chaque piste d’Influence, à l’endroit marqué : Empereur, Guilde Spatiale, Bene Gesserit, Fremen.',
       en: 'One on the marked spot of each Influence track: Emperor, Spacing Guild, Bene Gesserit, Fremen.',
     },
     sources: [{ livret: 'base', page: 4 }],
@@ -83,7 +83,7 @@ export const DONNEES = [
     joueurs: [2, 3, 4],
     titre: { fr: 'Les 3 piles de la Réserve', en: 'The 3 Reserve stacks' },
     texte: {
-      fr: 'À côté de la Rangée : Contact d’Arrakis, L’Épice Doit Couler, Espace Plissé.',
+      fr: 'À côté de la Rangée : Contact d’Arrakis, L’Épice Doit Couler, Espace Plissé.',
       en: 'Next to the Row: Arrakis Liaison, The Spice Must Flow, Foldspace.',
     },
     sources: [{ livret: 'base', page: 4 }],
@@ -116,7 +116,7 @@ export const DONNEES = [
     joueurs: [2],
     titre: { fr: 'Le deck Maison Hagal', en: 'The House Hagal deck' },
     texte: {
-      fr: 'Retirer les 3 cartes Arrakeen marquées « 1J » dans le coin. Mélanger les autres et les poser près de sa réserve.',
+      fr: 'Retirer les 3 cartes Arrakeen marquées « 1J » dans le coin. Mélanger les autres et les poser près de sa réserve.',
       en: 'Take out the 3 Arrakeen cards marked “1P” in the corner. Shuffle the rest and set them near its supply.',
     },
     sources: [{ livret: 'base', page: 19 }],
@@ -193,7 +193,7 @@ export const DONNEES = [
     joueurs: [4],
     titre: { fr: 'Le marqueur Score', en: 'The Score marker' },
     texte: {
-      fr: 'Un disque sur la case 1 : à quatre, tout le monde part avec 1 point.',
+      fr: 'Un disque sur la case 1 : à quatre, tout le monde part avec 1 point.',
       en: 'A disc on space 1: with four players, everyone starts with 1 point.',
     },
     sources: [{ livret: 'base', page: 5 }],
@@ -204,7 +204,7 @@ export const DONNEES = [
     joueurs: [2, 3, 4],
     titre: { fr: 'Le marqueur Combat', en: 'The Combat marker' },
     texte: {
-      fr: 'Sur la case 0 de la piste de Combat, le côté « +20 » caché.',
+      fr: 'Sur la case 0 de la piste de Combat, le côté « +20 » caché.',
       en: 'On space 0 of the Combat track, with the “+20” side hidden.',
     },
     sources: [{ livret: 'base', page: 5 }, { livret: 'base', page: 11 }],

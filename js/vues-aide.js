@@ -179,14 +179,15 @@ function dessinerCases({ quoi, combat }, langue) {
   const liste = (lieux) => el('ul', {}, ...lieux.map((lieu) => fiche(lieu, langue)));
   const regle = combat && n > 0 ? [el('p', { classe: 'regle' }, symbole('combat'), t('aide.combat_regle'))] : [];
   if (quoi !== null) {
-    $('fiches').replaceChildren(...regle, liste(trouvees));
+    // Lot v0.5 — la liste filtrée a son cadre ; sans résultat, pas de cadre vide.
+    $('fiches').replaceChildren(...regle, ...(n > 0 ? [el('div', { classe: 'cadre' }, liste(trouvees))] : []));
     return;
   }
   const noms = nomsIcones();
   $('fiches').replaceChildren(...regle, ...ICONES
     .map((icone) => [icone, trouvees.filter((lieu) => lieu.icone === icone)])
     .filter(([, siennes]) => siennes.length > 0)
-    .map(([icone, siennes]) => el('section', { classe: `groupe ic-${icone}` },
+    .map(([icone, siennes]) => el('section', { classe: `groupe cadre ic-${icone}` },
       el('header', {},
         el('span', { classe: 'sceau' }, symbole(`i-${icone}`)),
         el('h2', { texte: noms[icone] }),
@@ -201,13 +202,14 @@ function dessinerSymboles({ mot }, langue) {
   if (n === 0) bilan = t('aide.sym_zero');
   else if (n === 1) bilan = t('aide.sym_un');
   $('bilan').textContent = bilan;
-  $('fiches').replaceChildren(
+  // Lot v0.5 — la liste et le lien vers le livret sont dans un même cadre.
+  $('fiches').replaceChildren(el('div', { classe: 'cadre' },
     el('ul', { classe: 'symboles' }, ...trouves.map((item) => el('li', { classe: item.dessins.length > 1 ? 'large' : '' },
       el('span', { classe: 'dessins' }, ...item.dessins.map(symbole)),
       el('div', {}, el('h3', { texte: item.nom[langue] }), el('p', { texte: item.texte[langue] }))))),
     el('p', { classe: 'voir' }, el('a', {
       href: lienLivret(langue, PAGE_ICONES), target: '_blank', rel: 'noopener', texte: t('aide.voir', { page: PAGE_ICONES }),
-    })));
+    }))));
 }
 
 // Le champ de recherche est dans la page : il n'est jamais recréé, sa saisie y reste.

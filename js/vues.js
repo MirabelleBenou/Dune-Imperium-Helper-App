@@ -21,17 +21,30 @@ export function el(nom, proprietes = {}, ...enfants) {
   return element;
 }
 
+// Lot v0.5 — le dessin de chaque choix illustré ; les noms de langue n'en ont pas. Un nombre de joueurs montre autant de
+// pions que de joueurs.
+const DESSINS_CHOIX = { auto: 's-ambiance', jour: 's-soleil', nuit: 's-lune', cases: 's-plateau', symboles: 's-symboles' };
+
+function illustration(nom, valeur) {
+  if (nom === 'n') {
+    return [el('span', { classe: 'pions' }, ...Array.from({ length: valeur }, () => dessin('s-pion', '4 2 24 27')))];
+  }
+  return valeur in DESSINS_CHOIX ? [dessin(DESSINS_CHOIX[valeur], '0 0 48 48')] : [];
+}
+
 // Un choix à boutons radio. Les boutons ne se créent qu'une fois : le focus reste sur celui que l'on vient de prendre.
+// Lot v0.5 — les dessins non plus ne se recréent pas : seul le mot change.
 export function dessinerChoix(id, nom, options, courant) {
   const boite = $(id);
   if (boite.childElementCount === 0) {
     boite.append(...options.map(([valeur]) => el('label', {},
-      el('input', { type: 'radio', name: nom, id: `${nom}-${valeur}`, value: valeur }), el('span'))));
+      el('input', { type: 'radio', name: nom, id: `${nom}-${valeur}`, value: valeur }),
+      el('span', {}, ...illustration(nom, valeur), el('span', { classe: 'mot' })))));
   }
   options.forEach(([valeur, texte], rang) => {
     const [bouton, etiquette] = boite.children[rang].children;
     bouton.checked = valeur === courant;
-    etiquette.textContent = texte;
+    etiquette.querySelector('.mot').textContent = texte;
   });
 }
 
@@ -103,19 +116,19 @@ export function dessinerTable(partie, langue) {
   const sections = titresGroupes()
     .map(([groupe, titre]) => [groupe, titre, etapes.filter((etape) => etape.groupe === groupe)])
     .filter(([, , siennes]) => siennes.length > 0)
-    .map(([groupe, titre, siennes]) => el('section', { classe: 'groupe', id: `g-${groupe}` },
+    .map(([groupe, titre, siennes]) => el('section', { classe: 'groupe cadre', id: `g-${groupe}` },
       el('header', {}, sceau(groupe), el('h2', { texte: titre }), el('p', { id: `c-${groupe}` })),
       el('ol', {}, ...siennes.map((etape) => ligneEtape(etape, partie.faites.includes(etape.id), langue)))));
   $('liste').replaceChildren(
     ...sections,
-    el('div', { classe: 'prete', id: 'prete' },
+    el('div', { classe: 'prete cadre', id: 'prete' },
       tableau(),
       // Lot v0.3 — le bouton qui ouvre l'aide de jeu.
       el('div', { classe: 'annonce' }, el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') }),
         el('button', { classe: 'clair', 'data-va': '#/aide', texte: t('aide.ouvrir') }))),
-    el('p', { style: 'margin-top:20px' }, el('button', { classe: 'nu', id: 'remise', texte: t('table.decocher') })),
-    el('div', { id: 'confirme', role: 'group', 'aria-labelledby': 'question' },
-      el('p', { id: 'question', style: 'margin-bottom:12px', texte: t('table.confirmer') }),
+    el('button', { classe: 'contour', id: 'remise', texte: t('table.decocher') }),
+    el('div', { classe: 'cadre question', id: 'confirme', role: 'group', 'aria-labelledby': 'question' },
+      el('p', { id: 'question', texte: t('table.confirmer') }),
       el('div', { classe: 'gestes' },
         el('button', { classe: 'plein', id: 'oui', texte: t('table.confirmer_oui') }),
         el('button', { classe: 'nu', id: 'non', texte: t('table.confirmer_non') }))));
