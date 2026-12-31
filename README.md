@@ -13,7 +13,8 @@ remplace pas.
 
 ## Ce que fait l'application
 
-- **La mise en place**, étape par étape, pour deux, trois ou quatre, avec ou sans *L'Avènement d'Ix* : on coche ce qui est fait, et la partie reprend où on l'avait laissée.
+- **La mise en place**, étape par étape, pour deux, trois ou quatre, avec ou sans *L'Avènement d'Ix* : on coche ce qui est fait, et la partie
+  reprend où on l'avait laissée.
 - **Une manche**, phase par phase, et la fin de partie, selon votre nombre de joueurs.
 - **Les 22 cases du plateau**, avec leur coût et leur gain. Dites ce que vous cherchez, des Solari, des troupes, une carte à piocher :
   la case la plus généreuse vient en premier.
