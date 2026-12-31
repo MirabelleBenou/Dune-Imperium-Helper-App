@@ -32,7 +32,7 @@ a{color:var(--indigo);text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--indigo);outline-offset:3px}
 h1:focus{outline:none} /* le titre reçoit le focus au changement d'écran : il s'annonce, il ne se montre pas */
 .plein{min-height:56px;padding:10px 26px;border:0;border-radius:4px;background:var(--indigo);color:var(--sur-indigo);font-weight:700;font-size:20px;cursor:pointer}
-.nu{min-height:48px;padding:6px 0;border:0;background:none;color:var(--indigo);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:start}
+.nu{min-width:44px;min-height:48px;padding:6px 0;border:0;background:none;color:var(--indigo);font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-align:start}
 
 /* Les choix : le bouton radio couvre toute sa case, trait de séparation compris, et porte lui-même l'état et le focus ;
    le texte passe devant. */
