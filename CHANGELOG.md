@@ -3,7 +3,7 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
-## v0.3 — 30 décembre 2026
+## v0.3 — 31 décembre 2026
 
 **L'aide de jeu : les cases du plateau et les symboles**
 
@@ -11,6 +11,7 @@ Ce qui change pour vous, version par version, la plus récente en tête. Chaque 
 - Les 26 symboles et termes expliqués, avec une recherche par nom, par mot ou par forme.
 - L'aide s'ouvre depuis l'accueil, pendant la mise en place et quand la table est prête.
 - Les Fremen, les ornithoptères, la moissonneuse et le ver sont redessinés.
+- Le code est désormais un logiciel libre, sous licence AGPL 3.0.
 
 ## v0.2 — 30 décembre 2026
 

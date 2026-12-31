@@ -1,8 +1,10 @@
 // Lot v0.3 — tests de l'aide de jeu : ses données et leurs sources, le filtre des cases, la recherche des symboles.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CASES, chercherCases, chercherSymboles, ICONES, quantite, RECHERCHES, SYMBOLES } from '../js/aide.js';
 import { LIVRETS } from '../js/regles.js';
+import { dessinDuChoix, dessinDuGain } from '../js/vues-aide.js';
 
 const LANGUES = ['fr', 'en'];
 const RESSOURCES = ['solari', 'epice', 'eau'];
@@ -61,6 +63,103 @@ test('chaque symbole a ses dessins, son nom, son texte et ses sources', () => {
     assert.equal(typeof symbole.mots, 'string', `${symbole.id} : mots`);
     verifierSources(symbole);
   }
+});
+
+// Lot v0.3 — le tableau de contrôle des 22 cases, écrit en clair :
+// icône | Combat | coût | gains | requis | échange | vente (Épice Solari) | Contrôle | page fr/en | note
+const TABLEAU = {
+  'conspirer':
+    'empereur | - | epice 4 | influence 1, solari 5, troupe 2, intrigue 1 | - | - | - | - | p. 17/17 | -',
+  'richesse':
+    'empereur | - | - | influence 1, solari 2 | - | - | - | - | p. 18/18 | -',
+  'long-courrier':
+    'guilde | combat | epice 6 | influence 1, troupe 5, eau 2 | - | - | - | - | p. 18/17 | -',
+  'espace-plisse':
+    'guilde | - | - | influence 1, espace 1 | - | - | - | - | p. 17/17 | note',
+  'selection-genetique':
+    'bene | - | epice 2 | influence 1 | - | echange | - | - | p. 18/18 | note',
+  'secrets':
+    'bene | - | - | influence 1, intrigue 1, vol 1 | - | - | - | - | p. 18/18 | note',
+  'guerriers-endurcis':
+    'fremen | combat | eau 1 | influence 1, troupe 2 | - | - | - | - | p. 17/17 | -',
+  'distilles':
+    'fremen | combat | - | influence 1, eau 1 | - | - | - | - | p. 17/18 | -',
+  'haut-conseil':
+    'landsraad | - | solari 5 | persuasion 2 | - | - | - | - | p. 18/17 | note',
+  'hall-oratoire':
+    'landsraad | - | - | troupe 1, persuasion 1 | - | - | - | - | p. 18/17 | note',
+  'mentat':
+    'landsraad | - | solari 2 | carte 1, mentat 1 | - | - | - | - | p. 18/18 | note',
+  'rallier-troupes':
+    'landsraad | - | solari 4 | troupe 4 | - | - | - | - | p. 18/18 | -',
+  'maitre-armes':
+    'landsraad | - | solari 8 | agent 1 | - | - | - | - | p. 18/18 | note',
+  'arrakeen':
+    'cite | combat | - | troupe 1, carte 1 | - | - | - | solari 1 | p. 17/17 | -',
+  'carthag':
+    'cite | combat | - | troupe 1, intrigue 1 | - | - | - | solari 1 | p. 17/17 | -',
+  'station-recherche':
+    'cite | combat | eau 2 | carte 3 | - | - | - | - | p. 18/18 | -',
+  'sietch-tabr':
+    'cite | combat | - | troupe 1, eau 1 | requis | - | - | - | p. 18/18 | -',
+  'vendre-melange':
+    'commerce | - | epice au choix | - | - | - | 2 6, 3 8, 4 10, 5 12 | - | p. 18/18 | note',
+  'conclure-contrat':
+    'commerce | - | - | solari 3 | - | - | - | - | p. 17/18 | -',
+  'bassin-imperial':
+    'commerce | combat | - | epice 1, bonus 1 | - | - | - | epice 1 | p. 17/18 | -',
+  'bassin-hagga':
+    'commerce | combat | eau 1 | epice 2, bonus 1 | - | - | - | - | p. 17/17 | -',
+  'grande-etendue':
+    'commerce | combat | eau 2 | epice 3, bonus 1 | - | - | - | - | p. 17/17 | -',
+};
+
+const paires = (liste) => liste.map(([a, b]) => `${a} ${b}`).join(', ');
+
+const decrire = (lieu) => [
+  lieu.icone,
+  lieu.combat ? 'combat' : '-',
+  lieu.cout ? `${lieu.cout[0]} ${lieu.cout[1] ?? 'au choix'}` : '-',
+  paires(lieu.gains) || '-',
+  lieu.requis ? 'requis' : '-',
+  lieu.echange ? 'echange' : '-',
+  paires(lieu.vente ?? []) || '-',
+  lieu.controle ? paires([lieu.controle]) : '-',
+  `p. ${lieu.page.fr}/${lieu.page.en}`,
+  lieu.note ? 'note' : '-',
+].join(' | ');
+
+test('les 22 cases sont celles du tableau de contrôle, dans son ordre', () => {
+  assert.deepEqual(CASES.map(({ id }) => id), Object.keys(TABLEAU));
+  for (const lieu of CASES) assert.equal(decrire(lieu), TABLEAU[lieu.id], lieu.id);
+});
+
+const IDS_SYMBOLES = [
+  'acquerir', 'espace', 'agent', 'alliance', 'controle', 'carte', 'intrigue', 'lien', 'enjeu', 'requis',
+  'influence', 'choix', 'perdre', 'faiseur', 'mentat', 'cout', 'persuasion', 'rappel', 'ressources', 'repli',
+  'anneau', 'vol', 'epee', 'detruire', 'troupe', 'pv',
+];
+
+test('les 26 symboles sont là, dans leur ordre', () => {
+  assert.equal(IDS_SYMBOLES.length, 26);
+  assert.deepEqual(SYMBOLES.map(({ id }) => id), IDS_SYMBOLES);
+});
+
+test('chaque dessin que l\'écran demande existe dans index.html', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const demandes = new Set([
+    // Ce que l'écran pose de lui-même : le Combat, le requis, le coût d'un échange, les deux ressources d'une vente.
+    'combat', 'i-fremen', 'detruire', 'cout', 'carte', 'epice', 'solari',
+    ...ICONES.map((icone) => `i-${icone}`),
+    ...CASES.flatMap((lieu) => [
+      ...lieu.gains.map(([sorte]) => dessinDuGain(sorte, lieu.icone)),
+      ...[lieu.cout, lieu.controle].filter(Boolean).map(([sorte]) => sorte),
+    ]),
+    ...RECHERCHES.map(dessinDuChoix),
+    ...SYMBOLES.flatMap((symbole) => symbole.dessins),
+  ]);
+  const absents = [...demandes].filter((id) => !page.includes(`<symbol id="y-${id}"`));
+  assert.deepEqual(absents, []);
 });
 
 // Pour chaque choix : les cases et leur quantité, dans l'ordre ; puis celles de Combat.
@@ -133,20 +232,38 @@ test('filtrer ne change pas l\'ordre des données', () => {
 
 const trouves = (saisie, langue) => chercherSymboles(saisie, langue).map(({ id }) => id);
 
-test('la recherche ignore les accents et la casse, et lit les mots voisins', () => {
-  assert.deepEqual(trouves('epee', 'fr'), ['epee']);
-  assert.deepEqual(trouves('RESERVE', 'fr'), ['controle', 'detruire', 'espace', 'perdre', 'persuasion', 'troupe']);
-  assert.deepEqual(trouves('losange', 'fr'), ['influence', 'choix', 'persuasion']);
-  assert.deepEqual(trouves('trash', 'fr'), ['detruire']);
-  assert.deepEqual(trouves('carte fremen', 'fr'), ['lien']);
-  assert.deepEqual(trouves('fremen', 'en'), ['lien', 'influence']);
-  assert.deepEqual(trouves('zzz', 'fr'), []);
-});
+// [saisie, langue, résultat dans l'ordre]
+const SAISIES = [
+  ['épées', 'fr', 'epee'],
+  ['RESERVE', 'fr', 'controle detruire espace perdre persuasion troupe'],
+  ['reserve', 'en', 'espace persuasion detruire'],
+  ['troupes', 'fr', 'perdre repli troupe controle epee'],
+  ['agents', 'fr', 'agent rappel anneau faiseur mentat troupe'],
+  ['agent conflit', 'fr', 'mentat troupe'],
+  // Un seul mot dans le nom ne fait pas passer devant : « Rappeler un Agent » reste derrière « Mentat ».
+  ['agent manche', 'fr', 'mentat rappel'],
+  ['eau', 'fr', 'ressources'],
+  ['PV', 'fr', 'pv'],
+  ['VP', 'en', 'pv'],
+  ['victory points', 'en', 'pv'],
+  ['d‘intrigue', 'fr', 'intrigue vol'],
+  ['losange', 'fr', 'influence choix persuasion'],
+  ['trash', 'fr', 'detruire'],
+  ['carte fremen', 'fr', 'lien'],
+  ['fremen', 'en', 'lien influence'],
+  ['zzz', 'fr', ''],
+];
+
+for (const [saisie, langue, attendu] of SAISIES) {
+  test(`la recherche « ${saisie} » (${langue})`, () => {
+    assert.equal(trouves(saisie, langue).join(' '), attendu);
+  });
+}
 
 test('la recherche ignore la forme de l\'apostrophe', () => {
-  const attendu = trouves('d’intrigue', 'fr');
-  assert.ok(attendu.includes('vol'));
-  assert.deepEqual(trouves('d\'intrigue', 'fr'), attendu);
+  for (const apostrophe of ['\'', '’', '‘', 'ʼ']) {
+    assert.deepEqual(trouves(`d${apostrophe}intrigue`, 'fr'), ['intrigue', 'vol'], apostrophe);
+  }
 });
 
 test('une saisie vide rend tous les symboles, dans l\'ordre alphabétique de la langue', () => {
@@ -155,4 +272,10 @@ test('une saisie vide rend tous les symboles, dans l\'ordre alphabétique de la 
     assert.equal(noms.length, SYMBOLES.length);
     assert.deepEqual(noms, [...noms].sort((a, b) => a.localeCompare(b, langue)));
   }
+});
+
+test('le bonus de Contrôle ne s\'ajoute pas, deux gains de la même sorte s\'additionnent', () => {
+  const lieu = { gains: [['eau', 1], ['troupe', 1], ['eau', 2]], controle: ['eau', 5] };
+  assert.equal(quantite(lieu, 'eau'), 3);
+  assert.equal(quantite(lieu, 'solari'), 0);
 });

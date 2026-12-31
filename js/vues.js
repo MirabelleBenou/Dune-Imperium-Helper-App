@@ -7,7 +7,7 @@ import { VERSION } from './version.js';
 
 const $ = (id) => document.getElementById(id);
 
-// Lot v0.3 — el, dessinerChoix et lienLivret servent aussi à l'aide de jeu (js/vues-aide.js) : ils sont exportés.
+// Lot v0.3 — el, dessin, dessinerChoix et lienLivret servent aussi à l'aide de jeu (js/vues-aide.js) : ils sont exportés.
 
 // Crée un élément : `texte` devient textContent, `classe` la classe, les autres propriétés des attributs.
 export function el(nom, proprietes = {}, ...enfants) {
@@ -46,17 +46,21 @@ export function scene(faites, total) {
   return part < 0.6 ? 2 : 3;
 }
 
-// Lot v0.2 — le sceau d'un groupe : un dessin de la page (index.html), purement décoratif.
+// Lot v0.3 — un dessin décoratif, repris d'un <symbol> de la page (index.html) ; `cadre` : sa viewBox, s'il en faut une.
 const SVG = 'http://www.w3.org/2000/svg';
 
-function sceau(groupe) {
-  const dessin = document.createElementNS(SVG, 'svg');
-  dessin.setAttribute('aria-hidden', 'true');
+export function dessin(symbole, cadre) {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  if (cadre !== undefined) svg.setAttribute('viewBox', cadre);
   const reprise = document.createElementNS(SVG, 'use');
-  reprise.setAttribute('href', `#s-${groupe}`);
-  dessin.append(reprise);
-  return el('span', { classe: 'sceau' }, dessin);
+  reprise.setAttribute('href', `#${symbole}`);
+  svg.append(reprise);
+  return svg;
 }
+
+// Lot v0.2 — le sceau d'un groupe.
+const sceau = (groupe) => el('span', { classe: 'sceau' }, dessin(`s-${groupe}`));
 
 // Lot v0.2 — le tableau du panneau final : une copie du <template id="tableau"> de la page.
 const tableau = () => el('div', { classe: 'tableau', 'aria-hidden': 'true' }, $('tableau').content.cloneNode(true));

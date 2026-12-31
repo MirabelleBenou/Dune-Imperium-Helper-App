@@ -69,7 +69,7 @@ export const CASES = [
     gains: [['influence', 1], ['intrigue', 1], ['vol', 1]],
     note: {
       fr: 'Chaque adversaire qui tient au moins 4 cartes Intrigue vous en cède une, prise au hasard.',
-      en: 'Any opponent holding at least 4 Intrigue cards hands you one, picked at random.',
+      en: 'Each opponent holding at least 4 Intrigue cards hands you one, picked at random.',
     },
     page: { fr: 18, en: 18 },
     sources: [{ livret: 'base', page: 18 }],
@@ -487,7 +487,7 @@ export const SYMBOLES = [
     nom: { fr: 'Vol d’Intrigue', en: 'Steal Intrigue' },
     texte: {
       fr: 'Chaque adversaire qui tient au moins 4 cartes Intrigue vous en cède une, prise au hasard.',
-      en: 'Any opponent holding at least 4 Intrigue cards hands you one, picked at random.',
+      en: 'Each opponent holding at least 4 Intrigue cards hands you one, picked at random.',
     },
     sources: [{ livret: 'base', page: 16 }],
     mots: 'voler',
@@ -534,7 +534,7 @@ export const SYMBOLES = [
       en: 'Your Score marker goes up a step, or down a step if you lose the point. Past 12, keep counting.',
     },
     sources: [{ livret: 'base', page: 16 }, { livret: 'faq', page: 4 }],
-    mots: 'score soleil or gold sun',
+    mots: 'score pv vp soleil or gold sun',
   },
 ];
 
@@ -561,16 +561,22 @@ export function chercherCases(quoi, combat) {
   return quoi === null ? retenues : retenues.sort((a, b) => quantite(b, quoi) - quantite(a, quoi));
 }
 
-// Sans accents, sans casse, avec une seule forme d'apostrophe.
-const plat = (texte) => texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’ʼ]/g, "'").toLowerCase();
+// Les mots d'un texte, sans accents ni casse : tout ce qui n'est ni lettre, ni chiffre, ni « + » les sépare, les
+// apostrophes comprises.
+const enMots = (texte) => texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .split(/[^a-z0-9+]+/).filter(Boolean);
 
-// Les symboles dont chaque mot saisi se trouve dans le nom (français ou anglais), le texte de la langue ou les mots
-// voisins. Ceux dont le nom contient tous les mots passent devant ; puis l'ordre alphabétique de la langue.
+// Les symboles dont chaque mot saisi commence un mot du nom (français ou anglais), du texte de la langue ou des mots
+// voisins ; le « s » final d'un mot saisi de plus de trois lettres ne compte pas. Ceux dont le nom répond à tous les
+// mots passent devant ; puis l'ordre alphabétique de la langue.
 export function chercherSymboles(saisie, langue) {
-  const mots = plat(saisie).split(/\s+/).filter(Boolean);
-  const trouveDans = (texte) => mots.every((mot) => plat(texte).includes(mot));
-  const nomme = ({ nom }) => trouveDans(`${nom.fr} ${nom.en}`);
+  const mots = enMots(saisie).map((mot) => (mot.length > 3 ? mot.replace(/s$/, '') : mot));
+  const repond = (texte) => {
+    const presents = enMots(texte);
+    return mots.every((mot) => presents.some((present) => present.startsWith(mot)));
+  };
+  const nomme = ({ nom }) => repond(`${nom.fr} ${nom.en}`);
   return SYMBOLES
-    .filter((symbole) => trouveDans(`${symbole.nom.fr} ${symbole.nom.en} ${symbole.texte[langue]} ${symbole.mots}`))
+    .filter((symbole) => repond(`${symbole.nom.fr} ${symbole.nom.en} ${symbole.texte[langue]} ${symbole.mots}`))
     .sort((a, b) => nomme(b) - nomme(a) || a.nom[langue].localeCompare(b.nom[langue], langue));
 }

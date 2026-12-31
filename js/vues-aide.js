@@ -3,28 +3,27 @@
 // { volet, quoi, combat, mot }.
 import { chercherCases, chercherSymboles, ICONES, quantite, RECHERCHES } from './aide.js';
 import { t } from './i18n.js';
-import { dessinerChoix, el, lienLivret } from './vues.js';
+import { dessin, dessinerChoix, el, lienLivret } from './vues.js';
 
 const $ = (id) => document.getElementById(id);
-const SVG = 'http://www.w3.org/2000/svg';
 
 // La page du livret qui montre les icônes du jeu.
 const PAGE_ICONES = 16;
 
-// Un symbole de la page (index.html), caché aux lecteurs d'écran.
-function dessin(id) {
-  const svg = document.createElementNS(SVG, 'svg');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('viewBox', '0 0 32 32');
-  const reprise = document.createElementNS(SVG, 'use');
-  reprise.setAttribute('href', `#y-${id}`);
-  svg.append(reprise);
-  return svg;
+// Les symboles de l'aide (index.html).
+const symbole = (id) => dessin(`y-${id}`, '0 0 32 32');
+
+// Le symbole d'un gain (`faction` : celle de l'Influence gagnée) et celui d'un choix du filtre.
+export function dessinDuGain(sorte, faction) {
+  if (sorte === 'influence') return `inf-${faction}`;
+  return sorte === 'bonus' ? 'faiseur' : sorte;
 }
+
+export const dessinDuChoix = (choix) => (choix === 'influence' ? 'choix-1' : choix);
 
 // Un dessin qui se dit aux lecteurs d'écran.
 function dessinNomme(id, nom) {
-  const svg = dessin(id);
+  const svg = symbole(id);
   svg.removeAttribute('aria-hidden');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', nom);
@@ -88,19 +87,19 @@ const UNIQUES = ['vol', 'espace', 'mentat', 'agent', 'bonus']; // le nom se suff
 
 // Ce qu'une case coûte ou donne : un dessin, un nombre et un nom. `faction` : celle de l'Influence gagnée.
 function jeton(sorte, n, faction) {
-  if (n === null) return el('span', { classe: 'jeton' }, el('i', { classe: 'forme' }, dessin(sorte)), t('g.deux_a_cinq'));
+  if (n === null) return el('span', { classe: 'jeton' }, el('i', { classe: 'forme' }, symbole(sorte)), t('g.deux_a_cinq'));
   if (CHIFFREES.includes(sorte)) {
     return el('span', { classe: 'jeton' },
-      el('i', { classe: `forme ${sorte}` }, dessin(sorte), el('b', { texte: n })), ` ${nomsGains(n)[sorte]}`);
+      el('i', { classe: `forme ${sorte}` }, symbole(sorte), el('b', { texte: n })), ` ${nomsGains(n)[sorte]}`);
   }
   if (sorte === 'influence') {
     return el('span', { classe: 'jeton' },
-      dessin(`inf-${faction}`), `+${n} ${t('g.influence')} ${nomsFactions()[faction]}`);
+      symbole(dessinDuGain(sorte, faction)), `+${n} ${t('g.influence')} ${nomsFactions()[faction]}`);
   }
   if (UNIQUES.includes(sorte)) {
-    return el('span', { classe: 'jeton' }, dessin(sorte === 'bonus' ? 'faiseur' : sorte), nomsGains(n)[sorte]);
+    return el('span', { classe: 'jeton' }, symbole(dessinDuGain(sorte)), nomsGains(n)[sorte]);
   }
-  return el('span', { classe: 'jeton' }, dessin(sorte), `${n} ${nomsGains(n)[sorte]}`);
+  return el('span', { classe: 'jeton' }, symbole(sorte), `${n} ${nomsGains(n)[sorte]}`);
 }
 
 const rang = (nom, ...jetons) => el('div', { classe: 'rang' },
@@ -108,16 +107,20 @@ const rang = (nom, ...jetons) => el('div', { classe: 'rang' },
 
 function gains(lieu) {
   const liste = lieu.gains.map(([sorte, n]) => jeton(sorte, n, lieu.icone));
+  // Les échanges se lisent en une phrase : leurs dessins et leurs nombres sont cachés aux lecteurs d'écran.
   if (lieu.echange) {
-    liste.push(el('span', { classe: 'jeton echange' },
-      dessin('detruire'), `1 ${t('g.detruite')}`, dessin('cout'),
-      el('span', { classe: 'jeton' }, dessin('carte'), `2 ${t('g.cartes')}`)));
+    liste.push(
+      el('span', { classe: 'jeton echange', 'aria-hidden': 'true' },
+        symbole('detruire'), `1 ${t('g.detruite')}`, symbole('cout'),
+        el('span', { classe: 'jeton' }, symbole('carte'), `2 ${t('g.cartes')}`)),
+      el('span', { classe: 'lu', texte: t('g.echange') }));
   }
   if (lieu.vente) {
     liste.push(el('span', { classe: 'vente' }, ...lieu.vente.map(([epice, solari]) => el('span', {},
-      el('i', { classe: 'forme epice' }, dessin('epice'), el('b', { texte: epice })),
-      el('span', { classe: 'vers', texte: '→' }),
-      el('i', { classe: 'forme solari' }, dessin('solari'), el('b', { texte: solari }))))));
+      el('span', { classe: 'lu', texte: t('g.vente', { epice, solari }) }),
+      el('i', { classe: 'forme epice', 'aria-hidden': 'true' }, symbole('epice'), el('b', { texte: epice })),
+      el('span', { classe: 'vers', 'aria-hidden': 'true', texte: '→' }),
+      el('i', { classe: 'forme solari', 'aria-hidden': 'true' }, symbole('solari'), el('b', { texte: solari }))))));
   }
   return liste;
 }
@@ -127,10 +130,10 @@ function fiche(lieu, langue) {
   const corps = el('div', {},
     el('div', { classe: 'tete' },
       el('h3', { texte: lieu.nom[langue] }),
-      ...(lieu.combat ? [el('span', { classe: 'combat' }, dessin('combat'), t('aide.combat'))] : []),
+      ...(lieu.combat ? [el('span', { classe: 'combat' }, symbole('combat'), t('aide.combat'))] : []),
       el('a', { classe: 'page', href: lienLivret(langue, page), target: '_blank', rel: 'noopener', texte: t('table.page', { page }) })));
   if (lieu.requis) {
-    corps.append(rang(t('aide.requis'), el('span', { classe: 'jeton' }, dessin('i-fremen'), t('aide.requis_fremen'))));
+    corps.append(rang(t('aide.requis'), el('span', { classe: 'jeton' }, symbole('i-fremen'), t('aide.requis_fremen'))));
   }
   if (lieu.cout) corps.append(rang(t('aide.cout'), jeton(...lieu.cout)));
   corps.append(rang(t('aide.gain'), ...gains(lieu)));
@@ -152,11 +155,11 @@ function dessinerPuces({ quoi, combat }) {
   }
   const poser = (bouton, image, texte, active) => {
     bouton.setAttribute('aria-pressed', active);
-    bouton.replaceChildren(dessin(image), texte);
+    bouton.replaceChildren(symbole(image), texte);
   };
   const noms = nomsRecherches();
   RECHERCHES.forEach((choix, i) => {
-    poser($('quoi').children[i], choix === 'influence' ? 'choix-1' : choix, noms[choix], choix === quoi);
+    poser($('quoi').children[i], dessinDuChoix(choix), noms[choix], choix === quoi);
   });
   poser($('combat').firstElementChild, 'combat', t('aide.combat_seul'), combat);
 }
@@ -174,7 +177,7 @@ function dessinerCases({ quoi, combat }, langue) {
   $('bilan').textContent = bilan;
 
   const liste = (lieux) => el('ul', {}, ...lieux.map((lieu) => fiche(lieu, langue)));
-  const regle = combat && n > 0 ? [el('p', { classe: 'regle' }, dessin('combat'), t('aide.combat_regle'))] : [];
+  const regle = combat && n > 0 ? [el('p', { classe: 'regle' }, symbole('combat'), t('aide.combat_regle'))] : [];
   if (quoi !== null) {
     $('fiches').replaceChildren(...regle, liste(trouvees));
     return;
@@ -185,7 +188,7 @@ function dessinerCases({ quoi, combat }, langue) {
     .filter(([, siennes]) => siennes.length > 0)
     .map(([icone, siennes]) => el('section', { classe: `groupe ic-${icone}` },
       el('header', {},
-        el('span', { classe: 'sceau' }, dessin(`i-${icone}`)),
+        el('span', { classe: 'sceau' }, symbole(`i-${icone}`)),
         el('h2', { texte: noms[icone] }),
         el('p', { texte: compteCases(siennes.length) })),
       liste(siennes))));
@@ -199,9 +202,9 @@ function dessinerSymboles({ mot }, langue) {
   else if (n === 1) bilan = t('aide.sym_un');
   $('bilan').textContent = bilan;
   $('fiches').replaceChildren(
-    el('ul', { classe: 'symboles' }, ...trouves.map((symbole) => el('li', { classe: symbole.dessins.length > 1 ? 'large' : '' },
-      el('span', { classe: 'dessins' }, ...symbole.dessins.map(dessin)),
-      el('div', {}, el('h3', { texte: symbole.nom[langue] }), el('p', { texte: symbole.texte[langue] }))))),
+    el('ul', { classe: 'symboles' }, ...trouves.map((item) => el('li', { classe: item.dessins.length > 1 ? 'large' : '' },
+      el('span', { classe: 'dessins' }, ...item.dessins.map(symbole)),
+      el('div', {}, el('h3', { texte: item.nom[langue] }), el('p', { texte: item.texte[langue] }))))),
     el('p', { classe: 'voir' }, el('a', {
       href: lienLivret(langue, PAGE_ICONES), target: '_blank', rel: 'noopener', texte: t('aide.voir', { page: PAGE_ICONES }),
     })));

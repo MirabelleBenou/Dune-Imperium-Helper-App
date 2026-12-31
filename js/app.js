@@ -93,16 +93,20 @@ function afficher() {
   dessiner();
   for (const ecran of Object.values(ECRANS)) $(ecran).hidden = ecran !== ecranMontre;
   $('panne').hidden = true;
-  window.scrollTo(0, 0);
+  // Lot v0.3 — un écran où l'on revient se retrouve là où on l'avait laissé ; ouvert en avant, il commence en haut.
+  const y = history.state?.y ?? 0;
+  window.scrollTo(0, y);
   // L'élément touché vient de disparaître : le focus passe au premier bouton de l'écran au clavier, à son titre sinon.
   // Au clavier il doit se voir : si ce bouton est plus bas que la fenêtre (téléphone couché), l'écran défile jusqu'à lui.
-  if (!premier) $(ecranMontre).querySelector(auClavier ? 'button' : 'h1').focus({ preventScroll: !auClavier });
+  if (!premier) $(ecranMontre).querySelector(auClavier ? 'button' : 'h1').focus({ preventScroll: !auClavier || y > 0 });
+  history.replaceState({ ...history.state, y: window.scrollY }, '');
   racine.dataset.pret = '1';
 }
 
 // Chaque écran ouvert par un bouton est une entrée de l'historique, qui se souvient qu'on vient d'ici : « Retour » est
 // alors le bouton retour du navigateur. Ouvert par son adresse, il ramène à l'accueil.
 function ouvrir(ancre) {
+  history.replaceState({ ...history.state, y: window.scrollY }, ''); // Lot v0.3 — le défilement de l'écran quitté
   history.pushState({ depuisIci: true }, '', ancre);
   afficher();
 }
@@ -114,6 +118,19 @@ function revenir() {
   }
   history.replaceState(null, '', ACCUEIL);
   afficher();
+}
+
+// ---- Lot v0.3 — l'aide de jeu : après un geste, le résultat se voit --------------------------------
+
+// Un compte des cases passé au-dessus de la zone visible revient en haut, sous le ciel. Sinon, un choix que l'on vient
+// d'activer (`active`) fait défiler du strict nécessaire pour montrer la première case. Le focus ne bouge pas.
+function montrerResultat(active) {
+  const bilan = $('bilan').getBoundingClientRect();
+  const ciel = $('aide').querySelector('.ciel').getBoundingClientRect();
+  // La zone visible commence sous le ciel collant ; couché en grand, le ciel est dans l'autre colonne et ne couvre rien.
+  const haut = ciel.right > bilan.left ? Math.max(ciel.bottom, 0) : 0;
+  if (bilan.top < haut) $('bilan').scrollIntoView({ block: 'start' });
+  else if (active) $('fiches').querySelector('.lieu')?.scrollIntoView({ block: 'nearest' });
 }
 
 // ---- Lot v0.2 — les mises à jour -------------------------------------------------------------------
@@ -223,10 +240,16 @@ function ecouter() {
   $('volets').addEventListener('change', (evenement) => {
     vueAide.volet = evenement.target.value;
     dessiner();
+    montrerResultat(false);
   });
   $('mot').addEventListener('input', (evenement) => {
     vueAide.mot = evenement.target.value;
     dessiner();
+    montrerResultat(false);
+  });
+  // Entrée ferme le clavier du téléphone.
+  $('mot').addEventListener('keydown', (evenement) => {
+    if (evenement.key === 'Enter') evenement.target.blur();
   });
 
   document.addEventListener('click', (evenement) => {
@@ -238,9 +261,11 @@ function ecouter() {
     else if (bouton.dataset.quoi !== undefined) {
       vueAide.quoi = vueAide.quoi === bouton.dataset.quoi ? null : bouton.dataset.quoi;
       dessiner();
+      montrerResultat(vueAide.quoi !== null);
     } else if (bouton.dataset.combat !== undefined) {
       vueAide.combat = !vueAide.combat;
       dessiner();
+      montrerResultat(vueAide.combat);
     }
     // Lot v0.2 — l'installation et les mises à jour.
     else if (bouton.id === 'installer') installer();
@@ -257,6 +282,7 @@ function ecouter() {
       $('confirme').hidden = true;
     } else if (bouton.id === 'oui') {
       garderPartie(toutDecocher(partie));
+      history.replaceState({ ...history.state, y: 0 }, ''); // Lot v0.3 — tout décocher repart du haut
       afficher();
     }
   });
