@@ -248,7 +248,7 @@ svg.citadelle{height:54%;width:auto;left:47%;bottom:23%;transform:translateX(-50
 #partie .o1{--ox:20%;--oy:41%}
 #partie .o2{--ox:66%;--oy:46%}
 /* Sous un ciel court, ils volent plus petit et plus bas : rien ne touche le titre */
-@media(max-height:1040px) and (max-width:699px) and (orientation:portrait){#partie .orni{width:calc(var(--haut)*1.7)}#partie .o1{--ox:24%;--oy:56%}#partie .o2{--oy:52%}}
+@media(max-height:1040px) and (max-width:699px) and (orientation:portrait),(max-width:539px) and (max-height:500px){#partie .orni{width:calc(var(--haut)*1.7)}#partie .o1{--ox:24%;--oy:56%}#partie .o2{--oy:52%}}
 #partie svg.citadelle{height:31%;bottom:14%;left:54%}
 #partie .passage svg{transform:scale(1.7,.78);transform-origin:50% 40%}
 /* Le bandeau couvre le bas : la page se prolonge d'autant, et le focus s'arrête au-dessus */
@@ -311,8 +311,9 @@ html{scroll-padding-top:118px}
 #table .sol{-webkit-mask:linear-gradient(90deg,transparent 21%,#000 27%,#000 80%,transparent 84%);mask:linear-gradient(90deg,transparent 21%,#000 27%,#000 80%,transparent 84%)}
 #table .astre{left:calc(22% + (62% - var(--d))*var(--p))}
 }
+@media(max-width:539px) and (max-height:500px){#partie h1{font-size:38px}#partie .ciel{padding-top:18px}}
 /* L'accueil du téléphone couché : le ciel à gauche, le choix à droite, comme sur la tablette couchée */
-@media(min-width:600px) and (max-height:500px) and (orientation:landscape){
+@media(min-width:540px) and (max-height:500px) and (orientation:landscape){
 #partie{grid-template:minmax(0,1fr)/42% 58%;align-items:start}
 #partie .ciel{height:100vh;height:100dvh;position:sticky;top:0;--d:70px;padding:18px 22px}
 #partie h1{font-size:min(40px,5vw)}
@@ -326,12 +327,13 @@ html{scroll-padding-top:118px}
 #partie .question{gap:10px;padding:16px 20px 18px}
 #partie .question h2{font-size:23px}
 #partie .choix label{min-height:54px;padding-block:4px}
+#partie .pions svg{width:clamp(16px,2.9vw,24px)}
 #aller{min-height:52px;font-size:22px}
 .deux .contour{min-height:48px;font-size:19px}
 #partie .fin{padding-bottom:12px}}
 
 /* Lot v0.4 — petite tablette, ciel court : le titre tient sur une ligne et l'astre passe à droite, comme sur le téléphone couché */
-@media(min-width:700px) and (max-width:999px) and (min-height:501px) and (max-height:960px),(min-width:700px) and (max-width:999px) and (min-height:501px) and (min-aspect-ratio:7/10){
+@media(min-width:700px) and (max-width:999px) and (min-height:501px) and (max-height:960px),(min-width:700px) and (max-width:999px) and (min-height:501px) and (min-aspect-ratio:7/10),(min-width:700px) and (max-width:790px) and (min-height:501px) and (min-aspect-ratio:13/20),(min-width:500px) and (max-width:699px) and (min-height:501px) and (orientation:landscape){
 #partie .ciel{--p:.95!important;--d:84px}
 #partie h1{font-size:46px;max-width:none}
 #partie .astre{bottom:calc(16% + (84% - var(--d) - 10px)*var(--h))}
@@ -415,6 +417,8 @@ html[data-neuve] #aide .outils{height:calc(100vh - 150px);height:calc(100dvh - 1
 .resultat{padding-top:26px}
 #reglages{display:grid;grid-template-columns:38% minmax(0,1fr);align-items:start}
 #reglages .ciel{height:100vh;height:100dvh;--d:96px}
+/* Le bandeau de nouvelle version ne couvre pas le titre, en bas du ciel */
+html[data-neuve] :is(#table,#reglages) .ciel{height:calc(100vh - 100px);height:calc(100dvh - 100px)}
 #reglages .dunes{height:34%}
 #reglages .etat{padding-bottom:30px}
 #reglages svg.citadelle{height:24%;bottom:15%;left:62%}}
@@ -423,3 +427,14 @@ html[data-neuve] #aide .outils{height:calc(100vh - 150px);height:calc(100dvh - 1
 :is(#aide,#reglages) .dunes{height:62%}
 #aide .recolte{bottom:46%}
 #aide .etat h1{font-size:24px}}
+
+/* Lot v0.5 — les contrastes élevés du système effacent les fonds : de vraies bordures, et un choix coché qui se voit */
+@media(forced-colors:active){
+.plein,.contour,.clair,.puce,.barre button{border:2px solid ButtonText;background:ButtonFace}
+.cadre{outline:2px solid CanvasText;outline-offset:-2px}
+:is(.plein,.contour,.clair,.puce,.barre button,.cadre)::before,:is(.plein,.contour,.clair,.puce,.barre button,.cadre)::after,.ride::before,.ride::after{display:none}
+.ciel{background-color:Canvas}
+.choix input:checked,.puce[aria-pressed="true"]{forced-color-adjust:none;background:Highlight}
+.choix input:checked+span,.puce[aria-pressed="true"]{forced-color-adjust:none;color:HighlightText}
+.etape input:checked{forced-color-adjust:none;background:Highlight;border-color:Highlight}
+.lampe{forced-color-adjust:none;background:CanvasText}}

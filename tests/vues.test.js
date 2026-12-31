@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { scene } from '../js/vues.js';
+// Lot v0.5
+import { DONNEES } from '../js/regles.js';
 
 // [étapes cochées, scène attendue]
 const CAS = {
@@ -30,11 +32,15 @@ test('index.html : chaque <use> mène à un <symbol>, et chaque symbole « a- »
   assert.deepEqual(symboles.filter((id) => id.startsWith('a-') && !reprises.includes(id)), [], '<symbol> sans emploi');
 });
 
-// Lot v0.5 — les dessins que js/vues.js nomme en toutes lettres existent dans la page.
-test('js/vues.js : chaque dessin « s- » nommé est un <symbol> d\'index.html', () => {
+// Lot v0.5 — les dessins que js/vues.js nomme en toutes lettres existent dans la page, et le sceau de chaque groupe
+// d'étapes aussi, dont le nom se construit (s-<groupe>).
+test('js/vues.js : chaque dessin « s- » nommé ou construit est un <symbol> d\'index.html', () => {
   const lire = (chemin) => readFileSync(new URL(chemin, import.meta.url), 'utf8');
   const symboles = [...lire('../index.html').matchAll(/<symbol\b[^>]*?\sid="([^"]+)"/g)].map(([, id]) => id);
   const nommes = [...lire('../js/vues.js').matchAll(/(['"`])(s-[a-z0-9-]+)\1/g)].map(([, , id]) => id);
   assert.ok(nommes.length > 0, 'aucun dessin lu dans js/vues.js');
   assert.deepEqual(nommes.filter((id) => !symboles.includes(id)), [], 'dessin sans <symbol>');
+  const sceaux = [...new Set(DONNEES.map(({ groupe }) => `s-${groupe}`))];
+  assert.ok(sceaux.length > 0, 'aucun groupe lu dans js/regles.js');
+  assert.deepEqual(sceaux.filter((id) => !symboles.includes(id)), [], 'sceau de groupe sans <symbol>');
 });
