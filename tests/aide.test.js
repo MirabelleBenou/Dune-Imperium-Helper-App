@@ -1,10 +1,11 @@
 // Lot v0.3 — tests de l'aide de jeu : ses données et leurs sources, le filtre des cases, la recherche des symboles.
 // Lot v0.8 — ce qui suit les boîtes prises : ce qui vaut sans Ix ne bouge pas, ce qui vaut avec Ix est écrit en clair.
+// Lot v0.10 — de même avec Immortalité, seule puis avec Ix.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  CASES, chercherCases, chercherSymboles, ICONES, quantite, RECHERCHES, recherches, SYMBOLES,
+  CASES, chercherCases, chercherSymboles, ICONES, quantite, RECHERCHES, RECHERCHES_DES_BOITES, recherches, SYMBOLES,
 } from '../js/aide.js';
 import { PHASES } from '../js/manche.js';
 import { LIVRETS, vaut } from '../js/regles.js';
@@ -13,11 +14,19 @@ import { dessinDuChoix, dessinDuGain } from '../js/vues-aide.js';
 const LANGUES = ['fr', 'en'];
 const RESSOURCES = ['solari', 'epice', 'eau'];
 const SORTES = [...RESSOURCES, 'troupe', 'carte', 'intrigue', 'influence', 'persuasion', 'vol', 'espace', 'mentat',
-  'agent', 'bonus', 'technologie', 'negociateur', 'cuirasse', 'cargo'];
+  'agent', 'bonus', 'technologie', 'negociateur', 'cuirasse', 'cargo', 'recherche'];
 
 // Lot v0.8 — les deux parties : sans extension, et avec Ix.
-const BASE = { joueurs: 3, ix: false, epique: false };
-const IX = { joueurs: 3, ix: true, epique: false };
+// Lot v0.10 — et deux de plus : avec Immortalité, seule ou avec Ix.
+const BASE = { joueurs: 3, ix: false, epique: false, immortality: false, onze: false };
+const IX = { ...BASE, ix: true };
+const IM = { ...BASE, immortality: true };
+const IX_IM = { ...IX, immortality: true };
+// Les huit sortes de partie.
+const SORTES_DE_PARTIE = [
+  BASE, IX, { ...IX, epique: true }, IM, { ...IM, onze: true }, IX_IM, { ...IX_IM, onze: true },
+  { ...IX_IM, epique: true },
+];
 const casesDe = (partie) => CASES.filter((lieu) => vaut(lieu, partie));
 const symbolesDe = (partie) => SYMBOLES.filter((symbole) => vaut(symbole, partie));
 
@@ -206,11 +215,13 @@ test('chaque renvoi mène à un encadré qui existe', () => {
   const encadres = PHASES.flatMap((phase) => phase.encadres ?? []);
   const renvois = [...CASES, ...SYMBOLES].filter(({ renvoi }) => renvoi);
   assert.ok(renvois.length > 0, 'aucun renvoi lu');
-  for (const { id, si, renvoi } of renvois) {
-    const encadre = encadres.find((candidat) => candidat.id === renvoi);
-    assert.ok(encadre, `${id} : encadré ${renvoi} absent`);
-    // Là où le renvoi se montre, l'encadré se montre aussi.
-    assert.deepEqual([si, encadre.si], [{ ix: true }, { ix: true }], id);
+  for (const item of renvois) {
+    const encadre = encadres.find((candidat) => candidat.id === item.renvoi);
+    assert.ok(encadre, `${item.id} : encadré ${item.renvoi} absent`);
+    // Lot v0.10 — le renvoi et son encadré se montrent dans les mêmes parties.
+    for (const partie of SORTES_DE_PARTIE) {
+      assert.equal(vaut(encadre, partie), vaut(item, partie), `${item.id} : ${JSON.stringify(partie)}`);
+    }
   }
 });
 
@@ -226,7 +237,7 @@ test('chaque dessin que l\'écran demande existe dans index.html', () => {
       // Lot v0.8 — un gain au choix a son dessin ; un prix baissé change de dessin.
       ...(lieu.choix ?? []).map(([sorte, , reduction]) => `${sorte}${reduction ?? ''}`),
     ]),
-    ...recherches(IX).map(dessinDuChoix),
+    ...recherches(IX_IM).map(dessinDuChoix),
     ...SYMBOLES.flatMap((symbole) => symbole.dessins),
   ]);
   const absents = [...demandes].filter((id) => !page.includes(`<symbol id="y-${id}"`));
@@ -412,4 +423,106 @@ test('le bonus de Contrôle ne s\'ajoute pas, deux gains de la même sorte s\'ad
   const lieu = { gains: [['eau', 1], ['troupe', 1], ['eau', 2]], controle: ['eau', 5] };
   assert.equal(quantite(lieu, 'eau'), 3);
   assert.equal(quantite(lieu, 'solari'), 0);
+});
+
+// Lot v0.10 — avec Immortalité, seule puis avec Ix : les cases et les symboles, un par un.
+const IDS_CASES_IM = [
+  'conspirer', 'richesse', 'long-courrier', 'espace-plisse', 'selection-genetique', 'secrets', 'guerriers-endurcis',
+  'distilles', 'haut-conseil', 'hall-oratoire', 'mentat', 'rallier-troupes', 'maitre-armes', 'arrakeen', 'carthag',
+  'station-recherche-im', 'sietch-tabr', 'vendre-melange', 'conclure-contrat', 'bassin-imperial', 'bassin-hagga',
+  'grande-etendue',
+];
+const IDS_CASES_IX_IM = [
+  'conspirer', 'richesse', 'long-courrier', 'espace-plisse', 'selection-genetique', 'secrets', 'guerriers-endurcis',
+  'distilles', 'haut-conseil', 'negociation-technologie', 'mentat', 'cuirasse', 'maitre-armes', 'arrakeen', 'carthag',
+  'station-recherche-im', 'sietch-tabr', 'contrebande', 'expedition-interstellaire', 'bassin-imperial', 'bassin-hagga',
+  'grande-etendue',
+];
+const IDS_SYMBOLES_IM = [
+  'acquerir', 'espace', 'agent', 'alliance', 'controle', 'carte', 'intrigue', 'lien', 'enjeu', 'requis',
+  'influence', 'choix', 'perdre', 'faiseur', 'mentat', 'cout', 'persuasion-im', 'rappel', 'ressources', 'repli',
+  'anneau', 'vol', 'epee', 'detruire', 'troupe-im', 'pv', 'specimen', 'recherche', 'tleilaxu', 'marqueur', 'greffe',
+  'combat-carte', 'detruire-intrigue', 'atomiques', 'forces-reconquises', 'repere-im',
+];
+const IDS_SYMBOLES_IX_IM = [
+  'acquerir-ix', 'espace', 'agent', 'alliance', 'controle-ix', 'carte', 'intrigue', 'lien', 'enjeu', 'requis',
+  'influence', 'choix', 'perdre', 'faiseur', 'mentat', 'cout', 'persuasion-im', 'rappel', 'ressources', 'repli',
+  'anneau', 'vol', 'epee-ix', 'detruire', 'troupe-im', 'pv', 'technologie', 'negociateur', 'cargo', 'dividendes',
+  'cuirasse', 'unite', 'defausser', 'decharger', 'infiltration', 'retourner', 'repere-ix', 'carte-epique',
+  'specimen', 'recherche', 'tleilaxu', 'marqueur', 'greffe', 'combat-carte-ix', 'detruire-intrigue', 'atomiques',
+  'forces-reconquises', 'repere-im',
+];
+
+test('avec Immortalité, seule puis avec Ix : les 22 cases, une par une', () => {
+  assert.deepEqual([IDS_CASES_IM.length, IDS_CASES_IX_IM.length], [22, 22]);
+  assert.deepEqual(casesDe(IM).map(({ id }) => id), IDS_CASES_IM);
+  assert.deepEqual(casesDe(IX_IM).map(({ id }) => id), IDS_CASES_IX_IM);
+});
+
+test('avec Immortalité, seule puis avec Ix : 36 puis 48 symboles, un par un', () => {
+  assert.deepEqual([IDS_SYMBOLES_IM.length, IDS_SYMBOLES_IX_IM.length], [36, 48]);
+  assert.deepEqual(symbolesDe(IM).map(({ id }) => id), IDS_SYMBOLES_IM);
+  assert.deepEqual(symbolesDe(IX_IM).map(({ id }) => id), IDS_SYMBOLES_IX_IM);
+});
+
+test('la Station de Recherche d\'Immortalité est au tableau de contrôle', () => {
+  const lieu = CASES.find(({ id }) => id === 'station-recherche-im');
+  assert.equal(decrire(lieu), 'cite | combat | eau 2 | carte 2, recherche 1 | - | - | - | - | p. 16/16 | -');
+  assert.equal(lieu.renvoi, 'bene-tleilax');
+  assert.equal(lieu.sources[0].livret, 'immortality');
+});
+
+// Avec Immortalité : un choix de plus, et la Station de Recherche changée ; le reste comme sans elle.
+const AVEC_IM = {
+  carte: [
+    'selection-genetique 2, station-recherche-im 2, mentat 1, arrakeen 1',
+    'station-recherche-im 2, arrakeen 1',
+  ],
+  recherche: ['station-recherche-im 1', 'station-recherche-im 1'],
+};
+const FILTRE_IM = { ...FILTRE, ...AVEC_IM };
+const FILTRE_IX_IM = { ...FILTRE_IX, ...AVEC_IM };
+
+test('avec Immortalité, le filtre propose onze choix, quatorze avec Ix', () => {
+  assert.deepEqual(recherches(IM), Object.keys(FILTRE_IM));
+  assert.deepEqual(recherches(IX_IM), Object.keys(FILTRE_IX_IM));
+  assert.deepEqual([recherches(IM).length, recherches(IX_IM).length], [11, 14]);
+  assert.deepEqual(RECHERCHES_DES_BOITES, { ix: ['technologie', 'cargo', 'cuirasse'], immortality: ['recherche'] });
+});
+
+for (const [nom, partie, filtre] of [['Immortalité', IM, FILTRE_IM], ['Ix et Immortalité', IX_IM, FILTRE_IX_IM]]) {
+  for (const [quoi, [toutes, combat]] of Object.entries(filtre)) {
+    test(`avec ${nom}, le filtre « ${quoi} », avec et sans Combat`, () => {
+      assert.equal(resultat(quoi, false, partie), toutes);
+      assert.equal(resultat(quoi, true, partie), combat);
+    });
+  }
+}
+
+// [saisie, langue, résultat dans l'ordre, la partie]
+const SAISIES_IM = [
+  ['tleilaxu', 'fr', 'tleilaxu forces-reconquises persuasion-im specimen', IM],
+  ['adn', 'fr', 'marqueur', IM],
+  ['greffe', 'fr', 'greffe', IM],
+  ['specimen', 'en', 'specimen persuasion-im forces-reconquises', IM],
+  ['recherche', 'fr', 'recherche marqueur', IM],
+  ['rangée', 'fr', 'atomiques forces-reconquises persuasion-im', IM],
+  ['cuirassé', 'fr', '', IM],
+  ['cuirassé', 'fr', 'cuirasse combat-carte-ix controle-ix epee-ix unite', IX_IM],
+];
+
+for (const [saisie, langue, attendu, partie] of SAISIES_IM) {
+  test(`avec Immortalité${partie.ix ? ' et Ix' : ''}, la recherche « ${saisie} » (${langue})`, () => {
+    assert.equal(trouves(saisie, langue, partie).join(' '), attendu);
+  });
+}
+
+test('avec Immortalité, sans choix, les cases gardent leur ordre, et la recherche vide rend tout', () => {
+  for (const partie of [IM, IX_IM]) {
+    assert.deepEqual(chercherCases(null, false, partie), casesDe(partie));
+    assert.deepEqual(chercherCases(null, true, partie), casesDe(partie).filter((lieu) => lieu.combat));
+    for (const langue of LANGUES) {
+      assert.equal(chercherSymboles('', langue, partie).length, symbolesDe(partie).length, langue);
+    }
+  }
 });

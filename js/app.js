@@ -8,12 +8,11 @@ import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from './stocka
 import {
   dessinerAccueil, dessinerInstallation, dessinerIssue, dessinerProgres, dessinerReglages, dessinerTable,
   dessinerPartie, // Lot v0.7
-  dessinerAvis, // Lot v0.9
 } from './vues.js';
 // Lot v0.3
 import { dessinerAide } from './vues-aide.js';
 // Lot v0.8
-import { RECHERCHES, recherches } from './aide.js';
+import { recherches, RECHERCHES_DES_BOITES } from './aide.js'; // Lot v0.10
 
 const $ = (id) => document.getElementById(id);
 const racine = document.documentElement;
@@ -70,10 +69,7 @@ function dessiner() {
   if (ecranMontre === 'partie') dessinerAccueil(partie);
   else if (ecranMontre === 'table') dessinerTable(partie, langue());
   else if (ecranMontre === 'composer') dessinerPartie(partie); // Lot v0.7
-  else if (ecranMontre === 'aide') {
-    dessinerAide(vueAide, langue(), partie); // Lot v0.3, v0.6, v0.8
-    dessinerAvis(partie, langue()); // Lot v0.9
-  }
+  else if (ecranMontre === 'aide') dessinerAide(vueAide, langue(), partie); // Lot v0.3, v0.6, v0.8
   else {
     dessinerReglages(langue(), ambiance());
     // Lot v0.2
@@ -158,7 +154,8 @@ function allerPhase(id) {
 // Chaque renvoi ajoute une entrée à l'historique, à la même adresse ; `rang` compte celles qui précèdent la courante, ce
 // qui distingue « Retour » de « Suivant ».
 let rang = history.state?.rang ?? 0;
-let departIx = 0; // quand l'extension a quitté la table pour la dernière fois
+// Lot v0.10 — quand chaque extension a quitté la table pour la dernière fois.
+const departs = { ix: 0, immortality: 0 };
 
 // Ce qui désigne un renvoi quelle que soit la langue : l'id de sa case, ou le premier dessin de son symbole.
 function cleRenvoi(bouton) {
@@ -199,8 +196,9 @@ function reprendre() {
   // Une entrée que rien n'a quittée par un renvoi n'a rien à rendre.
   if (!etat?.vue) return;
   const { volet, quoi, combat, mot, quand } = etat.vue;
-  // Un choix propre à l'extension, oublié depuis, ne revient pas.
-  const garde = recherches(partie).includes(quoi) && (RECHERCHES.includes(quoi) || departIx < quand);
+  // Un choix propre à une extension, oublié depuis, ne revient pas. Lot v0.10 — seul le départ de sa boîte l'oublie.
+  const garde = recherches(partie).includes(quoi) && Object.entries(RECHERCHES_DES_BOITES)
+    .every(([boite, choix]) => !choix.includes(quoi) || departs[boite] < quand);
   Object.assign(vueAide, { volet, quoi: garde ? quoi : null, combat, mot });
   $('mot').value = mot;
   dessiner();
@@ -282,8 +280,10 @@ function differer() {
 // ---- Les gestes ------------------------------------------------------------------------------------
 
 function garderPartie(nouvelle) {
-  // Lot v0.8 — un choix propre à l'extension est oublié quand elle quitte la table.
-  if (partie.ix && !nouvelle.ix) departIx = Date.now();
+  // Lot v0.8 — un choix propre à une extension est oublié quand elle quitte la table. Lot v0.10 — chacune la sienne.
+  for (const boite of Object.keys(departs)) {
+    if (partie[boite] && !nouvelle[boite]) departs[boite] = Date.now();
+  }
   if (!recherches(nouvelle).includes(vueAide.quoi)) vueAide.quoi = null;
   partie = nouvelle;
   ecrirePartie(partie);

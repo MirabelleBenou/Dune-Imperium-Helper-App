@@ -1,11 +1,12 @@
 // Lot v0.6 — ce que montre le volet « Une manche » de l'aide de jeu : la frise des phases, puis un cadre par phase, selon
 // le nombre de joueurs de la partie. La frise est dans index.html. Il n'écoute rien et n'enregistre rien : c'est js/app.js.
 // Lot v0.8 — et selon les boîtes prises : la marque de ce qui change, les encadrés repliés, la piste d'Expédition.
+// Lot v0.10 — et la piste Tleilaxu.
 import { CASES } from './aide.js';
 import { t } from './i18n.js';
 import { PHASES } from './manche.js';
 import { vaut } from './regles.js'; // Lot v0.8
-import { dessin, el, lienPage, marque } from './vues.js';
+import { dessin, el, lienPage, marque, pagesDe } from './vues.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,9 +14,16 @@ const sceau = (nom) => el('span', { classe: 'sceau' }, dessin(`s-${nom}`, '0 0 4
 const symbole = (id) => dessin(`y-${id}`, '0 0 32 32');
 
 // Un paragraphe par ligne de texte qui vaut pour cette partie. Lot v0.8 — `tete`, quand la ligne en a une, vient en
-// gras, suivie d'un point.
+// gras, suivie d'un point. Lot v0.10 — `dessin`, quand elle en a un, vient avant.
 const paragraphes = (lignes, langue, partie) => lignes.filter((ligne) => vaut(ligne, partie))
-  .map((ligne) => el('p', {}, ...(ligne.tete ? [el('b', { texte: `${ligne.tete[langue]}. ` })] : []), ligne[langue]));
+  .map((ligne) => el('p', {},
+    ...(ligne.dessin ? [symbole(ligne.dessin)] : []),
+    ...(ligne.tete ? [el('b', { texte: `${ligne.tete[langue]}. ` })] : []),
+    ligne[langue]));
+
+// Lot v0.10 — les liens de pages d'un geste marqué ou d'un encadré, ensemble.
+const liensPages = (langue, pages) => el('span', { classe: 'pages' },
+  ...pages.map(({ livret, page }) => lienPage(langue, page, livret)));
 
 // Les boutons de la frise ne se créent qu'une fois : un changement de langue ne change que les mots.
 function dessinerFrise(langue) {
@@ -33,7 +41,8 @@ function dessinerFrise(langue) {
 }
 
 // Un geste. `niveau` : la balise de son titre ; `pageCourante` : celle de son bloc, à défaut de sa phase — le geste ne
-// redit la sienne que si elle diffère. Lot v0.8 — un geste marqué montre toujours le lien de sa première source.
+// redit la sienne que si elle diffère. Lot v0.8 — un geste marqué montre toujours son lien.
+// Lot v0.10 — une page par livret d'extension que citent ses sources, comme à la mise en place (pagesDe).
 function ligneGeste(geste, niveau, pageCourante, langue, partie) {
   const marques = marque(geste);
   const corps = el('div', {}, el(niveau, {}, ...marques, geste.titre[langue]));
@@ -51,8 +60,11 @@ function ligneGeste(geste, niveau, pageCourante, langue, partie) {
       .map((critere) => el('li', {}, symbole(critere.symbole), critere[langue]))));
   }
   corps.append(...paragraphes(geste.apres ?? [], langue, partie));
-  const { livret, page } = marques.length > 0 ? geste.sources[0] : geste.sources.find((source) => source.livret === 'base');
-  if (marques.length > 0 || page !== pageCourante) corps.append(lienPage(langue, page, livret));
+  if (marques.length > 0) corps.append(liensPages(langue, pagesDe(geste)));
+  else {
+    const { livret, page } = geste.sources.find((source) => source.livret === 'base');
+    if (page !== pageCourante) corps.append(lienPage(langue, page, livret));
+  }
   return el('li', { classe: 'geste' }, corps);
 }
 
@@ -71,16 +83,24 @@ const piste = (etages, langue) => el('ol', { classe: 'piste' }, ...etages.map(({
   el('span', { classe: 'case' }, etage === 0 ? symbole('cargo') : String(etage)),
   el('span', { classe: 'gains' }, ...dessins.map(symbole), gains[langue]))));
 
-// Lot v0.8 — un encadré d'une phase, fermé tant qu'on ne l'ouvre pas ; son lien est celui de sa première source.
+// Lot v0.10 — la piste Tleilaxu, de gauche à droite : le numéro de chaque case et ses dessins. Sa légende, sous elle, dit
+// tout : les lecteurs d'écran la passent.
+const rail = (cases) => el('ol', { classe: 'rail', 'aria-hidden': 'true' }, ...cases.map((dessins, i) => el('li', {},
+  String(i + 1), el('span', { classe: 'case' }, ...dessins.map(symbole)))));
+
+// Lot v0.8 — un encadré d'une phase, fermé tant qu'on ne l'ouvre pas.
+// Lot v0.10 — ses liens : les `pages` de son livret, à défaut sa première source.
 function encadreReplie(encadre, langue, partie) {
-  const [{ livret, page }] = encadre.sources;
+  const [premiere] = encadre.sources;
+  const pages = encadre.pages?.map((page) => ({ livret: premiere.livret, page })) ?? [premiere];
   return el('details', { classe: 'encadre', id: `encadre-${encadre.id}` },
     el('summary', {}, symbole(encadre.symbole), ...marque(encadre), encadre.nom[langue]),
     el('div', { classe: 'dedans' },
       ...paragraphes(encadre.lignes, langue, partie),
       ...(encadre.piste ? [piste(encadre.piste, langue)] : []),
+      ...(encadre.rail ? [rail(encadre.rail)] : []),
       ...paragraphes(encadre.apres ?? [], langue, partie),
-      lienPage(langue, page, livret)));
+      liensPages(langue, pages)));
 }
 
 // Lot v0.8 — la Maison Hagal, avec l'extension, renvoie aussi à son livret : la première page qu'en citent les sources.
@@ -116,11 +136,16 @@ function cadre(phase, numero, langue, partie) {
   return section;
 }
 
+// Lot v0.10 — pour qui vaut la manche montrée : le nombre de joueurs, et les extensions prises, Ix puis Immortalité.
+function bilan(langue, { joueurs, ix, immortality }) {
+  const noms = [...(ix ? [t('boite.ix')] : []), ...(immortality ? [t('boite.immortality')] : [])];
+  if (noms.length === 0) return t('manche.pour', { n: joueurs });
+  return t('manche.pour_avec', { n: joueurs, boites: new Intl.ListFormat(langue).format(noms) });
+}
+
 export function dessinerManche(langue, partie) {
   dessinerFrise(langue);
-  $('bilan').textContent = partie.ix
-    ? t('manche.pour_ix', { n: partie.joueurs })
-    : t('manche.pour', { n: partie.joueurs });
+  $('bilan').textContent = bilan(langue, partie);
   // Lot v0.8 — un encadré ouvert le reste quand la manche se redessine.
   const ouverts = [...$('fiches').querySelectorAll('.encadre[open]')].map(({ id }) => id);
   $('fiches').replaceChildren(...PHASES.map((phase, i) => cadre(phase, i + 1, langue, partie)));

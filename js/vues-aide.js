@@ -14,6 +14,7 @@ const $ = (id) => document.getElementById(id);
 // La page du livret qui montre les icônes du jeu.
 const PAGE_ICONES = 16;
 const PAGE_ICONES_IX = 12; // Lot v0.8 — celle du livret d'Ix
+const PAGE_ICONES_IMMORTALITY = 16; // Lot v0.10 — celle du livret d'Immortalité
 
 // Les symboles de l'aide (index.html).
 const symbole = (id) => dessin(`y-${id}`, '0 0 32 32');
@@ -73,6 +74,7 @@ const nomsGains = (n) => ({
   negociateur: t('g.negociateur'),
   cuirasse: t('g.cuirasse'),
   cargo: n > 1 ? t('g.cargos') : t('g.cargo'),
+  recherche: t('g.recherche'), // Lot v0.10
 });
 
 const nomsRecherches = () => ({
@@ -90,6 +92,7 @@ const nomsRecherches = () => ({
   technologie: t('q.technologie'),
   cargo: t('q.cargo'),
   cuirasse: t('q.cuirasse'),
+  recherche: t('q.recherche'), // Lot v0.10
 });
 
 const compteCases = (n) => (n === 1 ? t('aide.bilan_un') : t('aide.bilan', { n }));
@@ -180,7 +183,8 @@ function fiche(lieu, langue) {
 // ---- Les volets « Cases » et « Symboles » ----------------------------------------------------------
 
 // Les boutons du filtre ne se créent qu'une fois : le focus reste sur celui que l'on vient de toucher.
-// Lot v0.8 — ceux de l'extension, en fin de liste, viennent et repartent avec elle.
+// Lot v0.8 — ceux des extensions, en fin de liste, viennent et repartent avec elles.
+// Lot v0.10 — une extension qui part quand l'autre reste fait changer de choix à un bouton déjà là.
 function dessinerPuces({ quoi, combat }, choixOfferts) {
   const boite = $('quoi');
   while (boite.childElementCount > choixOfferts.length) boite.lastElementChild.remove();
@@ -193,6 +197,7 @@ function dessinerPuces({ quoi, combat }, choixOfferts) {
   };
   const noms = nomsRecherches();
   choixOfferts.forEach((choix, i) => {
+    boite.children[i].dataset.quoi = choix; // Lot v0.10
     poser(boite.children[i], dessinDuChoix(choix), noms[choix], choix === quoi);
   });
   poser($('combat').firstElementChild, 'combat', t('aide.combat_seul'), combat);
@@ -244,6 +249,11 @@ function dessinerSymboles({ mot }, langue, partie) {
     href: lienLivret(langue, PAGE_ICONES_IX, 'ix'), target: '_blank', rel: 'noopener',
     texte: t('aide.voir_ix', { page: PAGE_ICONES_IX }),
   })] : [];
+  // Lot v0.10
+  const voirImmortality = partie.immortality ? [' ', el('a', {
+    href: lienLivret(langue, PAGE_ICONES_IMMORTALITY, 'immortality'), target: '_blank', rel: 'noopener',
+    texte: t('aide.voir_immortality', { page: PAGE_ICONES_IMMORTALITY }),
+  })] : [];
   $('fiches').replaceChildren(el('div', { classe: 'cadre' },
     el('ul', { classe: 'symboles' }, ...trouves.map((item) => el('li', { classe: item.dessins.length > 1 ? 'large' : '' },
       el('span', { classe: 'dessins' }, ...item.dessins.map(symbole)),
@@ -251,7 +261,7 @@ function dessinerSymboles({ mot }, langue, partie) {
         ...renvoi(item))))),
     el('p', { classe: 'voir' }, el('a', {
       href: lienLivret(langue, PAGE_ICONES), target: '_blank', rel: 'noopener', texte: t('aide.voir', { page: PAGE_ICONES }),
-    }), ...voirIx)));
+    }), ...voirIx, ...voirImmortality)));
 }
 
 // Le champ de recherche est dans la page : il n'est jamais recréé, sa saisie y reste.

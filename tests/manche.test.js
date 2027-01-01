@@ -1,22 +1,36 @@
 // Lot v0.6 — tests des données d'« Une manche » : leur forme, leurs sources et leurs dessins ; ce qui dépend du nombre de
 // joueurs, en français et en anglais, l'ordre des phases et les pages, écrits en clair. Ces tests sont la seule garde de ces données.
 // Lot v0.8 — et ce qui dépend des boîtes : les gestes, les lignes, les encadrés et la piste, avec Ix et en Partie Épique.
+// Lot v0.10 — de même avec Immortalité et sa variante à 11 points : la fin de partie, les pages et la piste Tleilaxu.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CASES } from '../js/aide.js';
 import { PHASES } from '../js/manche.js';
 import { LIVRETS, vaut } from '../js/regles.js';
+import { pagesDe } from '../js/vues.js'; // Lot v0.10
 
 const blocs = PHASES.flatMap((phase) => phase.blocs);
 const gestes = blocs.flatMap((bloc) => bloc.gestes);
 const phase = (id) => PHASES.find((p) => p.id === id);
 
 // Lot v0.8 — une partie, et ce qu'elle montre des gestes d'un bloc.
-const partie = (joueurs, reste = {}) => ({ joueurs, ix: false, epique: false, ...reste });
+const partie = (joueurs, reste = {}) => (
+  { joueurs, ix: false, epique: false, immortality: false, onze: false, ...reste });
 const BASE = partie(3);
 const IX = partie(3, { ix: true });
 const EPIQUE = partie(3, { ix: true, epique: true });
+// Lot v0.10 — les huit sortes de partie, par ce qu'elles prennent.
+const SORTES_DE_PARTIE = {
+  'sans extension': {},
+  'avec Ix': { ix: true },
+  'en Partie Épique': { ix: true, epique: true },
+  'avec Immortalité': { immortality: true },
+  'avec la variante': { immortality: true, onze: true },
+  'avec les deux': { ix: true, immortality: true },
+  'avec les deux et la variante': { ix: true, immortality: true, onze: true },
+  'avec les deux et en Partie Épique': { ix: true, immortality: true, epique: true },
+};
 const montres = (liste, p) => liste.filter((ligne) => vaut(ligne, p));
 const gestesDe = (p) => montres(gestes, p);
 
@@ -94,6 +108,11 @@ test('manche : chaque lieu est une case du plateau, chaque dessin un <symbol> d\
       ...(encadre.piste ?? []).flatMap((etage) => etage.dessins.map((id) => `y-${id}`)),
     ]),
     'y-cargo',
+    // Lot v0.10 — le dessin d'une ligne d'encadré et ceux de la piste Tleilaxu.
+    ...PHASES.flatMap((p) => p.encadres ?? []).flatMap((encadre) => [
+      ...encadre.lignes.filter((ligne) => ligne.dessin).map((ligne) => `y-${ligne.dessin}`),
+      ...(encadre.rail ?? []).flat().map((id) => `y-${id}`),
+    ]),
   ];
   assert.deepEqual(dessins.filter((id) => !symboles.includes(id)), [], 'dessin sans <symbol>');
 });
@@ -193,7 +212,9 @@ test('manche : la page de chaque phase et de chaque tour', () => {
 });
 
 // Lot v0.8 — les gestes de chaque partie, phase par phase ; « Ix » et « Épique » disent la marque.
-const marque = ({ si }) => (si?.epique ? 'Épique · ' : si?.ix ? 'Ix · ' : '');
+// Lot v0.10 — « Immo » aussi, seule ou après l'une des deux autres.
+const marque = ({ si }) => (si?.epique ? 'Épique · ' : si?.ix ? 'Ix · ' : '')
+  + (si?.immortality || si?.onze ? 'Immo · ' : '');
 const liste = (p) => Object.fromEntries(PHASES.map((q) => [q.id, q.blocs.flatMap((bloc) => montres(bloc.gestes, p))
   .map((geste) => `${marque(geste)}${geste.titre.fr}`)]));
 
@@ -240,7 +261,7 @@ test('manche : les gestes sans Ix, avec Ix et en Partie Épique, à deux, trois 
 });
 
 test('manche : jamais l\'ancien et le neuf ensemble', () => {
-  for (const p of [BASE, IX, EPIQUE]) {
+  for (const p of Object.values(SORTES_DE_PARTIE).flatMap((reste) => [2, 3, 4].map((n) => partie(n, reste)))) {
     for (const bloc of blocs) {
       const titres = montres(bloc.gestes, p).map((geste) => geste.titre.fr);
       assert.equal(new Set(titres).size, titres.length, titres.join(', '));
@@ -323,4 +344,124 @@ test('manche : les quatre étages de la piste d\'Expédition, du haut vers le d�
     '1 | dividendes epice | les Dividendes ou 2 Épice',
     '0 |  | le départ, sans récompense',
   ]);
+});
+
+// Lot v0.10 — avec Immortalité : les gestes de chaque phase, seule, avec Ix, et en Partie Épique.
+const GESTES_IM = {
+  debut: GESTES_BASE.debut,
+  tours: [
+    'Immo · Jouez une carte', 'Envoyez un Agent', 'Immo · Appliquez les effets', 'Immo · Déployez vos troupes',
+    'Révélez votre main', 'Appliquez et achetez', 'Immo · Prenez des cartes Tleilaxu', 'Réglez votre force', 'Défaussez',
+  ],
+  combat: GESTES_BASE.combat,
+  faiseurs: GESTES_BASE.faiseurs,
+  rappel: GESTES_BASE.rappel,
+  final: GESTES_BASE.final,
+};
+const GESTES_IX_IM = {
+  debut: GESTES_IX.debut,
+  tours: [
+    'Immo · Jouez une carte', 'Ix · Envoyez un Agent', 'Immo · Appliquez les effets', 'Ix · Immo · Déployez vos unités',
+    'Révélez votre main', 'Ix · Appliquez et achetez', 'Immo · Prenez des cartes Tleilaxu', 'Ix · Réglez votre force',
+    'Ix · Rangez vos cartes',
+  ],
+  combat: GESTES_IX.combat,
+  faiseurs: GESTES_IX.faiseurs,
+  rappel: GESTES_IX.rappel,
+  final: GESTES_IX.final,
+};
+const GESTES_EPIQUE_IM = { ...GESTES_IX_IM, rappel: GESTES_EPIQUE.rappel };
+// La variante ne change que la vérification de la fin.
+const avecVariante = (gestesSans) => ({
+  ...gestesSans, rappel: ['Immo · Vérifiez la fin', 'Rappelez Agents et Mentat', 'Passez le marqueur Premier Joueur'],
+});
+
+test('manche : les gestes avec Immortalité, seule, avec la variante, avec Ix et en Partie Épique', () => {
+  for (const n of [2, 3, 4]) {
+    const siens = (nom) => liste(partie(n, SORTES_DE_PARTIE[nom]));
+    assert.deepEqual(siens('avec Immortalité'), GESTES_IM, `Immortalité à ${n}`);
+    assert.deepEqual(siens('avec la variante'), avecVariante(GESTES_IM), `variante à ${n}`);
+    assert.deepEqual(siens('avec les deux'), GESTES_IX_IM, `les deux à ${n}`);
+    assert.deepEqual(siens('avec les deux et la variante'), avecVariante(GESTES_IX_IM), `les deux, variante, à ${n}`);
+    assert.deepEqual(siens('avec les deux et en Partie Épique'), GESTES_EPIQUE_IM, `les deux, Épique, à ${n}`);
+  }
+  assert.deepEqual(Object.values(SORTES_DE_PARTIE).map((reste) => gestesDe(partie(3, reste)).length),
+    [22, 25, 25, 23, 23, 26, 26, 26]);
+});
+
+// Les pages que montre chaque geste marqué : une par livret d'extension qu'il cite.
+const pagesMarquees = (p) => gestesDe(p).filter((geste) => marque(geste) !== '')
+  .map((geste) => `${geste.titre.fr} : ${pagesDe(geste).map(({ livret, page }) => `${livret} ${page}`).join(', ')}`);
+
+test('manche : avec Immortalité, les pages de chaque geste marqué', () => {
+  assert.deepEqual(pagesMarquees(partie(3, { immortality: true, onze: true })), [
+    'Jouez une carte : immortality 10', 'Appliquez les effets : immortality 10',
+    'Déployez vos troupes : immortality 16', 'Prenez des cartes Tleilaxu : immortality 8',
+    'Vérifiez la fin : immortality 12',
+  ]);
+  assert.deepEqual(pagesMarquees(partie(3, { ix: true, immortality: true })), [
+    'Défendez votre lieu : ix 6', 'Redressez vos tuiles : ix 4', 'Jouez une carte : immortality 10',
+    'Envoyez un Agent : ix 7', 'Appliquez les effets : immortality 10', 'Déployez vos unités : ix 6, immortality 16',
+    'Appliquez et achetez : ix 4', 'Prenez des cartes Tleilaxu : immortality 8', 'Réglez votre force : ix 6',
+    'Rangez vos cartes : ix 7', 'Jouez vos Intrigues Combat : ix 6', 'Prenez les récompenses : ix 4',
+    'Posez le cuirassé vainqueur : ix 6', 'Videz le Conflit : ix 6', 'Reprenez les cuirassés posés : ix 6',
+    'Comptez les Points de Victoire : ix 4',
+  ]);
+});
+
+test('manche : 10, 11 ou 12 points, jamais deux à la fois, dans les huit sortes de partie', () => {
+  const ATTENDUS = {
+    'sans extension': [10, 10, 10],
+    'avec Ix': [10, 10, 10],
+    'en Partie Épique': [12, 12, 12],
+    'avec Immortalité': [10, 10, 10],
+    'avec la variante': [11, 11, 10],
+    'avec les deux': [10, 10, 10],
+    'avec les deux et la variante': [11, 11, 10],
+    'avec les deux et en Partie Épique': [12, 12, 12],
+  };
+  for (const [nom, reste] of Object.entries(SORTES_DE_PARTIE)) {
+    [2, 3, 4].forEach((n, i) => {
+      const p = partie(n, reste);
+      const rappel = phase('rappel');
+      const verifications = montres(rappel.blocs[0].gestes, p).filter((geste) => geste.titre.fr === 'Vérifiez la fin');
+      const memo = montres(rappel.memo, p);
+      assert.deepEqual([verifications.length, memo.length], [1, 1], `${nom} à ${n}`);
+      for (const langue of ['fr', 'en']) {
+        const seuils = [verifications[0].texte, memo[0]]
+          .flatMap((texte) => [...texte[langue].matchAll(/\b1[012]\b/g)].map(([seuil]) => Number(seuil)));
+        assert.deepEqual(seuils, [ATTENDUS[nom][i], ATTENDUS[nom][i]], `${nom} à ${n}, ${langue}`);
+      }
+    });
+  }
+});
+
+test('manche : les encadrés de chaque sorte de partie, avec les pages qu\'ils montrent', () => {
+  const IX_SEUL = ['cargo : ix 5', 'technologies : ix 4'];
+  const IM_SEUL = ['greffe : immortality 10 11', 'bene-tleilax : immortality 8 9 6 7'];
+  const ATTENDUS = {
+    'sans extension': [],
+    'avec Ix': IX_SEUL,
+    'en Partie Épique': IX_SEUL,
+    'avec Immortalité': IM_SEUL,
+    'avec la variante': IM_SEUL,
+    'avec les deux': [...IX_SEUL, ...IM_SEUL],
+    'avec les deux et la variante': [...IX_SEUL, ...IM_SEUL],
+    'avec les deux et en Partie Épique': [...IX_SEUL, ...IM_SEUL],
+  };
+  for (const [nom, reste] of Object.entries(SORTES_DE_PARTIE)) {
+    const lus = montres(phase('tours').encadres, partie(3, reste)).map(({ id, sources: [premiere], pages }) =>
+      `${id} : ${premiere.livret} ${(pages ?? [premiere.page]).join(' ')}`);
+    assert.deepEqual(lus, ATTENDUS[nom], nom);
+  }
+  assert.deepEqual(PHASES.filter((p) => p.id !== 'tours').flatMap((p) => p.encadres ?? []), []);
+});
+
+test('manche : les sept cases de la piste Tleilaxu, depuis la première', () => {
+  const { rail, lignes } = phase('tours').encadres.find(({ id }) => id === 'bene-tleilax');
+  assert.deepEqual(rail.map((dessins, i) => `${i + 1} | ${dessins.join(' ')}`), [
+    '1 | ', '2 | intrigue', '3 | ', '4 | pv epice', '5 | ', '6 | intrigue', '7 | pv',
+  ]);
+  assert.deepEqual(lignes.filter((ligne) => ligne.dessin).map((ligne) => `${ligne.tete.fr} : ${ligne.dessin}`),
+    ['Au premier Marqueur : marqueur-1', 'Au second : marqueur-2']);
 });

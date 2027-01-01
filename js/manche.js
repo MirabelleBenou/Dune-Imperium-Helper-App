@@ -10,6 +10,9 @@
 // Lot v0.8 — `si` sur un geste, un critère de départage, une ligne ou un encadré. `encadres` d'une phase : des blocs
 // repliés, avec `id`, `symbole`, `page`, `sources`, `nom`, `lignes` (`tete`, s'il en faut une), `piste` (ses étages, du
 // haut vers le départ : `etage`, `dessins`, `gains`) et `apres`.
+// Lot v0.10 — `si` peut aussi nommer Immortalité et sa variante. Une ligne peut porter `dessin` (un symbole en tête de son
+// paragraphe) ; un encadré, `rail` (la piste Tleilaxu : les dessins de chaque case, depuis la première) et `pages` (les
+// pages de son livret à montrer, dans cet ordre).
 export const PHASES = [
   {
     id: 'debut',
@@ -88,6 +91,21 @@ export const PHASES = [
               fr: 'Elle porte au moins une icône d’Agent. Une seule de ses icônes sert.',
               en: 'It shows at least one Agent icon. Only one of its icons is used.',
             },
+            si: { immortality: false },
+          },
+          {
+            // Lot v0.10
+            titre: { fr: 'Jouez une carte', en: 'Play a card' },
+            sources: [
+              { livret: 'immortality', page: 10 },
+              { livret: 'immortality', page: 14 },
+              { livret: 'base', page: 9 },
+            ],
+            texte: {
+              fr: 'Elle porte au moins une icône d’Agent, et une seule de ses icônes sert. Une carte à Greffe se joue avec une seconde carte ; l’icône de l’une des deux suffit.',
+              en: 'It shows at least one Agent icon, and only one of its icons is used. A Graft card is played with a second card; an icon on either one is enough.',
+            },
+            si: { immortality: true },
           },
           {
             titre: { fr: 'Envoyez un Agent', en: 'Send an Agent' },
@@ -114,6 +132,17 @@ export const PHASES = [
               fr: 'Ceux de la case et de la zone Agent de la carte, dans l’ordre voulu. Case de Faction : +1 Influence.',
               en: 'Those of the space and of the card’s Agent box, in any order. Faction space: +1 Influence.',
             },
+            si: { immortality: false },
+          },
+          {
+            // Lot v0.10
+            titre: { fr: 'Appliquez les effets', en: 'Apply the effects' },
+            sources: [{ livret: 'immortality', page: 10 }, { livret: 'base', page: 9 }],
+            texte: {
+              fr: 'Ceux de la case et de la zone Agent de la carte, ou des deux cartes greffées, dans l’ordre voulu. Case de Faction : +1 Influence.',
+              en: 'Those of the space and of the Agent box of the card, or of both grafted cards, in any order. Faction space: +1 Influence.',
+            },
+            si: { immortality: true },
           },
           {
             titre: { fr: 'Déployez vos troupes', en: 'Deploy your troops' },
@@ -122,7 +151,17 @@ export const PHASES = [
               fr: 'Sur une case de Combat seulement, et si vous le voulez : des troupes recrutées ce tour, sans limite, plus 2 au maximum de votre garnison.',
               en: 'On a Combat space only, and only if you wish: troops recruited this turn, no limit, plus 2 at most from your garrison.',
             },
-            si: { ix: false },
+            si: { ix: false, immortality: false },
+          },
+          {
+            // Lot v0.10
+            titre: { fr: 'Déployez vos troupes', en: 'Deploy your troops' },
+            sources: [{ livret: 'immortality', page: 16 }, { livret: 'base', page: 10 }, { livret: 'faq', page: 4 }],
+            texte: {
+              fr: 'Sur une case de Combat, ou avec une carte qui donne l’icône Combat, et si vous le voulez : des troupes recrutées ce tour, sans limite, plus 2 au maximum de votre garnison.',
+              en: 'On a Combat space, or with a card that gives the Combat icon, and only if you wish: troops recruited this turn, no limit, plus 2 at most from your garrison.',
+            },
+            si: { ix: false, immortality: true },
           },
           {
             titre: { fr: 'Déployez vos unités', en: 'Deploy your units' },
@@ -131,7 +170,22 @@ export const PHASES = [
               fr: 'Sur une case de Combat seulement, et si vous le voulez : les troupes et cuirassés recrutés ce tour, sans limite, plus 2 unités au maximum de votre garnison.',
               en: 'On a Combat space only, and if you wish: any troops and dreadnoughts recruited this turn, plus up to 2 units from your garrison.',
             },
-            si: { ix: true },
+            si: { ix: true, immortality: false },
+          },
+          {
+            // Lot v0.10
+            titre: { fr: 'Déployez vos unités', en: 'Deploy your units' },
+            sources: [
+              { livret: 'ix', page: 6 },
+              { livret: 'immortality', page: 16 },
+              { livret: 'base', page: 10 },
+              { livret: 'faq', page: 4 },
+            ],
+            texte: {
+              fr: 'Sur une case de Combat, et si vous le voulez : les troupes et cuirassés recrutés ce tour, sans limite, plus 2 unités au maximum de votre garnison. Une carte à l’icône Combat le permet aussi, sans cette case ; le livret d’Immortalité ne parle alors que de troupes.',
+              en: 'On a Combat space, and if you wish: troops and dreadnoughts recruited this turn, no limit, plus up to 2 units from your garrison. A card with the Combat icon allows it too, without that space; the Immortality rulebook then speaks only of troops.',
+            },
+            si: { ix: true, immortality: true },
           },
         ],
       },
@@ -165,6 +219,20 @@ export const PHASES = [
               en: 'The Reveal boxes of those cards, not of cards played on Agent turns; your Tech tiles that work on a Reveal turn; the Persuasion from your spaces. In any order. Buy whenever you like during this turn; leftover Persuasion is lost.',
             },
             si: { ix: true },
+          },
+          {
+            // Lot v0.10
+            si: { immortality: true },
+            titre: { fr: 'Prenez des cartes Tleilaxu', en: 'Acquire Tleilaxu cards' },
+            sources: [
+              { livret: 'immortality', page: 8 },
+              { livret: 'immortality', page: 9 },
+              { livret: 'immortality', page: 6 },
+            ],
+            texte: {
+              fr: 'Pendant ce même tour, dans la Rangée Tleilaxu. Elles se paient en Spécimens, jamais en Persuasion, et vont à votre défausse ; dès le premier Marqueur Génétique, sur le dessus de votre deck si vous préférez.',
+              en: 'During this same turn, from the Tleilaxu Row. You pay in specimens, never in Persuasion, and they go to your discard pile; from the first genetic marker on, on top of your deck if you prefer.',
+            },
           },
           {
             titre: { fr: 'Réglez votre force', en: 'Set your strength' },
@@ -286,6 +354,21 @@ export const PHASES = [
         sources: [{ livret: 'base', page: 11 }],
         fr: 'Une carte achetée va à votre défausse : elle ne sert pas tout de suite.',
         en: 'A card you buy goes to your discard pile: you cannot use it right away.',
+        si: { immortality: false },
+      },
+      {
+        // Lot v0.10
+        si: { immortality: true },
+        sources: [{ livret: 'base', page: 11 }],
+        fr: 'Une carte achetée avec de la Persuasion va à votre défausse : elle ne sert pas tout de suite.',
+        en: 'A card you buy with Persuasion goes to your discard pile: you cannot use it right away.',
+      },
+      {
+        // Lot v0.10
+        si: { immortality: true },
+        sources: [{ livret: 'immortality', page: 12 }],
+        fr: 'Vos Atomiques Familiaux servent une fois dans la partie, à l’un de vos tours : ils renouvellent toute la Rangée Imperium.',
+        en: 'Your Family Atomics work once in the game, on one of your turns: they replace the whole Imperium Row.',
       },
     ],
     encadres: [
@@ -358,6 +441,102 @@ export const PHASES = [
             fr: 'Une tuile au symbole « Retourner la tuile » sert une fois par manche, à l’un de vos tours ; retournez-la alors. Les autres agissent au moment écrit dessus ; si rien n’est écrit, à l’un de vos tours.',
             en: 'A tile with the flip icon works once per round, on one of your turns; turn it over then. Others work at the time written on them; if none, on one of your turns.',
             tete: { fr: 'Utiliser', en: 'Using' },
+          },
+        ],
+      },
+      {
+        // Lot v0.10
+        id: 'greffe',
+        si: { immortality: true },
+        symbole: 'greffe',
+        page: 10,
+        pages: [10, 11],
+        sources: [{ livret: 'immortality', page: 10 }, { livret: 'immortality', page: 11 }],
+        nom: { fr: 'La Greffe', en: 'Graft' },
+        lignes: [
+          {
+            tete: { fr: 'Jouer', en: 'Playing' },
+            fr: 'Deux cartes de votre main au même tour Agent, ni plus ni moins. L’une au moins porte le mot Greffe.',
+            en: 'Two cards from your hand on the same Agent turn, no more, no fewer. At least one shows the word Graft.',
+          },
+          {
+            tete: { fr: 'Envoyer', en: 'Sending' },
+            fr: 'Un seul Agent part, avec l’icône de la carte que vous voulez. Les deux cartes comptent comme l’ayant envoyé.',
+            en: 'Only one Agent goes, using an icon from whichever card you like. Both cards count as having sent it.',
+          },
+          {
+            tete: { fr: 'Appliquer', en: 'Applying' },
+            fr: 'La zone Agent des deux cartes, et la case, dans l’ordre voulu.',
+            en: 'The Agent boxes of both cards, and the space, in any order.',
+          },
+          {
+            tete: { fr: 'Comprendre la carte', en: 'Reading the card' },
+            fr: '« En cas de greffe » : un effet de plus, quand elle est jouée ainsi. « L’autre carte greffée » : celle que vous jouez avec elle.',
+            en: '“If grafted”: one more effect, when it is played this way. “The other grafted card”: the one you play with it.',
+          },
+          {
+            tete: { fr: 'Révéler', en: 'Revealing' },
+            fr: 'Encore en main à votre tour Révélation, une carte à Greffe se révèle comme les autres, sans paire.',
+            en: 'Still in hand on your Reveal turn, a Graft card is revealed like any other, with no pair needed.',
+          },
+        ],
+      },
+      {
+        // Lot v0.10
+        id: 'bene-tleilax',
+        si: { immortality: true },
+        symbole: 'tleilaxu',
+        page: 6,
+        pages: [8, 9, 6, 7],
+        sources: [
+          { livret: 'immortality', page: 6 },
+          { livret: 'immortality', page: 7 },
+          { livret: 'immortality', page: 8 },
+          { livret: 'immortality', page: 9 },
+          { livret: 'immortality', page: 16 },
+          { livret: 'immortality', page: 4 },
+          { livret: 'base', page: 11 },
+        ],
+        nom: { fr: 'Le Bene Tleilax', en: 'The Bene Tleilax' },
+        lignes: [
+          {
+            tete: { fr: 'Les Spécimens', en: 'Specimens' },
+            fr: 'Des troupes de votre réserve, placées dans les cuves Axlotl. Dépensées, elles reviennent à votre réserve ; vous pouvez aussi y en remettre quand vous voulez, par exemple s’il n’y reste plus de troupe à recruter.',
+            en: 'Troops from your supply, placed in the Axolotl tanks. Once spent, they go back to your supply; you may also return some there whenever you like, for instance when it has no troop left to recruit.',
+          },
+          {
+            tete: { fr: 'La Rangée Tleilaxu', en: 'The Tleilaxu Row' },
+            fr: 'À votre tour Révélation, vous pouvez y prendre des cartes tant que vos Spécimens le permettent ; celle du dessus du deck remplace chacune. Un effet qui vise la Rangée Imperium ou un prix en Persuasion n’y sert pas. Forces Reconquises reste en place : 3 Spécimens pour 2 troupes, ou pour une case sur la piste Tleilaxu.',
+            en: 'On your Reveal turn, you may take cards for as long as your specimens allow; the top card of the deck replaces each one. An effect aimed at the Imperium Row or at a Persuasion cost does not work here. Reclaimed Forces stays put: 3 specimens for 2 troops, or for one space along the Tleilaxu track.',
+          },
+          {
+            tete: { fr: 'La piste Recherche', en: 'The research track' },
+            fr: 'Par icône Recherche, une case vers la droite, en montant ou en descendant quand il y a le choix ; jamais à la verticale, jamais en arrière. Prenez aussitôt son bonus ; si c’est une icône Recherche, avancez encore.',
+            en: 'Per Research icon, one space to the right, going up or down when there is a choice; never straight up or down, never back. Take its bonus at once; if it is a Research icon, move again.',
+          },
+          {
+            tete: { fr: 'Au premier Marqueur', en: 'At the first marker' },
+            fr: 'Dès que votre jeton entre dans sa colonne, à n’importe quelle hauteur : les effets à un Marqueur Génétique s’appliquent, et vos nouvelles cartes Tleilaxu peuvent aller sur le dessus de votre deck.',
+            en: 'As soon as your token enters its column, at any height: effects with one genetic marker work, and your new Tleilaxu cards may go on top of your deck.',
+            dessin: 'marqueur-1',
+          },
+          {
+            tete: { fr: 'Au second', en: 'At the second' },
+            fr: 'Dans la dernière colonne : les effets à deux Marqueurs s’appliquent aussi, et une icône Recherche fait désormais piocher 1 carte, sans avancer.',
+            en: 'In the last column: effects with two markers work too, and a Research icon now draws 1 card, with no move.',
+            dessin: 'marqueur-2',
+          },
+          {
+            tete: { fr: 'La piste Tleilaxu', en: 'The Tleilaxu track' },
+            fr: 'Une case par icône Tleilaxu ; prenez le bonus en arrivant.',
+            en: 'One space per Tleilaxu icon; take the bonus when you get there.',
+          },
+        ],
+        rail: [[], ['intrigue'], [], ['pv', 'epice'], [], ['intrigue'], ['pv']],
+        apres: [
+          {
+            fr: 'Cases 2 et 6 : 1 Intrigue. Cases 4 et 7 : 1 Point de Victoire ; sur la 4, qui arrive en premier prend aussi les 2 Épice.',
+            en: 'Spaces 2 and 6: 1 Intrigue card. Spaces 4 and 7: 1 Victory Point; on space 4, whoever gets there first also takes the 2 spice.',
           },
         ],
       },
@@ -589,7 +768,29 @@ export const PHASES = [
               fr: 'Quelqu’un a 10 Points de Victoire ou plus, ou le deck Conflit est vide ? Passez à la Fin de Partie.',
               en: 'Does anyone have 10 or more Victory Points, or is the Conflict Deck empty? Go to the Endgame.',
             },
-            si: { epique: false },
+            si: { epique: false, onze: false },
+          },
+          {
+            // Lot v0.10
+            titre: { fr: 'Vérifiez la fin', en: 'Check for the end' },
+            sources: [{ livret: 'immortality', page: 12 }, { livret: 'base', page: 13 }],
+            texte: {
+              fr: 'Quelqu’un a 11 Points de Victoire ou plus, ou le deck Conflit est vide ? Passez à la Fin de Partie.',
+              en: 'Does anyone have 11 or more Victory Points, or is the Conflict Deck empty? Go to the Endgame.',
+            },
+            si: { onze: true },
+            joueurs: [2, 3],
+          },
+          {
+            // Lot v0.10
+            titre: { fr: 'Vérifiez la fin', en: 'Check for the end' },
+            sources: [{ livret: 'immortality', page: 12 }, { livret: 'base', page: 13 }],
+            texte: {
+              fr: 'Quelqu’un a 10 Points de Victoire ou plus, ou le deck Conflit est vide ? Passez à la Fin de Partie.',
+              en: 'Does anyone have 10 or more Victory Points, or is the Conflict Deck empty? Go to the Endgame.',
+            },
+            si: { onze: true },
+            joueurs: [4],
           },
           {
             titre: { fr: 'Vérifiez la fin', en: 'Check for the end' },
@@ -624,7 +825,23 @@ export const PHASES = [
         sources: [{ livret: 'base', page: 13 }],
         fr: 'La fin se vérifie ici seulement : à 10 points, la manche va à son terme.',
         en: 'The end is checked only here: at 10 points, the round still plays out.',
-        si: { epique: false },
+        si: { epique: false, onze: false },
+      },
+      {
+        // Lot v0.10
+        sources: [{ livret: 'immortality', page: 12 }, { livret: 'base', page: 13 }],
+        fr: 'La fin se vérifie ici seulement : à 11 points, la manche va à son terme.',
+        en: 'The end is checked only here: at 11 points, the round still plays out.',
+        si: { onze: true },
+        joueurs: [2, 3],
+      },
+      {
+        // Lot v0.10
+        sources: [{ livret: 'immortality', page: 12 }, { livret: 'base', page: 13 }],
+        fr: 'La fin se vérifie ici seulement : à 10 points, la manche va à son terme.',
+        en: 'The end is checked only here: at 10 points, the round still plays out.',
+        si: { onze: true },
+        joueurs: [4],
       },
       {
         sources: [{ livret: 'ix', page: 10 }, { livret: 'base', page: 13 }],

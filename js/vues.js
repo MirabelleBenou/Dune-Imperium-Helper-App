@@ -9,6 +9,7 @@ const $ = (id) => document.getElementById(id);
 
 // Lot v0.3 — el, dessin, dessinerChoix et lienLivret servent aussi à l'aide de jeu (js/vues-aide.js, js/vues-manche.js) :
 // ils sont exportés. Lot v0.8 — marque, lienPage et renvoi aussi.
+// Lot v0.10 — et pagesDe.
 
 // Crée un élément : `texte` devient textContent, `classe` la classe, les autres propriétés des attributs.
 export function el(nom, proprietes = {}, ...enfants) {
@@ -119,7 +120,8 @@ function lienEtape(langue, page, livret) {
 
 // Lot v0.9 — les pages que montre une étape : quand sa première source est à un livret d'extension, une par livret
 // d'extension cité, la première qu'en citent les sources ; sinon la seule première source.
-function pagesDe({ sources }) {
+// Lot v0.10 — les gestes marqués d'« Une manche » montrent les mêmes.
+export function pagesDe({ sources }) {
   const [premiere] = sources;
   if (!EXTENSIONS.includes(premiere.livret)) return [premiere];
   return sources.filter(({ livret }, rang) => EXTENSIONS.includes(livret)
@@ -139,7 +141,13 @@ export function marque({ si }) {
 // Lot v0.8 — le bouton qui mène à un encadré d'« Une manche » (js/app.js), pour une case ou un symbole qui le nomme.
 export function renvoi({ renvoi: encadre }) {
   if (!encadre) return [];
-  const textes = { cargo: t('aide.renvoi_cargo'), technologies: t('aide.renvoi_technologies') };
+  const textes = {
+    cargo: t('aide.renvoi_cargo'),
+    technologies: t('aide.renvoi_technologies'),
+    // Lot v0.10
+    greffe: t('aide.renvoi_greffe'),
+    'bene-tleilax': t('aide.renvoi_bene'),
+  };
   return [el('button', { classe: 'renvoi', 'data-encadre': encadre, texte: textes[encadre] })];
 }
 
@@ -171,18 +179,6 @@ export function dessinerPartie({ ix, epique, immortality, onze }) {
   $('b-immortality').checked = immortality;
   $('options-immortality').hidden = !immortality;
   $('onze').setAttribute('aria-pressed', String(onze));
-}
-
-// Lot v0.9 — l'avis de l'aide de jeu, qui ne couvre pas encore Immortalité. Il est tout entier dans la page : ouvert, il
-// le reste d'un volet et d'une langue à l'autre.
-const PAGE_AVIS = 16;
-
-export function dessinerAvis({ immortality, onze, joueurs }, langue) {
-  $('avis').hidden = !immortality;
-  $('avis-onze').hidden = !onze || joueurs === 4;
-  const lien = $('avis-livret');
-  lien.href = lienLivret(langue, PAGE_AVIS, 'immortality');
-  lien.textContent = t('table.page_immortality', { page: PAGE_AVIS });
 }
 
 export function dessinerAccueil(partie) {

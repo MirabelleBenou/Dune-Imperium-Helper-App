@@ -292,6 +292,19 @@ const COMPOSEES = {
   },
 };
 
+// Lot v0.10 — le titre de chaque deck ; les huit étapes sont au bord du plateau.
+const TITRES_COMPOSES = {
+  intrigues: { fr: 'Le deck Intrigue', en: 'The Intrigue Deck' },
+  imperium: { fr: 'Le deck Imperium et sa Rangée', en: 'The Imperium Deck and Row' },
+};
+
+test('les decks composés : le titre et le groupe de chacune des huit étapes', () => {
+  for (const id of Object.keys(COMPOSEES)) {
+    const etape = DONNEES.find((donnee) => donnee.id === id);
+    assert.deepEqual([etape.titre, etape.groupe], [TITRES_COMPOSES[id.split('-').at(-1)], 'bord'], id);
+  }
+});
+
 test('les decks composés : le texte, les cartes ajoutées et les sources de chacune des huit étapes', () => {
   for (const [id, attendu] of Object.entries(COMPOSEES)) {
     const etape = DONNEES.find((donnee) => donnee.id === id);

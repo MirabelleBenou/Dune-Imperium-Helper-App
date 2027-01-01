@@ -2,6 +2,7 @@
 // le filtre des cases et la recherche des symboles. Ce module s'importe dans Node : ni DOM, ni stockage.
 // Lot v0.8 — l'aide suit les boîtes prises : une entrée que l'extension change est doublée, l'ancienne et la neuve
 // portant chacune son `si`, et tout passe par vaut().
+// Lot v0.10 — de même pour Immortalité, seule ou avec Ix.
 import { vaut } from './regles.js';
 
 // Les icônes d'Agent, dans l'ordre du plateau.
@@ -219,6 +220,20 @@ export const CASES = [
     gains: [['carte', 3]],
     page: { fr: 18, en: 18 },
     sources: [{ livret: 'base', page: 18 }],
+    si: { immortality: false },
+  },
+  {
+    // Lot v0.10
+    id: 'station-recherche-im',
+    icone: 'cite',
+    si: { immortality: true },
+    nom: { fr: 'Station de Recherche', en: 'Research Station' },
+    combat: true,
+    cout: ['eau', 2],
+    gains: [['carte', 2], ['recherche', 1]],
+    renvoi: 'bene-tleilax',
+    sources: [{ livret: 'immortality', page: 16 }, { livret: 'immortality', page: 6 }],
+    page: { fr: 16, en: 16 },
   },
   {
     id: 'sietch-tabr',
@@ -531,6 +546,20 @@ export const SYMBOLES = [
     },
     sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 11 }],
     mots: 'acheter buy losange bleu diamond blue',
+    si: { immortality: false },
+  },
+  {
+    // Lot v0.10
+    id: 'persuasion-im',
+    dessins: ['persuasion'],
+    nom: { fr: 'Persuasion', en: 'Persuasion' },
+    texte: {
+      fr: 'De quoi acheter des cartes de la Rangée Imperium et de la Réserve, à votre tour Révélation. Le reste est perdu. Les cartes de la Rangée Tleilaxu, elles, se paient en Spécimens.',
+      en: 'What you buy Imperium Row and Reserve cards with, on your Reveal turn. Any left over is lost. Tleilaxu Row cards are paid for in specimens instead.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 11 }, { livret: 'immortality', page: 8 }],
+    mots: 'acheter buy losange bleu diamond blue',
+    si: { immortality: true },
   },
   {
     id: 'rappel',
@@ -627,11 +656,25 @@ export const SYMBOLES = [
     dessins: ['troupe'],
     nom: { fr: 'Troupe', en: 'Troop' },
     texte: {
-      fr: 'Un cube passe de votre réserve à votre garnison. S’il arrive pendant que vous envoyez un Agent sur une case de Combat, il peut aller droit au Conflit.',
-      en: 'One cube moves from your supply to your garrison. If it arrives while you send an Agent to a Combat space, it may go straight to the Conflict.',
+      fr: 'Un cube passe de votre réserve à votre garnison. S’il arrive au tour où vous envoyez un Agent sur une case de Combat, il peut aller droit au Conflit.',
+      en: 'One cube moves from your supply to your garrison. If it arrives on a turn when your Agent goes to a Combat space, it may go straight to the Conflict.',
     },
-    sources: [{ livret: 'base', page: 16 }],
+    sources: [{ livret: 'base', page: 16 }, { livret: 'faq', page: 4 }],
     mots: 'recruter recruit cube gris grey',
+    si: { immortality: false },
+  },
+  {
+    // Lot v0.10
+    id: 'troupe-im',
+    dessins: ['troupe'],
+    nom: { fr: 'Troupe', en: 'Troop' },
+    texte: {
+      fr: 'Un cube passe de votre réserve à votre garnison. S’il arrive au tour où vous envoyez un Agent sur une case de Combat, ou jouez une carte à l’icône Combat, il peut aller droit au Conflit.',
+      en: 'One cube moves from your supply to your garrison. If it arrives on a turn when your Agent goes to a Combat space, or you play a card with the Combat icon, it may go straight to the Conflict.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'faq', page: 4 }, { livret: 'immortality', page: 16 }],
+    mots: 'recruter recruit cube gris grey',
+    si: { immortality: true },
   },
   {
     id: 'pv',
@@ -791,6 +834,159 @@ export const SYMBOLES = [
     sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 10 }],
     mots: 'contrôler l\'épice control the spice',
   },
+  {
+    // Lot v0.10
+    id: 'specimen',
+    si: { immortality: true },
+    dessins: ['specimen'],
+    nom: { fr: 'Spécimen', en: 'Specimen' },
+    texte: {
+      fr: 'Une troupe de votre réserve, pas de votre garnison, va dans les cuves Axlotl. Elle y sert à payer les cartes Tleilaxu et certains effets, puis revient à votre réserve. Vous pouvez aussi la reprendre dans votre réserve quand vous voulez.',
+      en: 'A troop from your supply, not your garrison, goes into the Axolotl tanks. It pays for Tleilaxu cards and some effects, then goes back to your supply. You may also take it back to your supply whenever you like.',
+    },
+    renvoi: 'bene-tleilax',
+    sources: [{ livret: 'immortality', page: 16 }, { livret: 'immortality', page: 8 }],
+    mots: 'cube vert green cuve tank axlotl axolotl générer generate',
+  },
+  {
+    // Lot v0.10
+    id: 'recherche',
+    si: { immortality: true },
+    dessins: ['recherche'],
+    nom: { fr: 'Recherche', en: 'Research' },
+    texte: {
+      fr: 'Votre jeton Recherche avance d’une case vers la droite, et vous prenez aussitôt le bonus de cette case. Une fois au second Marqueur Génétique, piochez plutôt 1 carte.',
+      en: 'Your research token goes one space to the right, and you take that space’s bonus at once. Once at the second genetic marker, draw 1 card instead.',
+    },
+    renvoi: 'bene-tleilax',
+    sources: [{ livret: 'immortality', page: 16 }, { livret: 'immortality', page: 6 }],
+    mots: 'piste track microscope jeton token',
+  },
+  {
+    // Lot v0.10
+    id: 'tleilaxu',
+    si: { immortality: true },
+    dessins: ['tleilaxu'],
+    nom: { fr: 'Tleilaxu', en: 'Tleilaxu' },
+    texte: {
+      fr: 'Votre jeton Tleilaxu avance d’une case, et vous prenez son bonus s’il y en a un. Le Bene Tleilax n’est pas une Faction : gagner de l’Influence ne fait pas avancer ce jeton.',
+      en: 'Your Tleilaxu token moves one space along its track, and you take its bonus if it has one. The Bene Tleilax is not a Faction: gaining Influence never moves this token.',
+    },
+    renvoi: 'bene-tleilax',
+    sources: [{ livret: 'immortality', page: 16 }, { livret: 'immortality', page: 7 }, { livret: 'faq', page: 4 }],
+    mots: 'piste track scarabée scarab beetle insecte insect or gold jaune yellow',
+  },
+  {
+    // Lot v0.10
+    id: 'marqueur',
+    si: { immortality: true },
+    dessins: ['marqueur-1', 'marqueur-2'],
+    nom: { fr: 'Marqueur Génétique', en: 'Genetic marker' },
+    texte: {
+      fr: 'Un effet précédé de ce symbole ne s’applique que quand votre jeton Recherche est arrivé à la colonne qui le porte : la quatrième après le départ pour un Marqueur, la dernière pour deux. Ensuite, il s’applique jusqu’à la fin de la partie.',
+      en: 'An effect after this icon does nothing until your research token has reached the column that shows it: the fourth after the start for one marker, the last for two. From then on, it works to the end of the game.',
+    },
+    renvoi: 'bene-tleilax',
+    sources: [
+      { livret: 'immortality', page: 16 },
+      { livret: 'immortality', page: 6 },
+      { livret: 'immortality', page: 3 },
+    ],
+    mots: 'adn dna hélice helix losange diamond rouge rose red pink',
+  },
+  {
+    // Lot v0.10
+    id: 'greffe',
+    si: { immortality: true },
+    dessins: ['greffe'],
+    nom: { fr: 'Greffe', en: 'Graft' },
+    texte: {
+      fr: 'En tour Agent, cette carte se joue avec une seconde carte de votre main, jamais seule. Au tour Révélation, elle se révèle normalement.',
+      en: 'On an Agent turn, this card is played with a second card from your hand, never alone. On your Reveal turn, it is revealed normally.',
+    },
+    renvoi: 'greffe',
+    sources: [{ livret: 'immortality', page: 10 }, { livret: 'immortality', page: 11 }],
+    mots: 'greffée greffées grafted greffer paire pair deux two',
+  },
+  {
+    // Lot v0.10
+    id: 'combat-carte',
+    si: { ix: false, immortality: true },
+    dessins: ['combat'],
+    nom: { fr: 'Combat, sur une carte', en: 'Combat, on a card' },
+    texte: {
+      fr: 'Ce tour-ci, vous pouvez déployer même sans Agent sur une case de Combat : les troupes recrutées ce tour, et jusqu’à 2 de votre garnison.',
+      en: 'This turn, you may deploy even with no Agent on a Combat space: troops recruited this turn, and up to 2 from your garrison.',
+    },
+    sources: [{ livret: 'immortality', page: 16 }, { livret: 'base', page: 10 }],
+    mots: 'épées croisées crossed swords déployer deploy conflit conflict',
+  },
+  {
+    // Lot v0.10
+    id: 'combat-carte-ix',
+    si: { ix: true, immortality: true },
+    dessins: ['combat'],
+    nom: { fr: 'Combat, sur une carte', en: 'Combat, on a card' },
+    texte: {
+      fr: 'Ce tour-ci, vous pouvez déployer même sans Agent sur une case de Combat : les troupes recrutées ce tour, et jusqu’à 2 de votre garnison. Le livret d’Immortalité ne parle que de troupes : il ne dit rien des cuirassés.',
+      en: 'This turn, you may deploy even with no Agent on a Combat space: troops recruited this turn, and up to 2 from your garrison. The Immortality rulebook speaks only of troops: it says nothing of dreadnoughts.',
+    },
+    sources: [{ livret: 'immortality', page: 16 }, { livret: 'base', page: 10 }, { livret: 'ix', page: 6 }],
+    mots: 'épées croisées crossed swords déployer deploy conflit conflict cuirassé dreadnought',
+  },
+  {
+    // Lot v0.10
+    id: 'detruire-intrigue',
+    si: { immortality: true },
+    dessins: ['detruire-intrigue'],
+    nom: { fr: 'Détruire une Intrigue', en: 'Trash an Intrigue card' },
+    texte: {
+      fr: 'Une carte Intrigue de votre main, que vous choisissez.',
+      en: 'One Intrigue card from your hand; you pick which.',
+    },
+    sources: [{ livret: 'immortality', page: 16 }],
+    mots: 'supprimer remove croix cross noir black',
+  },
+  {
+    // Lot v0.10
+    id: 'atomiques',
+    si: { immortality: true },
+    dessins: ['atomiques'],
+    nom: { fr: 'Atomiques Familiaux', en: 'Family Atomics' },
+    texte: {
+      fr: 'Une seule fois par partie, à l’un de vos tours, vous pouvez remettre votre jeton dans la boîte pour retirer les 5 cartes de la Rangée Imperium, puis en aligner 5 nouvelles, prises sur le dessus du deck. Le livret ne dit pas où vont les cartes retirées.',
+      en: 'Just once per game, on one of your turns, you may put your token back in the box to take away the 5 Imperium Row cards, then lay out 5 new ones from the top of the deck. The rulebook does not say where the removed cards go.',
+    },
+    sources: [{ livret: 'immortality', page: 12 }, { livret: 'base', page: 11 }],
+    mots: 'jeton token bombe bomb nucléaire nuclear rangée row',
+  },
+  {
+    // Lot v0.10
+    id: 'forces-reconquises',
+    si: { immortality: true },
+    dessins: ['troupe', 'tleilaxu'],
+    nom: { fr: 'Forces Reconquises', en: 'Reclaimed Forces' },
+    texte: {
+      fr: 'La carte qui reste toujours dans la Rangée Tleilaxu. À votre tour Révélation, pour 3 Spécimens, choisissez : recruter 2 troupes, ou avancer d’une case sur la piste Tleilaxu. Vous ne prenez pas la carte.',
+      en: 'The card that always stays in the Tleilaxu Row. On your Reveal turn, for 3 specimens, choose: recruit 2 troops, or go one space along the Tleilaxu track. You do not take the card.',
+    },
+    renvoi: 'bene-tleilax',
+    sources: [{ livret: 'immortality', page: 9 }, { livret: 'immortality', page: 8 }],
+    mots: 'rangée row acquérir acquire',
+  },
+  {
+    // Lot v0.10
+    id: 'repere-im',
+    si: { immortality: true },
+    dessins: ['repere-im'],
+    nom: { fr: 'Immortalité', en: 'Immortality' },
+    texte: {
+      fr: 'Il marque, en bas à droite, les cartes de l’extension. Il n’a aucun effet.',
+      en: 'It marks the expansion’s cards, in the lower right corner. It has no effect.',
+    },
+    sources: [{ livret: 'immortality', page: 16 }],
+    mots: 'extension expansion',
+  },
 ];
 
 // Les choix du filtre « Je cherche… », dans l'ordre de l'écran.
@@ -798,8 +994,12 @@ export const RECHERCHES = [
   'solari', 'epice', 'eau', 'troupe', 'carte', 'intrigue', 'influence', 'persuasion', 'agent', 'detruire',
 ];
 
-// Lot v0.8 — les choix que propose le filtre à cette partie : ceux de l'extension s'ajoutent quand elle est prise.
-export const recherches = ({ ix }) => (ix ? [...RECHERCHES, 'technologie', 'cargo', 'cuirasse'] : RECHERCHES);
+// Lot v0.10 — les choix propres à chaque extension, dans l'ordre de l'écran.
+export const RECHERCHES_DES_BOITES = { ix: ['technologie', 'cargo', 'cuirasse'], immortality: ['recherche'] };
+
+// Lot v0.8 — les choix que propose le filtre à cette partie : ceux d'une extension s'ajoutent quand elle est prise.
+export const recherches = (partie) => [...RECHERCHES, ...Object.entries(RECHERCHES_DES_BOITES)
+  .filter(([boite]) => partie[boite]).flatMap(([, choix]) => choix)];
 
 // La quantité d'un choix qu'une case donne : la somme de ses gains de cette sorte. Le meilleur prix d'une vente compte
 // en Solari ; l'échange compte 2 cartes et 1 carte détruite ; le Mentat compte comme un Agent. Le bonus de contrôle ne

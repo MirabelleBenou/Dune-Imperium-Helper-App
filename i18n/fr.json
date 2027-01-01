@@ -165,7 +165,6 @@
   "q.technologie": "Technologie",
   "q.cargo": "Cargo",
   "q.cuirasse": "Cuirassé",
-  "manche.pour_ix": "Pour une partie à {n} joueurs, avec L’Avènement d’Ix. Cela se change à l’accueil.",
   "boite.immortality": "Immortalité",
   "partie.onze": "Partie à 11 points",
   "partie.onze_quatre": "Départ à 0 point",
@@ -178,7 +177,10 @@
   "table.prete_onze_quatre": "Avec la variante, tout le monde part de 0, et la partie va à 10 Points de Victoire.",
   "reglages.livret_immortality_fr": "Livret d’Immortalité, en français",
   "reglages.livret_immortality_en": "Livret d’Immortalité, en anglais",
-  "aide.avis": "Ces pages ne couvrent pas encore Immortalité",
-  "aide.avis_detail": "Entre autres, la Station de Recherche change, une carte avec Greffe se joue, en tour Agent, avec une seconde carte, et les cartes Tleilaxu se paient en Spécimens. Pour toute l’extension, suivez son livret.",
-  "aide.avis_onze": "Avec la variante, la partie va à 11 Points de Victoire, là où ces pages disent 10."
+  "manche.pour_avec": "Pour une partie à {n} joueurs, avec {boites}. Cela se change à l’accueil.",
+  "aide.voir_immortality": "Celles d’Immortalité, livret Immo p. {page}",
+  "aide.renvoi_greffe": "Comment jouer une carte à Greffe",
+  "aide.renvoi_bene": "Voir le Bene Tleilax",
+  "g.recherche": "Recherche",
+  "q.recherche": "Recherche"
 }

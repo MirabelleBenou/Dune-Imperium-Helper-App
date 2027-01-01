@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lienLivret, scene } from '../js/vues.js';
+import { lienLivret, marque, pagesDe, scene } from '../js/vues.js'; // Lot v0.10 — marque et pagesDe
 // Lot v0.5
-import { DONNEES } from '../js/regles.js';
+import { DONNEES, miseEnPlace } from '../js/regles.js';
 
 // [étapes cochées, scène attendue]
 const CAS = {
@@ -65,4 +65,61 @@ test('lienLivret : le livret de la bonne boîte, dans la bonne langue, avec ou s
   // Sans livret dit, celui du jeu de base.
   assert.equal(lienLivret('fr', 4), `${CDN}FR_DUNE_IMPERIUM_Rules_2021_5_4.pdf#page=4`);
   assert.equal(lienLivret('en'), `${CDN}DUNE_IMPERIUM_Rules_2020_10_26.pdf`);
+});
+
+// Lot v0.10 — les pages que montre une étape ou un geste : une par livret d'extension quand la première source en est un.
+test('pagesDe : la seule première source du jeu de base, sinon une page par livret d\'extension', () => {
+  const de = (...sources) => pagesDe({ sources: sources.map(([livret, page]) => ({ livret, page })) })
+    .map(({ livret, page }) => `${livret} ${page}`);
+  // La première source est au livret de base, ou à la FAQ : elle seule, même si une extension suit.
+  assert.deepEqual(de(['base', 4], ['ix', 3]), ['base 4']);
+  assert.deepEqual(de(['faq', 2], ['immortality', 5]), ['faq 2']);
+  // Une extension : sa première page citée, et elle seule de son livret ; le livret de base et la FAQ ne suivent pas.
+  assert.deepEqual(de(['ix', 3], ['ix', 2], ['base', 4]), ['ix 3']);
+  assert.deepEqual(de(['immortality', 5], ['faq', 4], ['base', 4], ['immortality', 3]), ['immortality 5']);
+  // Deux extensions : une page chacune, dans l'ordre des sources.
+  assert.deepEqual(de(['ix', 3], ['ix', 2], ['immortality', 4], ['immortality', 3], ['base', 4]),
+    ['ix 3', 'immortality 4']);
+  assert.deepEqual(de(['immortality', 5], ['ix', 3]), ['immortality 5', 'ix 3']);
+});
+
+// Chaque étape d'une partie avec les deux extensions, à deux puis à trois, et ses pages.
+const PAGES_DES_DEUX = `
+  base-plateau:base-4 ix-choam:ix-3 im-station:immortality-5 base-mentat:base-4 base-alliances:base-4 ix-conflits:ix-3
+  ix-plateau:ix-3 ix-technologies:ix-3 ix-im-intrigues:ix-3+immortality-5 ix-im-imperium:ix-3+immortality-4
+  base-reserve:base-4 base-banque:base-5 im-plateau:immortality-4 im-rangee:immortality-4 ix-hagal-couleur:ix-8
+  ix-hagal-deck:ix-8 ix-chefs:ix-3 im-paquets:immortality-5 base-eau:base-5 base-couleurs:base-5 base-agents:base-5
+  base-score-0:base-5 base-combat:base-5 base-influence:base-5 base-garnison:base-5 ix-cargo:ix-3 ix-cuirasses:ix-3
+  im-jetons:immortality-4 im-atomiques:immortality-5 base-reserve-perso:base-5 base-premier:base-5 ix-tessia:ix-2
+  ix-hundro:ix-10 base-baron:base-13`;
+
+test('pagesDe : chaque étape d\'une partie avec les deux extensions', () => {
+  const lire = (joueurs) => miseEnPlace(
+    { boite: 'base', ix: true, epique: false, immortality: true, onze: false, joueurs })
+    .map((etape) => `${etape.id}:${pagesDe(etape).map(({ livret, page }) => `${livret}-${page}`).join('+')}`);
+  const attendues = PAGES_DES_DEUX.trim().split(/\s+/);
+  assert.deepEqual(lire(2), attendues);
+  assert.deepEqual(lire(3), attendues.filter((ligne) => !ligne.startsWith('ix-hagal')));
+});
+
+// La marque se teste sans page : un élément de quelques lignes suffit, et sans dictionnaire t() rend la clé.
+globalThis.document = { createElement: () => ({ append() {} }) };
+
+test('marque : chaque valeur de `si` qui compte, et l\'ordre quand il y en a deux', () => {
+  const textes = (si) => marque({ si }).map(({ className, textContent }) => `${className} ${textContent}`);
+  const IX = 'marque table.marque_ix';
+  const EPIQUE = 'marque table.marque_epique';
+  const IMMORTALITE = 'marque table.marque_immortality';
+  assert.deepEqual(textes(undefined), []);
+  assert.deepEqual(textes({ ix: false, epique: false, immortality: false, onze: false }), []);
+  assert.deepEqual(textes({ ix: true }), [IX]);
+  assert.deepEqual(textes({ epique: true }), [EPIQUE]);
+  assert.deepEqual(textes({ ix: true, epique: true }), [EPIQUE]);
+  assert.deepEqual(textes({ immortality: true }), [IMMORTALITE]);
+  assert.deepEqual(textes({ onze: true }), [IMMORTALITE]);
+  assert.deepEqual(textes({ immortality: true, onze: true }), [IMMORTALITE]);
+  assert.deepEqual(textes({ ix: false, immortality: true }), [IMMORTALITE]);
+  assert.deepEqual(textes({ ix: true, immortality: false }), [IX]);
+  assert.deepEqual(textes({ ix: true, immortality: true }), [IX, IMMORTALITE]);
+  assert.deepEqual(textes({ epique: true, immortality: true }), [EPIQUE, IMMORTALITE]);
 });

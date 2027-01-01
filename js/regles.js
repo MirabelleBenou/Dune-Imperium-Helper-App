@@ -98,7 +98,8 @@ const NOTE_HAGAL = {
 // Une étape par donnée, dans l'ordre où l'on installe la table. `joueurs` : les nombres de joueurs concernés ;
 // `pile` : la composition d'une pile, de haut en bas ; `sources` : le livret et la page.
 // Lot v0.7 — `si` : ce que la combinaison doit porter, axe par axe, pour que l'étape soit là ; sans `si`, elle est là
-// quelles que soient les boîtes. La première source est celle que montre l'écran.
+// quelles que soient les boîtes. L'écran montre la page de la première source ; quand c'est celle d'un livret d'extension,
+// une page par livret d'extension que citent les sources.
 // Lot v0.8 — `joueurs` et `si` se lisent par vaut(), ici comme dans l'aide de jeu.
 // Lot v0.9 — `ajouts` : les cartes que chaque boîte met dans un deck ; `notes` : des lignes de plus au texte, chacune
 // avec son `si`. Les étapes des decks composés viennent de composer(), à leur rang.

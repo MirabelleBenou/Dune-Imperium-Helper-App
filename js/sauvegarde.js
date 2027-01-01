@@ -33,7 +33,7 @@ export function lire(objet) {
   if (objet.format !== FORMAT) throw new Error('état illisible : format inconnu');
   if (![1, 2, SCHEMA].includes(objet.schema)) throw new Error('état illisible : schéma inconnu'); // Lot v0.9
   if (!estObjet(objet.partie)) throw new Error('état illisible : partie absente');
-  // Lot v0.7 — une partie de schéma 1 n'avait pas d'extension.
+  // Lot v0.7 — une partie d'un schéma ancien se lit sans les extensions que ce schéma ne connaissait pas.
   const combinaison = combinaisonDe({ ...objet.partie, ...INCONNUS[objet.schema] }); // Lot v0.9
   const { faites } = objet.partie;
   if (!permise(combinaison)) throw new Error('état illisible : combinaison non permise');
