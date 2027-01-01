@@ -8,7 +8,7 @@
 // Un geste : `titre`, `texte`, `sources`, et selon le cas `rangs` (un rang, un prix), `lieux` (des id de CASES, dans
 // js/aide.js : leur nom vient de là), `departage`, `apres`. `apres` et les `lignes` de `hagal` sont des listes de textes.
 // Lot v0.8 — `si` sur un geste, un critère de départage, une ligne ou un encadré. `encadres` d'une phase : des blocs
-// repliés, avec `id`, `symbole`, `page`, `sources`, `nom`, `lignes` (`tete`, s'il en faut une), `piste` (ses étages, du
+// repliés, avec `id`, `symbole`, `sources`, `nom`, `lignes` (`tete`, s'il en faut une), `piste` (ses étages, du
 // haut vers le départ : `etage`, `dessins`, `gains`) et `apres`.
 // Lot v0.10 — `si` peut aussi nommer Immortalité et sa variante. Une ligne peut porter `dessin` (un symbole en tête de son
 // paragraphe) ; un encadré, `rail` (la piste Tleilaxu : les dessins de chaque case, depuis la première) et `pages` (les
@@ -376,7 +376,6 @@ export const PHASES = [
         id: 'cargo',
         si: { ix: true },
         symbole: 'cargo',
-        page: 5,
         sources: [{ livret: 'ix', page: 5 }],
         nom: { fr: 'Le Cargo', en: 'The Freighter' },
         lignes: [
@@ -418,7 +417,6 @@ export const PHASES = [
         id: 'technologies',
         si: { ix: true },
         symbole: 'technologie',
-        page: 4,
         sources: [{ livret: 'ix', page: 4 }, { livret: 'faq', page: 1 }, { livret: 'faq', page: 4 }],
         nom: { fr: 'Les Technologies', en: 'Tech tiles' },
         lignes: [
@@ -449,7 +447,6 @@ export const PHASES = [
         id: 'greffe',
         si: { immortality: true },
         symbole: 'greffe',
-        page: 10,
         pages: [10, 11],
         sources: [{ livret: 'immortality', page: 10 }, { livret: 'immortality', page: 11 }],
         nom: { fr: 'La Greffe', en: 'Graft' },
@@ -486,7 +483,6 @@ export const PHASES = [
         id: 'bene-tleilax',
         si: { immortality: true },
         symbole: 'tleilaxu',
-        page: 6,
         pages: [8, 9, 6, 7],
         sources: [
           { livret: 'immortality', page: 6 },
@@ -535,8 +531,8 @@ export const PHASES = [
         rail: [[], ['intrigue'], [], ['pv', 'epice'], [], ['intrigue'], ['pv']],
         apres: [
           {
-            fr: 'Cases 2 et 6 : 1 Intrigue. Cases 4 et 7 : 1 Point de Victoire ; sur la 4, qui arrive en premier prend aussi les 2 Épice.',
-            en: 'Spaces 2 and 6: 1 Intrigue card. Spaces 4 and 7: 1 Victory Point; on space 4, whoever gets there first also takes the 2 spice.',
+            fr: 'Cases 1, 3 et 5 : rien. Cases 2 et 6 : 1 Intrigue. Cases 4 et 7 : 1 Point de Victoire ; sur la 4, qui arrive en premier prend aussi les 2 Épice.',
+            en: 'Spaces 1, 3 and 5: nothing. Spaces 2 and 6: 1 Intrigue card. Spaces 4 and 7: 1 Victory Point; on space 4, whoever gets there first also takes the 2 spice.',
           },
         ],
       },

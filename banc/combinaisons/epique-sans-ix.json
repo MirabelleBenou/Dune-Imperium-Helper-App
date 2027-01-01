@@ -5,6 +5,8 @@
   "epique": true,
   "immortality": false,
   "onze": false,
+  "bloodlines": false,
+  "tech": false,
   "joueurs": 3
  },
  "permise": false

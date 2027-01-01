@@ -182,5 +182,16 @@
   "aide.renvoi_greffe": "Comment jouer une carte à Greffe",
   "aide.renvoi_bene": "Voir le Bene Tleilax",
   "g.recherche": "Recherche",
-  "q.recherche": "Recherche"
+  "q.recherche": "Recherche",
+  "boite.bloodlines": "Lignées",
+  "boite.bloodlines_detail": "Avec le jeu de base, sans Insurrection",
+  "partie.tech": "Module Technologies",
+  "partie.tech_detail": "Des tuiles à acheter contre de l’Épice, fournies dans Lignées. Avec L’Avènement d’Ix, elles se mêlent aux siennes.",
+  "table.page_bloodlines": "Livret Lignées p. {page}",
+  "table.court_bloodlines": "Lign. p. {page}",
+  "table.marque_bloodlines": "Lignées",
+  "reglages.livret_bloodlines_fr": "Livret de Lignées, en français",
+  "reglages.livret_bloodlines_en": "Livret de Lignées, en anglais",
+  "aide.avis": "Ces pages ne couvrent pas encore Lignées",
+  "aide.avis_detail": "Entre autres, un Agent envoyé sur la case d’un Commandeur Sardaukar permet de recruter ce Commandeur contre 2 Solari, et le Module Technologies apporte des tuiles à acheter contre de l’Épice. Pour toute l’extension, suivez son livret."
 }

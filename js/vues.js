@@ -53,9 +53,9 @@ export function dessinerChoix(id, nom, options, courant) {
   });
 }
 
-// Lot v0.9 — les deux axes d'Immortalité.
-const etapesDe = ({ boite, ix, epique, immortality, onze, joueurs }) => miseEnPlace(
-  { boite, ix, epique, immortality, onze, joueurs });
+// Lot v0.9 — les deux axes d'Immortalité. Lot v0.11 — et ceux de Lignées.
+const etapesDe = ({ boite, ix, epique, immortality, onze, bloodlines, tech, joueurs }) => miseEnPlace(
+  { boite, ix, epique, immortality, onze, bloodlines, tech, joueurs });
 
 // Lot v0.2 — la scène du ciel, de 1 à 4, selon la part des étapes cochées : 4 quand toutes le sont, 1 sous le quart,
 // 2 sous les 60 %, 3 sinon.
@@ -86,10 +86,10 @@ const sceau = (groupe) => el('span', { classe: 'sceau' }, dessin(`s-${groupe}`))
 const tableau = () => el('div', { classe: 'tableau', 'aria-hidden': 'true' });
 
 // Lot v0.9 — les livrets d'extension : leur adresse a leur code pour préfixe (js/liens.js).
-const EXTENSIONS = ['ix', 'immortality'];
+const EXTENSIONS = ['ix', 'immortality', 'bloodlines']; // Lot v0.11 — « bloodlines »
 
 // Lot v0.7 — `livret` : « base », le livret du jeu de base, ou « ix », celui de l'extension (Lot v0.9 — ou
-// « immortality »).
+// « immortality » ; Lot v0.11 — ou « bloodlines »).
 export const lienLivret = (langue, page, livret = 'base') => {
   const adresse = EXTENSIONS.includes(livret) ? LIENS[`${livret}_${langue}`] : LIENS[langue];
   return page === undefined ? adresse : `${adresse}#page=${page}`;
@@ -99,6 +99,7 @@ export const lienLivret = (langue, page, livret = 'base') => {
 function nomPage(page, livret) {
   if (livret === 'ix') return t('table.page_ix', { page });
   if (livret === 'immortality') return t('table.page_immortality', { page });
+  if (livret === 'bloodlines') return t('table.page_bloodlines', { page }); // Lot v0.11
   return t('table.page', { page });
 }
 
@@ -114,7 +115,12 @@ function lienEtape(langue, page, livret) {
   const lien = lienPage(langue, page, livret);
   if (!EXTENSIONS.includes(livret)) return lien;
   lien.setAttribute('aria-label', lien.textContent);
-  lien.textContent = livret === 'ix' ? t('table.court_ix', { page }) : t('table.court_immortality', { page });
+  // Lot v0.11 — un texte court par livret d'extension.
+  lien.textContent = {
+    ix: t('table.court_ix', { page }),
+    immortality: t('table.court_immortality', { page }),
+    bloodlines: t('table.court_bloodlines', { page }),
+  }[livret];
   return lien;
 }
 
@@ -130,11 +136,13 @@ export function pagesDe({ sources }) {
 
 // Lot v0.8 — la marque de ce que change l'extension, devant un titre ou un nom ; son `si` dit d'où elle vient.
 // Lot v0.9 — une étape peut en porter deux : celle d'Ix ou de la Partie Épique, puis celle d'Immortalité.
+// Lot v0.11 — et une troisième, après elles : celle de Lignées.
 export function marque({ si }) {
   const textes = [];
   if (si?.epique) textes.push(t('table.marque_epique'));
   else if (si?.ix) textes.push(t('table.marque_ix'));
   if (si?.immortality || si?.onze) textes.push(t('table.marque_immortality'));
+  if (si?.bloodlines || si?.tech) textes.push(t('table.marque_bloodlines')); // Lot v0.11
   return textes.map((texte) => el('span', { classe: 'marque', texte }));
 }
 
@@ -152,10 +160,11 @@ export function renvoi({ renvoi: encadre }) {
 }
 
 // Lot v0.7 — les boîtes prises : leur dessin et leur nom. Le jeu de base est toujours là.
-const boitesPrises = ({ ix, immortality }) => [
+const boitesPrises = ({ ix, immortality, bloodlines }) => [
   ['s-boite-base', t('boite.base')],
   ...(ix ? [['s-boite-ix', t('boite.ix')]] : []),
   ...(immortality ? [['s-boite-immortality', t('boite.immortality')]] : []), // Lot v0.9
+  ...(bloodlines ? [['s-boite-bloodlines', t('boite.bloodlines')]] : []), // Lot v0.11
 ];
 
 // Lot v0.7 — la ligne de l'accueil : un sceau par boîte prise, puis leurs noms, et la Partie Épique si elle est jouée.
@@ -166,12 +175,13 @@ function dessinerLigne(partie) {
   if (partie.epique) noms.push(t('partie.epique_court'));
   // Lot v0.9 — la variante, qui se dit autrement à quatre.
   if (partie.onze) noms.push(partie.joueurs === 4 ? t('partie.onze_quatre') : t('partie.onze'));
+  if (partie.tech) noms.push(t('partie.tech')); // Lot v0.11
   $('resume').textContent = noms.join(', ');
 }
 
 // Lot v0.7 — l'écran « La partie ». La boîte de base est prise et fixe, dans la page ; les boutons ne sont pas recréés :
 // le focus reste sur celui que l'on vient de toucher.
-export function dessinerPartie({ ix, epique, immortality, onze }) {
+export function dessinerPartie({ ix, epique, immortality, onze, bloodlines, tech }) {
   $('b-ix').checked = ix;
   $('options-ix').hidden = !ix;
   $('epique').setAttribute('aria-pressed', String(epique));
@@ -179,6 +189,21 @@ export function dessinerPartie({ ix, epique, immortality, onze }) {
   $('b-immortality').checked = immortality;
   $('options-immortality').hidden = !immortality;
   $('onze').setAttribute('aria-pressed', String(onze));
+  // Lot v0.11
+  $('b-bloodlines').checked = bloodlines;
+  $('options-bloodlines').hidden = !bloodlines;
+  $('tech').setAttribute('aria-pressed', String(tech));
+}
+
+// Lot v0.11 — l'avis de l'aide de jeu, qui ne couvre pas encore Lignées : il n'est là que si la boîte est prise, et mène
+// à la page du livret. Son titre et son texte sont dans la page, où il reste ouvert tant qu'on ne le ferme pas.
+const PAGE_AVIS = 4;
+
+export function dessinerAvis({ bloodlines }, langue) {
+  $('avis').hidden = !bloodlines;
+  const lien = $('avis-livret');
+  lien.href = lienLivret(langue, PAGE_AVIS, 'bloodlines');
+  lien.textContent = t('table.page_bloodlines', { page: PAGE_AVIS });
 }
 
 export function dessinerAccueil(partie) {
@@ -201,6 +226,13 @@ function ligneEtape(etape, partie, langue) {
   const corps = el('span', {},
     el('b', {}, ...marque(etape), etape.titre[langue]),
     el('span', { classe: 'detail', texte: etape.texte[langue] }));
+  // Lot v0.11 — les lignes de l'étape qui valent pour la partie : la tête en gras, ou un intertitre sans elle.
+  if (etape.lignes) {
+    corps.append(el('span', { classe: 'lignes' }, ...etape.lignes.filter((ligne) => vaut(ligne, partie))
+      .map((ligne) => (ligne.tete
+        ? el('span', {}, el('b', { texte: ligne.tete[langue] }), ` ${ligne[langue]}`)
+        : el('span', { classe: 'inter', texte: ligne[langue] })))));
+  }
   // Lot v0.9 — les lignes de plus au texte, puis les cartes que chaque boîte ajoute à un deck.
   corps.append(...(etape.notes ?? []).filter((note) => vaut(note, partie))
     .map((note) => el('span', { classe: 'detail', texte: note[langue] })));
@@ -280,11 +312,13 @@ export function dessinerReglages(langue, ambiance) {
   // Le nom d'une langue s'écrit dans cette langue : il ne se traduit pas.
   dessinerChoix('langues', 'l', [['fr', 'Français'], ['en', 'English']], langue);
   dessinerChoix('ambiances', 'a', [['auto', t('reglages.auto')], ['jour', t('reglages.jour')], ['nuit', t('reglages.nuit')]], ambiance);
-  // Lot v0.7 — le livret de base dans les deux langues, puis celui d'Ix (Lot v0.9 — et celui d'Immortalité).
+  // Lot v0.7 — le livret de base dans les deux langues, puis celui d'Ix (Lot v0.9 — et celui d'Immortalité ; Lot v0.11 —
+  // et celui de Lignées).
   const livrets = [
     ['base', { fr: t('reglages.livret_fr'), en: t('reglages.livret_en') }],
     ['ix', { fr: t('reglages.livret_ix_fr'), en: t('reglages.livret_ix_en') }],
     ['immortality', { fr: t('reglages.livret_immortality_fr'), en: t('reglages.livret_immortality_en') }], // Lot v0.9
+    ['bloodlines', { fr: t('reglages.livret_bloodlines_fr'), en: t('reglages.livret_bloodlines_en') }], // Lot v0.11
   ];
   $('liens').replaceChildren(...livrets.flatMap(([livret, titres]) => LANGUES.map((code) => el('li', {},
     el('a', { href: lienLivret(code, undefined, livret), target: '_blank', rel: 'noopener', texte: titres[code] })))));

@@ -3,6 +3,15 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.11 — 1er janvier 2027
+
+**Lignées entre dans la mise en place**
+
+- Dans « La partie », prenez Lignées, seule ou avec les autres extensions, et son Module Technologies si vous le jouez.
+- Une étape dit quelles cartes laisser de côté quand on joue sans Insurrection. Une fois la boîte triée, il suffit de la cocher.
+- Les Commandeurs Sardaukar ont leurs cases, selon votre nombre de joueurs et vos boîtes ; les Dirigeants de Lignées, leur préparation.
+- L'aide de jeu ne couvre pas encore Lignées : elle le dit quand la boîte est prise.
+
 ## v0.10 — 1er janvier 2027
 
 **L'aide de jeu connaît Immortalité**

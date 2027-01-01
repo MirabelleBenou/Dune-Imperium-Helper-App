@@ -1,0 +1,39 @@
+{
+ "combinaison": {
+  "boite": "base",
+  "ix": false,
+  "epique": false,
+  "immortality": false,
+  "onze": false,
+  "bloodlines": true,
+  "tech": false,
+  "joueurs": 4
+ },
+ "permise": true,
+ "etapes": [
+  "base-plateau",
+  "base-mentat",
+  "base-alliances",
+  "bl-commandeurs-quatre",
+  "base-conflits",
+  "bl-tri",
+  "bl-competences",
+  "bl-intrigues",
+  "bl-imperium",
+  "base-reserve",
+  "base-banque",
+  "bl-chefs",
+  "base-paquets",
+  "base-eau",
+  "base-couleurs",
+  "base-agents",
+  "base-score-1",
+  "base-combat",
+  "base-influence",
+  "base-garnison",
+  "base-reserve-perso",
+  "base-premier",
+  "bl-dirigeants",
+  "base-baron"
+ ]
+}

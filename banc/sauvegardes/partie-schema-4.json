@@ -1,0 +1,36 @@
+{
+ "format": "dune-imperium-helper",
+ "schema": 4,
+ "partie": {
+  "boite": "base",
+  "ix": true,
+  "epique": false,
+  "immortality": true,
+  "onze": true,
+  "bloodlines": true,
+  "tech": true,
+  "joueurs": 2,
+  "faites": [
+   "base-plateau",
+   "ix-choam",
+   "im-station",
+   "base-mentat",
+   "base-alliances",
+   "ix-conflits",
+   "bl-tri",
+   "ix-plateau",
+   "ix-bl-commandeurs",
+   "ix-bl-technologies",
+   "bl-competences",
+   "ix-im-bl-tech-intrigues",
+   "ix-im-bl-tech-imperium",
+   "base-reserve",
+   "base-banque",
+   "im-plateau",
+   "im-rangee",
+   "ix-hagal-couleur",
+   "ix-hagal-deck",
+   "ix-bl-chefs"
+  ]
+ }
+}

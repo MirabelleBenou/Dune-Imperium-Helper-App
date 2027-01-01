@@ -1001,6 +1001,12 @@ export const RECHERCHES_DES_BOITES = { ix: ['technologie', 'cargo', 'cuirasse'],
 export const recherches = (partie) => [...RECHERCHES, ...Object.entries(RECHERCHES_DES_BOITES)
   .filter(([boite]) => partie[boite]).flatMap(([, choix]) => choix)];
 
+// Lot v0.11 — au retour d'un renvoi, le choix du filtre que l'on avait, `quoi`, revient-il ? Seulement si la partie
+// l'offre encore et si la boîte qui l'apporte n'a pas quitté la table depuis : `departs` dit quand chaque boîte est
+// partie pour la dernière fois, `quand` le moment où le choix a été mis de côté.
+export const choixRevient = (quoi, partie, departs, quand) => recherches(partie).includes(quoi)
+  && Object.entries(RECHERCHES_DES_BOITES).every(([boite, choix]) => !choix.includes(quoi) || departs[boite] < quand);
+
 // La quantité d'un choix qu'une case donne : la somme de ses gains de cette sorte. Le meilleur prix d'une vente compte
 // en Solari ; l'échange compte 2 cartes et 1 carte détruite ; le Mentat compte comme un Agent. Le bonus de contrôle ne
 // compte jamais.

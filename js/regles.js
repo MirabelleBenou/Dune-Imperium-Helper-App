@@ -9,6 +9,8 @@ export const LIVRETS = {
   ix: { pages: 12 },
   // Lot v0.9 — « immortality », le livret de l'extension Immortalité.
   immortality: { pages: 16 },
+  // Lot v0.11 — « bloodlines », le livret de l'extension Lignées.
+  bloodlines: { pages: 12 },
 };
 
 // Lot v0.9 — les decks Intrigue et Imperium reçoivent des cartes de plusieurs boîtes : leur étape se compose. Pour
@@ -16,6 +18,9 @@ export const LIVRETS = {
 // ce que chaque boîte apporte, une ligne par boîte, dans l'ordre de la table.
 const IX = { fr: 'L’Avènement d’Ix', en: 'Rise of Ix' };
 const IMMORTALITE = { fr: 'Immortalité', en: 'Immortality' };
+// Lot v0.11 — Lignées et son Module Technologies, qui ajoute ses cartes à part.
+const LIGNEES = { fr: 'Lignées', en: 'Bloodlines' };
+const MODULE_TECHNOLOGIES = { fr: 'Module Technologies', en: 'Tech Module' };
 
 // La phrase propre d'une boîte, pour le deck Imperium.
 const IMPERIUM_IX = {
@@ -46,6 +51,9 @@ const DECKS = {
     boites: [
       { axe: 'ix', prefixe: 'ix', boite: IX, cartes: 17, sources: [{ livret: 'ix', page: 3 }] },
       { axe: 'immortality', prefixe: 'im', boite: IMMORTALITE, cartes: 15, sources: [{ livret: 'immortality', page: 5 }] },
+      // Lot v0.11
+      { axe: 'bloodlines', prefixe: 'bl', boite: LIGNEES, cartes: 10, sources: [{ livret: 'bloodlines', page: 3 }, { livret: 'bloodlines', page: 2 }] },
+      { axe: 'tech', avec: 'bloodlines', prefixe: 'tech', boite: MODULE_TECHNOLOGIES, cartes: 2, sources: [{ livret: 'bloodlines', page: 6 }] },
     ],
   },
   imperium: {
@@ -61,15 +69,21 @@ const DECKS = {
     boites: [
       { axe: 'ix', prefixe: 'ix', boite: IX, cartes: 35, phrase: IMPERIUM_IX, sources: [{ livret: 'ix', page: 3 }, { livret: 'ix', page: 2 }] },
       { axe: 'immortality', prefixe: 'im', boite: IMMORTALITE, cartes: 30, phrase: IMPERIUM_IMMORTALITE, sources: [{ livret: 'immortality', page: 4 }, { livret: 'immortality', page: 3 }, { livret: 'immortality', page: 8 }] },
+      // Lot v0.11
+      { axe: 'bloodlines', prefixe: 'bl', boite: LIGNEES, cartes: 18, sources: [{ livret: 'bloodlines', page: 3 }, { livret: 'bloodlines', page: 2 }] },
+      { axe: 'tech', avec: 'bloodlines', prefixe: 'tech', boite: MODULE_TECHNOLOGIES, cartes: 2, sources: [{ livret: 'bloodlines', page: 6 }] },
     ],
   },
 };
 
 // Lot v0.9 — une étape par ensemble de boîtes : aucune, la première, la deuxième, les deux, et ainsi de suite. Son `id`
 // joint les préfixes des boîtes prises (« base » sans boîte), son `si` dit de chaque boîte si elle est là.
+// Lot v0.11 — une ligne qui porte `avec` n'entre dans un ensemble qu'avec la boîte qu'elle nomme.
 function composer(deck) {
   const { titre, seul, melange, boites } = DECKS[deck];
-  const ensembles = boites.reduce((avant, boite) => [...avant, ...avant.map((prises) => [...prises, boite])], [[]]);
+  const ensembles = boites.reduce((avant, boite) => [...avant, ...avant
+    .filter((prises) => !boite.avec || prises.some(({ axe }) => axe === boite.avec)) // Lot v0.11
+    .map((prises) => [...prises, boite])], [[]]);
   return ensembles.map((prises) => {
     const phrases = [AJOUTER, ...prises.map(({ phrase }) => phrase).filter(Boolean), melange];
     const livrets = [...prises.flatMap(({ sources }) => sources), { livret: 'base', page: 4 }];
@@ -95,6 +109,83 @@ const NOTE_HAGAL = {
   sources: [{ livret: 'immortality', page: 13 }, { livret: 'immortality', page: 3 }],
 };
 
+// Lot v0.11 — les cartes Maison Hagal de Lignées, qui ne vont pas toutes au deck.
+const NOTE_HAGAL_BL = {
+  si: { bloodlines: true },
+  fr: 'Les 6 cartes Hagal de Lignées restent à part : 4 ne servent qu’en solo, et les 2 Sietch de Tuek seulement si quelqu’un joue Esmar Tuek.',
+  en: 'Keep the 6 Hagal cards from Bloodlines aside: 4 are for solo games only, and the 2 Tuek’s Sietch cards only if someone plays Esmar Tuek.',
+  sources: [{ livret: 'bloodlines', page: 8 }],
+};
+
+// Lot v0.11 — les Commandeurs Sardaukar : le texte selon le nombre de cases à garnir, et les lignes communes.
+const TITRE_COMMANDEURS = { fr: 'Commandeurs Sardaukar', en: 'Sardaukar Commanders' };
+const CINQ_CASES = {
+  fr: 'Prendre les 7 en plastique ou les 7 en bois, jamais des deux sortes. Un sur chacune de ces 5 cases, en laissant la place d’un Agent. Un autre près du plateau, où sera la banque, pour la carte Standard Sardaukar. Le dernier retourne dans la boîte.',
+  en: 'Take the 7 plastic ones or the 7 wooden ones, never a mix. One on each of these 5 spaces, with room left for an Agent. Another goes beside the board, where the bank will be, for the Sardaukar Standard card. The last one goes back in the box.',
+};
+const SIX_CASES = {
+  fr: 'Prendre les 7 en plastique ou les 7 en bois, jamais des deux sortes. Un sur chacune de ces 6 cases, en laissant la place d’un Agent. Le dernier près du plateau, où sera la banque, pour la carte Standard Sardaukar.',
+  en: 'Take the 7 plastic ones or the 7 wooden ones, never a mix. One on each of these 6 spaces, with room left for an Agent. The last one goes beside the board, where the bank will be, for the Sardaukar Standard card.',
+};
+const EMPEREUR = { tete: { fr: 'Empereur :', en: 'Emperor:' }, fr: 'Conspirer, Richesse', en: 'Conspire, Wealth' };
+const GUILDE = { tete: { fr: 'Guilde Spatiale :', en: 'Spacing Guild:' }, fr: 'Espace Plissé', en: 'Foldspace' };
+
+// Lot v0.11 — ce que Lignées dit du deck Conflit et du choix du Dirigeant.
+const NOTE_CONFLITS = {
+  si: { bloodlines: true },
+  fr: 'Les 2 cartes Conflit de Lignées n’y entrent pas.',
+  en: 'The 2 Conflict cards from Bloodlines stay out of it.',
+  sources: [{ livret: 'bloodlines', page: 3 }],
+};
+const NOTE_YRKOON = {
+  si: { bloodlines: true },
+  fr: 'Le Timonier Y’rkoon part sans eau, et sans Chevalière dans son deck : 9 cartes au lieu de 10.',
+  en: 'Steersman Y’rkoon starts without water, and without the Signet Ring in his deck: 9 cards, not 10.',
+  sources: [{ livret: 'bloodlines', page: 2 }],
+};
+const NOTE_KOTA = {
+  si: { tech: true },
+  fr: 'Avec le Module Technologies, Kota Odax d’Ix se joue aussi.',
+  en: 'With the Tech Module, Kota Odax of Ix is available too.',
+  sources: [{ livret: 'bloodlines', page: 6 }],
+};
+
+// Lot v0.11 — les Dirigeants de Lignées qui se préparent : le titre, le texte et les lignes communes aux deux étapes.
+const TITRE_DIRIGEANTS = { fr: 'Les Dirigeants de Lignées, s’ils sont en jeu', en: 'Bloodlines Leaders, if in play' };
+const TEXTE_DIRIGEANTS = {
+  fr: 'Préparer seulement ceux que l’on a pris ; en cas de doute, leur carte fait foi. Aucun d’eux ? Cocher et passer.',
+  en: 'Prepare only the ones in play; if in doubt, go by their card. None of these? Check this off and move on.',
+};
+const DIRIGEANTS = [
+  {
+    tete: { fr: 'Chani :', en: 'Chani:' },
+    fr: 'le jeton Tactique sur la piste de sa carte, à la case du nombre de joueurs.',
+    en: 'the Tactics token on the track of her card, on the space for your number of players.',
+  },
+  {
+    tete: { fr: 'Esmar Tuek :', en: 'Esmar Tuek:' },
+    fr: 'la case Sietch de Tuek, près du plateau.',
+    en: 'the Tuek’s Sietch space, near the board.',
+    joueurs: [3, 4],
+  },
+  {
+    tete: { fr: 'Esmar Tuek :', en: 'Esmar Tuek:' },
+    fr: 'la case Sietch de Tuek, près du plateau, et les 2 cartes Hagal Sietch de Tuek, à mélanger au deck Maison Hagal.',
+    en: 'the Tuek’s Sietch space, near the board, and the 2 Tuek’s Sietch cards, to shuffle into the House Hagal deck.',
+    joueurs: [2],
+  },
+  {
+    tete: { fr: 'Timonier Y’rkoon :', en: 'Steersman Y’rkoon:' },
+    fr: 'ni eau, ni Chevalière dans son deck. Sur 5 cartes Navigation tirées au hasard parmi ses 9, en garder 4, face cachée le long du bord supérieur de sa carte : la première à jouer au numéro 1, la dernière au 4. Ranger les 5 autres dans la boîte.',
+    en: 'no water, and no Signet Ring in his deck. Out of 5 Navigation cards drawn at random from his 9, keep 4, face down along the top edge of his card: the first to play at number 1, the last at 4. Put the other 5 back in the box.',
+  },
+  {
+    tete: { fr: 'Piter De Vries :', en: 'Piter De Vries:' },
+    fr: 'mélanger ses 12 Intrigues Tordues et les poser en pile près de soi, face cachée, à part du deck Intrigue.',
+    en: 'shuffle his 12 Twisted Intrigue cards and set them near you in a face-down stack, apart from the Intrigue Deck.',
+  },
+];
+
 // Une étape par donnée, dans l'ordre où l'on installe la table. `joueurs` : les nombres de joueurs concernés ;
 // `pile` : la composition d'une pile, de haut en bas ; `sources` : le livret et la page.
 // Lot v0.7 — `si` : ce que la combinaison doit porter, axe par axe, pour que l'étape soit là ; sans `si`, elle est là
@@ -103,6 +194,8 @@ const NOTE_HAGAL = {
 // Lot v0.8 — `joueurs` et `si` se lisent par vaut(), ici comme dans l'aide de jeu.
 // Lot v0.9 — `ajouts` : les cartes que chaque boîte met dans un deck ; `notes` : des lignes de plus au texte, chacune
 // avec son `si`. Les étapes des decks composés viennent de composer(), à leur rang.
+// Lot v0.11 — `lignes` : des lignes sous le texte ; `tete` vient en gras, une ligne sans `tete` est un intertitre ;
+// `joueurs` et `si` s'y lisent par vaut() ; elles ne changent rien à l'`id`.
 export const DONNEES = [
   {
     id: 'base-plateau',
@@ -162,6 +255,43 @@ export const DONNEES = [
     },
     sources: [{ livret: 'base', page: 4 }],
   },
+  // Lot v0.11
+  {
+    id: 'bl-commandeurs',
+    groupe: 'plateau',
+    joueurs: [2, 3],
+    si: { bloodlines: true, ix: false },
+    titre: TITRE_COMMANDEURS,
+    texte: CINQ_CASES,
+    lignes: [
+      EMPEREUR,
+      GUILDE,
+      {
+        tete: { fr: 'Landsraad :', en: 'Landsraad:' },
+        fr: 'Haut Conseil, Rallier des Troupes',
+        en: 'High Council, Rally Troops',
+      },
+    ],
+    sources: [{ livret: 'bloodlines', page: 3 }],
+  },
+  {
+    id: 'bl-commandeurs-quatre',
+    groupe: 'plateau',
+    joueurs: [4],
+    si: { bloodlines: true, ix: false },
+    titre: TITRE_COMMANDEURS,
+    texte: SIX_CASES,
+    lignes: [
+      EMPEREUR,
+      GUILDE,
+      {
+        tete: { fr: 'Landsraad :', en: 'Landsraad:' },
+        fr: 'Haut Conseil, Rallier des Troupes, Hall de l’Oratoire',
+        en: 'High Council, Rally Troops, Hall of Oratory',
+      },
+    ],
+    sources: [{ livret: 'bloodlines', page: 3 }],
+  },
   {
     id: 'base-conflits',
     groupe: 'plateau',
@@ -174,6 +304,7 @@ export const DONNEES = [
     },
     pile: [{ cartes: 1, niveau: 'I' }, { cartes: 5, niveau: 'II' }, { cartes: 4, niveau: 'III' }],
     sources: [{ livret: 'base', page: 4 }],
+    notes: [NOTE_CONFLITS], // Lot v0.11
   },
   {
     id: 'ix-conflits',
@@ -187,6 +318,7 @@ export const DONNEES = [
     },
     pile: [{ cartes: 1, niveau: 'I' }, { cartes: 5, niveau: 'II' }, { cartes: 4, niveau: 'III' }],
     sources: [{ livret: 'ix', page: 3 }, { livret: 'ix', page: 2 }, { livret: 'base', page: 4 }],
+    notes: [NOTE_CONFLITS], // Lot v0.11
   },
   {
     id: 'epique-conflits',
@@ -201,6 +333,79 @@ export const DONNEES = [
     pile: [{ cartes: 5, niveau: 'II' }, { cartes: 5, niveau: 'III' }],
     sources: [{ livret: 'ix', page: 10 }, { livret: 'ix', page: 2 }, { livret: 'base', page: 4 }],
   },
+  // Lot v0.11
+  {
+    id: 'bl-tri',
+    groupe: 'bord',
+    joueurs: [2, 3, 4],
+    si: { bloodlines: true },
+    titre: { fr: 'Trier la boîte Lignées', en: 'Sort the Bloodlines box' },
+    texte: {
+      fr: 'Sans le jeu Insurrection, une partie de la boîte ne sert pas. À faire une fois ; aux parties suivantes, refaire les tas du bas, cocher et passer.',
+      en: 'Without the Uprising game, part of the box has no use. Do this once; in later games, make the piles at the bottom again, check it off and move on.',
+    },
+    lignes: [
+      {
+        fr: 'À ranger pour de bon :',
+        en: 'To put away for good:',
+      },
+      {
+        tete: { fr: 'Rond noir cerclé de rouge :', en: 'Black disc ringed in red:' },
+        fr: 'le Module de la CHOM, soit 5 cartes Imperium, 1 Intrigue, 1 tuile Technologie et les 8 Contrats.',
+        en: 'the CHOAM Module, that is 5 Imperium cards, 1 Intrigue card, 1 Tech tile and the 8 Contracts.',
+      },
+      {
+        tete: { fr: '7 cartes Imperium :', en: '7 Imperium cards:' },
+        fr: 'Conseil Voilé, Éliminer les Alliés, les 2 Formation au Renseignement, Guerre Sainte, Montrer le Chemin, Observateur d’Arrakis.',
+        en: 'Arrakis Observer, Shrouded Counsel, Eliminate Allies, both Intelligence Training cards, Holy War, Pointing the Way.',
+      },
+      {
+        tete: { fr: '5 cartes Intrigue :', en: '5 Intrigue cards:' },
+        fr: 'Faux Ordres, Saisir Arrakis, Information Privilégiée, Unité Dormante, Ondulations sur le Sable.',
+        en: 'Grasp Arrakis, False Orders, Insider Information, Sleeper Unit, Ripples in the Sand.',
+      },
+      {
+        tete: { fr: '5 tuiles Technologie :', en: '5 Tech tiles:' },
+        fr: 'Armes Interdites, Analyse de Données Avancée, Flotte d’Ornis, Drones Espions, Panoptique.',
+        en: 'Forbidden Weapons, Advanced Data Analysis, Ornithopter Fleet, Spy Drones, Panopticon.',
+      },
+      {
+        tete: { fr: '3 Dirigeants :', en: '3 Leaders:' },
+        fr: 'Liet Kynes, Gaius Helen Mohiam, Comte Hasimir Fenring.',
+        en: 'Liet Kynes, Gaius Helen Mohiam, Count Hasimir Fenring.',
+      },
+      {
+        tete: { fr: 'Et aussi :', en: 'Also:' },
+        fr: 'les 2 Compétences Féroce, les 2 cartes Conflit, les 6 cartes Rival, et la carte Navigation aux 2 cylindres gris, le symbole d’un Espion.',
+        en: 'the 2 Fierce Skills, the 2 Conflict cards, the 6 Rival cards, and the Navigation card with 2 gray cylinders, the symbol for a Spy.',
+      },
+      {
+        fr: 'À garder en tas :',
+        en: 'To keep in piles:',
+      },
+      {
+        tete: { fr: 'Engrenage devant le nom :', en: 'Cog before the name:' },
+        fr: 'le Module Technologies, soit 2 cartes Imperium, 2 cartes Intrigue et la Dirigeante Kota Odax d’Ix.',
+        en: 'the Tech Module, that is 2 Imperium cards, 2 Intrigue cards and the Leader Kota Odax of Ix.',
+      },
+      {
+        tete: { fr: 'Portrait de Piter De Vries :', en: 'Piter De Vries’s portrait:' },
+        fr: 'ses 12 Intrigues Tordues. Elles ne vont pas dans le deck Intrigue.',
+        en: 'his 12 Twisted Intrigue cards. They do not go in the Intrigue Deck.',
+      },
+      {
+        tete: { fr: '6 cartes Maison Hagal :', en: '6 House Hagal cards:' },
+        fr: 'seulement à deux joueurs ou en solo.',
+        en: 'only for two players or a solo game.',
+      },
+    ],
+    sources: [
+      { livret: 'bloodlines', page: 3 },
+      { livret: 'bloodlines', page: 2 },
+      { livret: 'bloodlines', page: 6 },
+      { livret: 'bloodlines', page: 8 },
+    ],
+  },
   {
     id: 'ix-plateau',
     groupe: 'bord',
@@ -213,17 +418,101 @@ export const DONNEES = [
     },
     sources: [{ livret: 'ix', page: 3 }],
   },
+  // Lot v0.11
+  {
+    id: 'ix-bl-commandeurs-quatre',
+    groupe: 'bord',
+    joueurs: [4],
+    si: { bloodlines: true, ix: true },
+    titre: TITRE_COMMANDEURS,
+    texte: SIX_CASES,
+    lignes: [
+      EMPEREUR,
+      GUILDE,
+      { tete: { fr: 'Landsraad :', en: 'Landsraad:' }, fr: 'Haut Conseil', en: 'High Council' },
+      {
+        tete: { fr: 'Plateau Ix :', en: 'Ix board:' },
+        fr: 'Cuirassé, Négociation de Technologie',
+        en: 'Dreadnought, Tech Negotiation',
+      },
+    ],
+    sources: [{ livret: 'bloodlines', page: 7 }, { livret: 'bloodlines', page: 3 }],
+  },
+  {
+    id: 'ix-bl-commandeurs',
+    groupe: 'bord',
+    joueurs: [2, 3],
+    si: { bloodlines: true, ix: true },
+    titre: TITRE_COMMANDEURS,
+    texte: CINQ_CASES,
+    lignes: [
+      EMPEREUR,
+      GUILDE,
+      { tete: { fr: 'Landsraad :', en: 'Landsraad:' }, fr: 'Haut Conseil', en: 'High Council' },
+      { tete: { fr: 'Plateau Ix :', en: 'Ix board:' }, fr: 'Cuirassé', en: 'Dreadnought' },
+    ],
+    sources: [{ livret: 'bloodlines', page: 7 }, { livret: 'bloodlines', page: 3 }],
+  },
   {
     id: 'ix-technologies',
     groupe: 'bord',
     joueurs: [2, 3, 4],
-    si: { ix: true },
+    si: { ix: true, tech: false },
     titre: { fr: 'Les 18 tuiles Technologie', en: 'The 18 Tech tiles' },
     texte: {
       fr: 'Mélangées face cachée, en 3 piles de 6 sur les 3 emplacements vides, à droite du plateau Ix. Retourner la première de chaque pile.',
       en: 'Shuffled face down, in 3 stacks of 6 on the 3 empty spots, on the right of the Ix board. Turn the top one of each stack face up.',
     },
     sources: [{ livret: 'ix', page: 3 }],
+  },
+  // Lot v0.11
+  {
+    id: 'bl-ambassade',
+    groupe: 'bord',
+    joueurs: [2, 3, 4],
+    si: { tech: true, ix: false },
+    titre: { fr: 'Le plateau Ambassade d’Ix', en: 'The Ixian Embassy board' },
+    texte: {
+      fr: 'À côté du plateau de jeu.',
+      en: 'Beside the game board.',
+    },
+    sources: [{ livret: 'bloodlines', page: 6 }],
+  },
+  {
+    id: 'bl-technologies',
+    groupe: 'bord',
+    joueurs: [2, 3, 4],
+    si: { tech: true, ix: false },
+    titre: { fr: '12 tuiles Technologie', en: '12 Tech tiles' },
+    texte: {
+      fr: 'Celles que le tri a laissées. Mélangées face cachée, en 3 piles de 4 sur l’Ambassade d’Ix. Retourner la première de chaque pile.',
+      en: 'Those left after sorting. Shuffled face down, in 3 stacks of 4 on the Ixian Embassy. Turn the top one of each stack face up.',
+    },
+    sources: [{ livret: 'bloodlines', page: 6 }],
+  },
+  {
+    id: 'ix-bl-technologies',
+    groupe: 'bord',
+    joueurs: [2, 3, 4],
+    si: { tech: true, ix: true },
+    titre: { fr: '30 tuiles Technologie', en: '30 Tech tiles' },
+    texte: {
+      fr: 'Les 18 de L’Avènement d’Ix et les 12 que le tri a laissées dans Lignées. Mélangées face cachée, en 3 piles de 10 sur les 3 emplacements vides, à droite du plateau Ix. Retourner la première de chaque pile. Le plateau Ambassade d’Ix reste dans la boîte.',
+      en: 'The 18 from Rise of Ix and the 12 left after sorting Bloodlines. Shuffled face down, in 3 stacks of 10 on the 3 empty spots, on the right of the Ix board. Turn the top one of each stack face up. The Ixian Embassy board stays in the box.',
+    },
+    sources: [{ livret: 'bloodlines', page: 7 }, { livret: 'bloodlines', page: 6 }, { livret: 'ix', page: 3 }],
+  },
+  {
+    id: 'bl-competences',
+    groupe: 'bord',
+    joueurs: [2, 3, 4],
+    si: { bloodlines: true },
+    titre: { fr: '12 Compétences de Commandeur', en: '12 Commander Skills' },
+    texte: {
+      fr: 'Mélangées face cachée, en une pile près du plateau. En étaler 4 face visible.',
+      en: 'Shuffled face down, in one stack near the board. Lay 4 of them out face up.',
+    },
+    sources: [{ livret: 'bloodlines', page: 3 }],
   },
   ...composer('intrigues'), // Lot v0.9
   ...composer('imperium'), // Lot v0.9
@@ -297,7 +586,7 @@ export const DONNEES = [
       en: 'Take out the 3 Arrakeen cards marked “1P” in the corner. Shuffle the rest and set them near its supply.',
     },
     sources: [{ livret: 'base', page: 19 }],
-    notes: [NOTE_HAGAL], // Lot v0.9
+    notes: [NOTE_HAGAL, NOTE_HAGAL_BL], // Lot v0.9, v0.11
   },
   {
     id: 'ix-hagal-couleur',
@@ -322,13 +611,13 @@ export const DONNEES = [
       en: 'Take out the 2 Hall of Oratory, the 2 Rally Troops and the 3 Arrakeen marked “1P”. Add the 9 cards from Rise of Ix, except the 4 marked “1P”. Shuffle the 29 cards and set them near its supply. Keep the 2 Rival reference cards at hand.',
     },
     sources: [{ livret: 'ix', page: 8 }, { livret: 'ix', page: 2 }, { livret: 'base', page: 19 }, { livret: 'faq', page: 1 }],
-    notes: [NOTE_HAGAL], // Lot v0.9
+    notes: [NOTE_HAGAL, NOTE_HAGAL_BL], // Lot v0.9, v0.11
   },
   {
     id: 'base-chefs',
     groupe: 'chacun',
     joueurs: [2, 3, 4],
-    si: { ix: false },
+    si: { ix: false, bloodlines: false },
     titre: { fr: 'Un Dirigeant', en: 'A Leader' },
     texte: {
       fr: 'Au choix ou au hasard. Pour une première partie, en prendre un à une seule icône.',
@@ -340,13 +629,40 @@ export const DONNEES = [
     id: 'ix-chefs',
     groupe: 'chacun',
     joueurs: [2, 3, 4],
-    si: { ix: true },
+    si: { ix: true, bloodlines: false },
     titre: { fr: 'Un Dirigeant', en: 'A Leader' },
     texte: {
       fr: 'Au choix ou au hasard, parmi ceux du jeu de base et de L’Avènement d’Ix. Pour une première partie, en prendre un à une seule icône.',
       en: 'Chosen or drawn at random, from the base game and Rise of Ix. For a first game, take one with a single icon.',
     },
     sources: [{ livret: 'ix', page: 3 }, { livret: 'base', page: 4 }],
+  },
+  // Lot v0.11
+  {
+    id: 'bl-chefs',
+    groupe: 'chacun',
+    joueurs: [2, 3, 4],
+    si: { bloodlines: true, ix: false },
+    titre: { fr: 'Un Dirigeant', en: 'A Leader' },
+    texte: {
+      fr: 'Au choix ou au hasard, parmi ceux du jeu de base et de Lignées. Pour une première partie, en prendre un à une seule icône.',
+      en: 'Chosen or drawn at random, from the base game and Bloodlines. For a first game, take one with a single icon.',
+    },
+    sources: [{ livret: 'bloodlines', page: 3 }, { livret: 'base', page: 4 }],
+    notes: [NOTE_YRKOON, NOTE_KOTA],
+  },
+  {
+    id: 'ix-bl-chefs',
+    groupe: 'chacun',
+    joueurs: [2, 3, 4],
+    si: { bloodlines: true, ix: true },
+    titre: { fr: 'Un Dirigeant', en: 'A Leader' },
+    texte: {
+      fr: 'Au choix ou au hasard, parmi ceux du jeu de base, de L’Avènement d’Ix et de Lignées. Pour une première partie, en prendre un à une seule icône.',
+      en: 'Chosen or drawn at random, from the base game, Rise of Ix and Bloodlines. For a first game, take one with a single icon.',
+    },
+    sources: [{ livret: 'ix', page: 3 }, { livret: 'bloodlines', page: 3 }, { livret: 'base', page: 4 }],
+    notes: [NOTE_YRKOON, NOTE_KOTA],
   },
   {
     id: 'base-paquets',
@@ -620,6 +936,45 @@ export const DONNEES = [
     },
     sources: [{ livret: 'ix', page: 10 }],
   },
+  // Lot v0.11
+  {
+    id: 'bl-dirigeants',
+    groupe: 'fin',
+    joueurs: [2, 3, 4],
+    si: { bloodlines: true, tech: false },
+    titre: TITRE_DIRIGEANTS,
+    texte: TEXTE_DIRIGEANTS,
+    lignes: DIRIGEANTS,
+    sources: [
+      { livret: 'bloodlines', page: 12 },
+      { livret: 'bloodlines', page: 2 },
+      { livret: 'bloodlines', page: 3 },
+      { livret: 'bloodlines', page: 8 },
+    ],
+  },
+  {
+    id: 'bl-tech-dirigeants',
+    groupe: 'fin',
+    joueurs: [2, 3, 4],
+    si: { bloodlines: true, tech: true },
+    titre: TITRE_DIRIGEANTS,
+    texte: TEXTE_DIRIGEANTS,
+    lignes: [
+      ...DIRIGEANTS,
+      {
+        tete: { fr: 'Kota Odax d’Ix :', en: 'Kota Odax of Ix:' },
+        fr: 'sous les 3 piles de Technologies, regarder en secret la dernière tuile de chacune ; une au choix va sur sa carte, face cachée, les autres restent en place.',
+        en: 'under the 3 Tech stacks, secretly look at the last tile of each; one of your choice goes on her card, face down, and the others stay where they are.',
+      },
+    ],
+    sources: [
+      { livret: 'bloodlines', page: 12 },
+      { livret: 'bloodlines', page: 2 },
+      { livret: 'bloodlines', page: 3 },
+      { livret: 'bloodlines', page: 8 },
+      { livret: 'bloodlines', page: 6 },
+    ],
+  },
   {
     id: 'base-baron',
     groupe: 'fin',
@@ -644,6 +999,8 @@ export const AXES = {
   epique: [false, true],
   immortality: [false, true], // Lot v0.9
   onze: [false, true],
+  bloodlines: [false, true], // Lot v0.11
+  tech: [false, true], // Lot v0.11
   joueurs: [2, 3, 4],
 };
 
@@ -651,13 +1008,15 @@ export const AXES = {
 // trois ou quatre.
 // Lot v0.7 — la Partie Épique ne se joue qu'avec Ix.
 // Lot v0.9 — la variante à 11 points ne se joue qu'avec Immortalité, et pas en Partie Épique.
+// Lot v0.11 — le Module Technologies ne se joue qu'avec Lignées ; Lignées se joue avec tout le reste.
 export function permise(combinaison) {
   if (combinaison === null || typeof combinaison !== 'object') return false;
   const axes = Object.entries(AXES);
   return Object.keys(combinaison).length === axes.length
     && axes.every(([axe, valeurs]) => valeurs.includes(combinaison[axe]))
     && (combinaison.ix || !combinaison.epique)
-    && (!combinaison.onze || (combinaison.immortality && !combinaison.epique));
+    && (!combinaison.onze || (combinaison.immortality && !combinaison.epique))
+    && (!combinaison.tech || combinaison.bloodlines); // Lot v0.11
 }
 
 // Les étapes d'une combinaison, dans l'ordre de DONNEES ; lève une exception si elle n'est pas permise.

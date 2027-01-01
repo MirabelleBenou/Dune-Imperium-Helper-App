@@ -7,25 +7,25 @@ remplace pas.
 
 **👉 Ouvrir l'application : <https://mirabellebenou.github.io/Dune-Imperium-Helper-App/>**
 
-*Outil de fan, gratuit et non officiel, pour le jeu de base et les extensions L'Avènement d'Ix et Immortalité. — An English summary is [at the end](#in-english).*
+*Outil de fan, gratuit et non officiel, pour le jeu de base et les extensions L'Avènement d'Ix, Immortalité et Lignées. — An English summary is [at the end](#in-english).*
 
 ---
 
 ## Ce que fait l'application
 
-- **La mise en place**, étape par étape, pour deux, trois ou quatre, avec ou sans *L'Avènement d'Ix* et *Immortalité* : on coche
+- **La mise en place**, étape par étape, pour deux, trois ou quatre, avec ou sans *L'Avènement d'Ix*, *Immortalité* et *Lignées* : on coche
   ce qui est fait, et la partie reprend où on l'avait laissée.
 - **Une manche**, phase par phase, et la fin de partie, selon votre nombre de joueurs et vos boîtes.
 - **Les 22 cases du plateau**, avec leur coût et leur gain. Dites ce que vous cherchez, des Solari, des troupes, une carte à piocher :
   la case la plus généreuse vient en premier.
-- **Les symboles et les termes** expliqués, 26 pour le jeu de base et 48 avec les deux extensions, avec une recherche.
+- **Les symboles et les termes** expliqués, 26 pour le jeu de base et 48 avec *L'Avènement d'Ix* et *Immortalité*, avec une recherche.
 - **La page du livret** est citée partout, avec un lien vers le livret officiel dans votre langue.
 - **De jour comme de nuit** : deux ambiances, ou celle de votre appareil.
 
 ## Ce qu'elle ne fait pas
 
 - **Elle ne remplace ni le jeu ni son livret** : il vous faut la boîte pour jouer.
-- **Elle ne couvre pas encore les autres extensions.**
+- **Elle ne couvre pas encore les autres extensions**, et son aide de jeu ne connaît pas encore *Lignées*.
 - **Elle n'envoie rien sur Internet** : ni compte, ni serveur, ni publicité, ni mesure d'audience. Votre partie et vos réglages restent sur
   votre appareil.
 
@@ -87,7 +87,7 @@ Copyright © 2026 MirabelleBenou.
 ## In English
 
 **Dune Imperium Helper** is a table companion for *Dune: Imperium* on tablets and phones: step-by-step setup for two, three or four players, with or without
-*Rise of Ix* and *Immortality*, the phases of a round, what each of the 22 board spaces costs and gives, and its symbols and terms explained, with search.
+*Rise of Ix*, *Immortality* and *Bloodlines*, the phases of a round, what each of the 22 board spaces costs and gives, and its symbols and terms explained, with search.
 It speaks **French and English**, has a **day** and a **night** theme, works **offline** once installed, and keeps your game **on your device**.
 
 It goes with the rulebook and does not replace it. It is a **free, unofficial fan tool**, not affiliated with Dire Wolf Digital, Lucky Duck Games or

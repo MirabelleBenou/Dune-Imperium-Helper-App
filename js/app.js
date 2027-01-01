@@ -8,11 +8,12 @@ import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from './stocka
 import {
   dessinerAccueil, dessinerInstallation, dessinerIssue, dessinerProgres, dessinerReglages, dessinerTable,
   dessinerPartie, // Lot v0.7
+  dessinerAvis, // Lot v0.11
 } from './vues.js';
 // Lot v0.3
 import { dessinerAide } from './vues-aide.js';
 // Lot v0.8
-import { recherches, RECHERCHES_DES_BOITES } from './aide.js'; // Lot v0.10
+import { choixRevient, recherches, RECHERCHES_DES_BOITES } from './aide.js'; // Lot v0.10, v0.11
 
 const $ = (id) => document.getElementById(id);
 const racine = document.documentElement;
@@ -69,7 +70,10 @@ function dessiner() {
   if (ecranMontre === 'partie') dessinerAccueil(partie);
   else if (ecranMontre === 'table') dessinerTable(partie, langue());
   else if (ecranMontre === 'composer') dessinerPartie(partie); // Lot v0.7
-  else if (ecranMontre === 'aide') dessinerAide(vueAide, langue(), partie); // Lot v0.3, v0.6, v0.8
+  else if (ecranMontre === 'aide') {
+    dessinerAvis(partie, langue()); // Lot v0.11
+    dessinerAide(vueAide, langue(), partie); // Lot v0.3, v0.6, v0.8
+  }
   else {
     dessinerReglages(langue(), ambiance());
     // Lot v0.2
@@ -155,7 +159,8 @@ function allerPhase(id) {
 // qui distingue « Retour » de « Suivant ».
 let rang = history.state?.rang ?? 0;
 // Lot v0.10 — quand chaque extension a quitté la table pour la dernière fois.
-const departs = { ix: 0, immortality: 0 };
+// Lot v0.11 — chacune de celles qui apportent des choix au filtre.
+const departs = Object.fromEntries(Object.keys(RECHERCHES_DES_BOITES).map((boite) => [boite, 0]));
 
 // Ce qui désigne un renvoi quelle que soit la langue : l'id de sa case, ou le premier dessin de son symbole.
 function cleRenvoi(bouton) {
@@ -196,9 +201,7 @@ function reprendre() {
   // Une entrée que rien n'a quittée par un renvoi n'a rien à rendre.
   if (!etat?.vue) return;
   const { volet, quoi, combat, mot, quand } = etat.vue;
-  // Un choix propre à une extension, oublié depuis, ne revient pas. Lot v0.10 — seul le départ de sa boîte l'oublie.
-  const garde = recherches(partie).includes(quoi) && Object.entries(RECHERCHES_DES_BOITES)
-    .every(([boite, choix]) => !choix.includes(quoi) || departs[boite] < quand);
+  const garde = choixRevient(quoi, partie, departs, quand); // Lot v0.11
   Object.assign(vueAide, { volet, quoi: garde ? quoi : null, combat, mot });
   $('mot').value = mot;
   dessiner();
@@ -314,6 +317,11 @@ function ecouter() {
     garderPartie(changer(partie, { immortality: evenement.target.checked }));
     dessiner();
   });
+  // Lot v0.11 — la boîte de Lignées ; son Module Technologies est un bouton, pris plus bas avec les autres.
+  $('b-bloodlines').addEventListener('change', (evenement) => {
+    garderPartie(changer(partie, { bloodlines: evenement.target.checked }));
+    dessiner();
+  });
   $('langues').addEventListener('change', (evenement) => {
     langueForcee = null;
     reglages.langue = evenement.target.value;
@@ -375,6 +383,11 @@ function ecouter() {
     // Lot v0.9 — la variante à 11 points de même.
     else if (bouton.id === 'onze') {
       garderPartie(changer(partie, { onze: !partie.onze }));
+      dessiner();
+    }
+    // Lot v0.11 — le Module Technologies de même.
+    else if (bouton.id === 'tech') {
+      garderPartie(changer(partie, { tech: !partie.tech }));
       dessiner();
     }
     // Lot v0.2 — l'installation et les mises à jour.

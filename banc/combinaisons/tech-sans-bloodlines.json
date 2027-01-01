@@ -1,0 +1,13 @@
+{
+ "combinaison": {
+  "boite": "base",
+  "ix": false,
+  "epique": false,
+  "immortality": false,
+  "onze": false,
+  "bloodlines": false,
+  "tech": true,
+  "joueurs": 3
+ },
+ "permise": false
+}
