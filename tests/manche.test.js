@@ -1,15 +1,24 @@
 // Lot v0.6 — tests des données d'« Une manche » : leur forme, leurs sources et leurs dessins ; ce qui dépend du nombre de
 // joueurs, en français et en anglais, l'ordre des phases et les pages, écrits en clair. Ces tests sont la seule garde de ces données.
+// Lot v0.8 — et ce qui dépend des boîtes : les gestes, les lignes, les encadrés et la piste, avec Ix et en Partie Épique.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CASES } from '../js/aide.js';
-import { PHASES, vaut } from '../js/manche.js';
-import { LIVRETS } from '../js/regles.js';
+import { PHASES } from '../js/manche.js';
+import { LIVRETS, vaut } from '../js/regles.js';
 
 const blocs = PHASES.flatMap((phase) => phase.blocs);
 const gestes = blocs.flatMap((bloc) => bloc.gestes);
 const phase = (id) => PHASES.find((p) => p.id === id);
+
+// Lot v0.8 — une partie, et ce qu'elle montre des gestes d'un bloc.
+const partie = (joueurs, reste = {}) => ({ joueurs, ix: false, epique: false, ...reste });
+const BASE = partie(3);
+const IX = partie(3, { ix: true });
+const EPIQUE = partie(3, { ix: true, epique: true });
+const montres = (liste, p) => liste.filter((ligne) => vaut(ligne, p));
+const gestesDe = (p) => montres(gestes, p);
 
 // Chaque objet rencontré, à toute profondeur, avec son chemin.
 function objets(valeur, chemin) {
@@ -54,15 +63,16 @@ test('manche : chaque texte est écrit dans les deux langues, à toute profondeu
   }
 });
 
-test('manche : chaque source cite une page d\'un livret, et chaque geste le livret de base', () => {
+test('manche : chaque source cite une page d\'un livret, et chaque geste du jeu de base le livret de base', () => {
   const sources = tous.flatMap(([chemin, objet]) => (objet.sources ?? []).map((source) => [chemin, source]));
   assert.ok(sources.length > 0, 'aucune source lue');
   for (const [chemin, { livret, page }] of sources) {
     assert.ok(Object.hasOwn(LIVRETS, livret), `${chemin} : livret inconnu ${livret}`);
     assert.ok(Number.isInteger(page) && page >= 1 && page <= LIVRETS[livret].pages, `${chemin} : page ${page}`);
   }
-  for (const geste of gestes) {
-    assert.ok(geste.sources?.some(({ livret }) => livret === 'base'), `${geste.titre.fr} : sans source « base »`);
+  for (const geste of gestes) assert.ok(geste.sources?.length > 0, `${geste.titre.fr} : sans source`);
+  for (const geste of gestesDe(BASE)) {
+    assert.ok(geste.sources.some(({ livret }) => livret === 'base'), `${geste.titre.fr} : sans source « base »`);
   }
 });
 
@@ -78,6 +88,12 @@ test('manche : chaque lieu est une case du plateau, chaque dessin un <symbol> d\
     ...PHASES.map((p) => `s-${p.sceau}`),
     ...blocs.filter((bloc) => bloc.nom).map((bloc) => `y-${bloc.symbole}`),
     ...gestes.flatMap((geste) => (geste.departage ?? []).map(({ symbole }) => `y-${symbole}`)),
+    // Lot v0.8 — les encadrés et leur piste ; au départ de la piste, le Cargo.
+    ...PHASES.flatMap((p) => p.encadres ?? []).flatMap((encadre) => [
+      `y-${encadre.symbole}`,
+      ...(encadre.piste ?? []).flatMap((etage) => etage.dessins.map((id) => `y-${id}`)),
+    ]),
+    'y-cargo',
   ];
   assert.deepEqual(dessins.filter((id) => !symboles.includes(id)), [], 'dessin sans <symbol>');
 });
@@ -128,10 +144,10 @@ const APRES_EGALITE = {
 
 test('manche : à deux, trois et quatre, la Maison Hagal, les récompenses et les égalités, dans les deux langues', () => {
   const sansInsecables = (texte) => texte.replace(/[\u00a0\u202f]/g, ' ');
-  const [, recompenses, egalite] = phase('combat').blocs[0].gestes;
+  const [, recompenses, egalite] = montres(phase('combat').blocs[0].gestes, BASE);
   for (const n of [2, 3, 4]) {
-    const siennes = (lignes) => lignes.filter((ligne) => vaut(ligne, n));
-    assert.deepEqual(PHASES.filter((p) => p.hagal && vaut(p.hagal, n)).map((p) => p.id), HAGAL[n], `Hagal à ${n}`);
+    const siennes = (lignes) => montres(lignes, partie(n));
+    assert.deepEqual(PHASES.filter((p) => p.hagal && vaut(p.hagal, partie(n))).map((p) => p.id), HAGAL[n], `Hagal à ${n}`);
     for (const langue of ['fr', 'en']) {
       assert.deepEqual(siennes(recompenses.rangs).map((ligne) => sansInsecables(ligne.prix[langue])),
         RECOMPENSES[langue][n], `récompenses à ${n}, ${langue}`);
@@ -158,18 +174,153 @@ const PAGES_TOURS = [9, 11];
 
 test('manche : la page de chaque geste et celle de la Maison Hagal', () => {
   const lues = Object.fromEntries(PHASES.map((p) => [p.id, p.blocs.map((bloc) =>
-    bloc.gestes.map((geste) => geste.sources.find(({ livret }) => livret === 'base').page))]));
+    montres(bloc.gestes, BASE).map((geste) => geste.sources.find(({ livret }) => livret === 'base').page))]));
   assert.deepEqual(lues, PAGES);
   // « Rappelez Agents et Mentat » cite deux pages : la première est celle qui s'affiche.
-  assert.deepEqual(phase('rappel').blocs[0].gestes[1].sources,
+  assert.deepEqual(montres(phase('rappel').blocs[0].gestes, BASE)[1].sources,
     [{ livret: 'base', page: 13 }, { livret: 'base', page: 16 }]);
   for (const p of PHASES.filter((q) => q.hagal)) {
     assert.equal(p.hagal.page, 19, p.id);
-    assert.deepEqual(p.hagal.sources, [{ livret: 'base', page: 19 }], p.id);
+    assert.deepEqual(p.hagal.sources[0], { livret: 'base', page: 19 }, p.id);
+    // Lot v0.8 — avec Ix, le second lien prend la première page citée du livret d'Ix.
+    assert.deepEqual(p.hagal.sources.find(({ livret }) => livret === 'ix'), { livret: 'ix', page: 8 }, p.id);
   }
 });
 
 test('manche : la page de chaque phase et de chaque tour', () => {
   assert.deepEqual(Object.fromEntries(PHASES.map((p) => [p.id, p.page])), PAGES_PHASES);
   assert.deepEqual(phase('tours').blocs.map((bloc) => bloc.page), PAGES_TOURS);
+});
+
+// Lot v0.8 — les gestes de chaque partie, phase par phase ; « Ix » et « Épique » disent la marque.
+const marque = ({ si }) => (si?.epique ? 'Épique · ' : si?.ix ? 'Ix · ' : '');
+const liste = (p) => Object.fromEntries(PHASES.map((q) => [q.id, q.blocs.flatMap((bloc) => montres(bloc.gestes, p))
+  .map((geste) => `${marque(geste)}${geste.titre.fr}`)]));
+
+const GESTES_BASE = {
+  debut: ['Révélez un Conflit', 'Défendez votre lieu', 'Piochez 5 cartes'],
+  tours: [
+    'Jouez une carte', 'Envoyez un Agent', 'Appliquez les effets', 'Déployez vos troupes',
+    'Révélez votre main', 'Appliquez et achetez', 'Réglez votre force', 'Défaussez',
+  ],
+  combat: ['Jouez vos Intrigues Combat', 'Prenez les récompenses', 'En cas d’égalité', 'Videz le Conflit'],
+  faiseurs: ['Posez l’Épice'],
+  rappel: ['Vérifiez la fin', 'Rappelez Agents et Mentat', 'Passez le marqueur Premier Joueur'],
+  final: ['Jouez vos Intrigues Fin de Partie', 'Comptez les Points de Victoire', 'Départagez une égalité'],
+};
+
+const GESTES_IX = {
+  debut: ['Révélez un Conflit', 'Ix · Défendez votre lieu', 'Piochez 5 cartes', 'Ix · Redressez vos tuiles'],
+  tours: [
+    'Jouez une carte', 'Ix · Envoyez un Agent', 'Appliquez les effets', 'Ix · Déployez vos unités',
+    'Révélez votre main', 'Ix · Appliquez et achetez', 'Ix · Réglez votre force', 'Ix · Rangez vos cartes',
+  ],
+  combat: [
+    'Ix · Jouez vos Intrigues Combat', 'Ix · Prenez les récompenses', 'En cas d’égalité',
+    'Ix · Posez le cuirassé vainqueur', 'Ix · Videz le Conflit', 'Ix · Reprenez les cuirassés posés',
+  ],
+  faiseurs: ['Posez l’Épice'],
+  rappel: ['Vérifiez la fin', 'Rappelez Agents et Mentat', 'Passez le marqueur Premier Joueur'],
+  final: ['Jouez vos Intrigues Fin de Partie', 'Ix · Comptez les Points de Victoire', 'Départagez une égalité'],
+};
+
+const GESTES_EPIQUE = {
+  ...GESTES_IX,
+  rappel: ['Épique · Vérifiez la fin', 'Rappelez Agents et Mentat', 'Passez le marqueur Premier Joueur'],
+};
+
+test('manche : les gestes sans Ix, avec Ix et en Partie Épique, à deux, trois et quatre', () => {
+  for (const n of [2, 3, 4]) {
+    assert.deepEqual(liste(partie(n)), GESTES_BASE, `sans Ix à ${n}`);
+    assert.deepEqual(liste(partie(n, { ix: true })), GESTES_IX, `avec Ix à ${n}`);
+    assert.deepEqual(liste(partie(n, { ix: true, epique: true })), GESTES_EPIQUE, `Partie Épique à ${n}`);
+  }
+  // 22 gestes sans Ix, 25 avec.
+  assert.deepEqual([BASE, IX, EPIQUE].map((p) => gestesDe(p).length), [22, 25, 25]);
+});
+
+test('manche : jamais l\'ancien et le neuf ensemble', () => {
+  for (const p of [BASE, IX, EPIQUE]) {
+    for (const bloc of blocs) {
+      const titres = montres(bloc.gestes, p).map((geste) => geste.titre.fr);
+      assert.equal(new Set(titres).size, titres.length, titres.join(', '));
+    }
+    const rangement = montres(phase('tours').blocs[1].gestes, p).map((geste) => geste.titre.fr)
+      .filter((titre) => ['Défaussez', 'Rangez vos cartes'].includes(titre));
+    assert.equal(rangement.length, 1);
+  }
+});
+
+// La première source d'un geste marqué : c'est elle que l'écran montre, toujours.
+test('manche : la page de chaque geste marqué', () => {
+  const pages = gestesDe(EPIQUE).filter((geste) => marque(geste) !== '')
+    .map(({ titre, sources: [{ livret, page }] }) => `${titre.fr} : ${livret} ${page}`);
+  assert.deepEqual(pages, [
+    'Défendez votre lieu : ix 6', 'Redressez vos tuiles : ix 4', 'Envoyez un Agent : ix 7', 'Déployez vos unités : ix 6',
+    'Appliquez et achetez : ix 4', 'Réglez votre force : ix 6', 'Rangez vos cartes : ix 7',
+    'Jouez vos Intrigues Combat : ix 6', 'Prenez les récompenses : ix 4', 'Posez le cuirassé vainqueur : ix 6',
+    'Videz le Conflit : ix 6', 'Reprenez les cuirassés posés : ix 6', 'Vérifiez la fin : ix 10',
+    'Comptez les Points de Victoire : ix 4',
+  ]);
+});
+
+// Le début de chaque ligne de la Maison Hagal, à deux, et ce qui distingue les lignes que l'extension réécrit.
+const hagal = (id, p) => montres(phase(id).hagal.lignes, p).map(({ fr }) => fr);
+const debuts = (lignes) => lignes.map((fr) => fr.split(/[,;:.]/)[0].trim());
+
+test('manche : à deux, les lignes de la Maison Hagal, sans Ix et avec Ix', () => {
+  const sans = partie(2);
+  const avec = partie(2, { ix: true });
+  assert.deepEqual(debuts(hagal('tours', sans)), [
+    'Après chaque tour Agent du Premier Joueur', 'Retournez une carte Hagal', 'Sur une case de Combat',
+    'Quand elle récolte de l’Épice', 'Paquet vide',
+  ]);
+  assert.deepEqual(debuts(hagal('tours', avec)), [
+    'Après chaque tour Agent du Premier Joueur', 'Retournez une carte Hagal', 'Sur une case de Combat',
+    'Quand elle récolte de l’Épice', 'Carte Cuirassé', 'Son Cargo monte d’une case par symbole', 'À égalité d’Influence',
+    'Paquet vide',
+  ]);
+  assert.match(hagal('tours', sans)[2], /nouvelles troupes vont au Conflit, avec jusqu’à 2 de sa garnison\s; ailleurs/);
+  assert.match(hagal('tours', avec)[2], /nouvelles unités .* les cuirassés d’abord/);
+  assert.deepEqual(debuts(hagal('combat', sans)), ['Avant les Intrigues', 'Elle peut gagner le Conflit']);
+  assert.deepEqual(debuts(hagal('combat', avec)),
+    ['Avant les Intrigues', 'Elle peut gagner le Conflit', 'Si elle gagne avec un cuirassé engagé']);
+  assert.match(hagal('combat', sans)[0], /une troupe engagée/);
+  assert.match(hagal('combat', avec)[0], /une unité engagée/);
+});
+
+test('manche : la fin de partie à 10 points, ou à 12 en Partie Épique, jamais les deux', () => {
+  const seuils = (p) => {
+    const rappel = phase('rappel');
+    const textes = [...montres(rappel.blocs[0].gestes, p).map((geste) => geste.texte), ...montres(rappel.memo, p)];
+    return textes.flatMap(({ fr, en }) => [...`${fr} ${en}`.matchAll(/\b1[02]\b/g)].map(([n]) => n));
+  };
+  assert.deepEqual(seuils(BASE), ['10', '10', '10', '10']);
+  assert.deepEqual(seuils(IX), ['10', '10', '10', '10']);
+  assert.deepEqual(seuils(EPIQUE), ['12', '12', '12', '12']);
+});
+
+test('manche : avec Ix, le départage commence par la tuile Chaumurky et compte les troupes sans les cuirassés', () => {
+  const criteres = (p) => montres(gestesDe(p).find((geste) => geste.departage).departage, p).map(({ fr }) => fr);
+  assert.deepEqual(criteres(BASE), ['Épice', 'Solari', 'eau', 'troupes en garnison']);
+  assert.deepEqual(criteres(IX), [
+    'la tuile Chaumurky, si l’un des ex æquo l’a', 'Épice', 'Solari', 'eau', 'troupes en garnison, sans les cuirassés',
+  ]);
+});
+
+test('manche : les deux encadrés des Tours, avec Ix seulement', () => {
+  const encadres = (p) => PHASES.flatMap((q) => montres(q.encadres ?? [], p).map((encadre) => `${q.id} ${encadre.id}`));
+  assert.deepEqual(encadres(BASE), []);
+  assert.deepEqual(encadres(IX), ['tours cargo', 'tours technologies']);
+  assert.deepEqual(encadres(EPIQUE), ['tours cargo', 'tours technologies']);
+});
+
+test('manche : les quatre étages de la piste d\'Expédition, du haut vers le départ', () => {
+  const [cargo] = phase('tours').encadres;
+  assert.deepEqual(cargo.piste.map(({ etage, dessins, gains }) => `${etage} | ${dessins.join(' ')} | ${gains.fr}`), [
+    '3 | technologie-2 | une Technologie, à −2 Épice',
+    '2 | troupe choix-1 | 2 troupes et 1 Influence au choix',
+    '1 | dividendes epice | les Dividendes ou 2 Épice',
+    '0 |  | le départ, sans récompense',
+  ]);
 });

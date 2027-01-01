@@ -1,13 +1,18 @@
-// Lot v0.3 — les données de l'aide de jeu : les 22 cases du plateau et les 26 symboles et termes, avec leurs sources ;
+// Lot v0.3 — les données de l'aide de jeu : les cases du plateau, les symboles et les termes, avec leurs sources ;
 // le filtre des cases et la recherche des symboles. Ce module s'importe dans Node : ni DOM, ni stockage.
+// Lot v0.8 — l'aide suit les boîtes prises : une entrée que l'extension change est doublée, l'ancienne et la neuve
+// portant chacune son `si`, et tout passe par vaut().
+import { vaut } from './regles.js';
 
 // Les icônes d'Agent, dans l'ordre du plateau.
 export const ICONES = ['empereur', 'guilde', 'bene', 'fremen', 'landsraad', 'cite', 'commerce'];
 
 // Une case : `icone` (l'icône d'Agent) ; `combat` ; `cout` (une ressource et un nombre ; null : de 2 à 5, au choix) ;
-// `gains` (des paires sorte, nombre) ; `requis` (2 Influence Fremen) ; `echange` (détruire 1 carte pour en piocher 2) ;
-// `vente` (des paires Épice, Solari) ; `controle` (à qui tient la case) ; `note` ; `page` (la page du livret dans chaque
-// langue) ; `sources` (le livret anglais et la FAQ).
+// `gains` (des paires sorte, nombre) ; `requis` (la Faction dont il faut 2 Influence) ; `echange` (détruire 1 carte pour
+// en piocher 2) ; `vente` (des paires Épice, Solari) ; `controle` (à qui tient la case) ; `note` ; `page` (la page du
+// livret dans chaque langue) ; `sources` (le livret anglais et la FAQ).
+// Lot v0.8 — `si` (ce que la partie doit porter) ; `choix` (deux gains dont on prend l'un ; un troisième terme baisse le
+// prix) ; `renvoi` (l'encadré d'« Une manche » qui en dit plus). La première source dit le livret de la page.
 export const CASES = [
   {
     id: 'conspirer',
@@ -117,6 +122,22 @@ export const CASES = [
     },
     page: { fr: 18, en: 17 },
     sources: [{ livret: 'base', page: 17 }],
+    si: { ix: false },
+  },
+  {
+    id: 'negociation-technologie',
+    icone: 'landsraad',
+    si: { ix: true },
+    nom: { fr: 'Négociation de Technologie', en: 'Tech Negotiation' },
+    choix: [['technologie', 1, -1], ['negociateur', 1]],
+    gains: [['persuasion', 1]],
+    note: {
+      fr: 'La Persuasion arrive à votre tour Révélation, si l’un de vos Agents est ici.',
+      en: 'The Persuasion comes on your Reveal turn, if one of your Agents is here.',
+    },
+    renvoi: 'technologies',
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }],
+    page: { fr: 12, en: 12 },
   },
   {
     id: 'mentat',
@@ -139,6 +160,22 @@ export const CASES = [
     gains: [['troupe', 4]],
     page: { fr: 18, en: 18 },
     sources: [{ livret: 'base', page: 18 }],
+    si: { ix: false },
+  },
+  {
+    id: 'cuirasse',
+    icone: 'landsraad',
+    si: { ix: true },
+    nom: { fr: 'Cuirassé', en: 'Dreadnought' },
+    cout: ['solari', 3],
+    gains: [['cuirasse', 1], ['technologie', 1]],
+    note: {
+      fr: 'Les deux, ou un seul. La tuile se paie en plus, en Épice ; la case n’en baisse pas le prix.',
+      en: 'Both, or just one. You still pay for the tile in spice; this space takes nothing off its price.',
+    },
+    renvoi: 'technologies',
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }],
+    page: { fr: 12, en: 12 },
   },
   {
     id: 'maitre-armes',
@@ -188,7 +225,7 @@ export const CASES = [
     icone: 'cite',
     nom: { fr: 'Sietch Tabr', en: 'Sietch Tabr' },
     combat: true,
-    requis: true,
+    requis: 'fremen',
     gains: [['troupe', 1], ['eau', 1]],
     page: { fr: 18, en: 18 },
     sources: [{ livret: 'base', page: 18 }, { livret: 'base', page: 9 }],
@@ -206,6 +243,21 @@ export const CASES = [
     },
     page: { fr: 18, en: 18 },
     sources: [{ livret: 'base', page: 18 }],
+    si: { ix: false },
+  },
+  {
+    id: 'contrebande',
+    icone: 'commerce',
+    si: { ix: true },
+    nom: { fr: 'Contrebande', en: 'Smuggling' },
+    gains: [['solari', 1], ['cargo', 1]],
+    note: {
+      fr: 'Un mouvement : une case vers le haut, ou retour en bas pour prendre les récompenses.',
+      en: 'One move: one space up, or back to the bottom to collect the rewards.',
+    },
+    renvoi: 'cargo',
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 5 }],
+    page: { fr: 12, en: 12 },
   },
   {
     id: 'conclure-contrat',
@@ -214,6 +266,22 @@ export const CASES = [
     gains: [['solari', 3]],
     page: { fr: 17, en: 18 },
     sources: [{ livret: 'base', page: 18 }],
+    si: { ix: false },
+  },
+  {
+    id: 'expedition-interstellaire',
+    icone: 'commerce',
+    si: { ix: true },
+    requis: 'guilde',
+    nom: { fr: 'Expédition Interstellaire', en: 'Interstellar Shipping' },
+    gains: [['cargo', 2]],
+    note: {
+      fr: 'Deux mouvements, l’un après l’autre : chaque fois, monter ou rentrer.',
+      en: 'Two moves, one after the other: each time, go up or go back.',
+    },
+    renvoi: 'cargo',
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 5 }],
+    page: { fr: 12, en: 12 },
   },
   {
     id: 'bassin-imperial',
@@ -248,7 +316,7 @@ export const CASES = [
 ];
 
 // Un symbole : `dessins`, `nom`, `texte`, `sources`, `mots` (des mots voisins, pour la recherche seulement, jamais
-// affichés).
+// affichés). Lot v0.8 — `si` et `renvoi`, comme pour une case.
 export const SYMBOLES = [
   {
     id: 'acquerir',
@@ -260,6 +328,19 @@ export const SYMBOLES = [
     },
     sources: [{ livret: 'base', page: 16 }],
     mots: 'acheter buy',
+    si: { ix: false },
+  },
+  {
+    id: 'acquerir-ix',
+    dessins: ['acquerir'],
+    nom: { fr: 'Acquérir', en: 'Acquire' },
+    texte: {
+      fr: 'Un encadré sous le coût d’une carte, ou l’effet d’acquisition d’une tuile Technologie. Il joue une fois, au moment où vous la prenez ; il ne revient pas ensuite.',
+      en: 'A box below a card’s cost, or the acquire effect of a Tech tile. It happens once, when you take it; it does not come back later.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'ix', page: 4 }],
+    mots: 'acheter buy',
+    si: { ix: true },
   },
   {
     id: 'espace',
@@ -304,6 +385,19 @@ export const SYMBOLES = [
     },
     sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 10 }],
     mots: 'drapeau flag',
+    si: { ix: false },
+  },
+  {
+    id: 'controle-ix',
+    dessins: ['controle'],
+    nom: { fr: 'Contrôle', en: 'Control' },
+    texte: {
+      fr: 'Récompense d’un Conflit gagné pour Arrakeen, Carthag ou le Bassin Impérial : votre marqueur prend le drapeau de la case, même s’il y en avait un autre. Tant qu’un cuirassé est posé dessus, c’est lui qui contrôle le lieu. Quand un Conflit revient sur un lieu à vous, vous pouvez y déployer 1 troupe de votre réserve.',
+      en: 'The prize for winning a Conflict over Arrakeen, Carthag or Imperial Basin: your marker takes that space’s flag, even from someone else. While a dreadnought sits on it, the dreadnought holds the place. When a new Conflict comes up over a place you hold, you may deploy 1 troop to it from your supply.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 10 }, { livret: 'ix', page: 6 }],
+    mots: 'drapeau flag',
+    si: { ix: true },
   },
   {
     id: 'carte',
@@ -502,6 +596,19 @@ export const SYMBOLES = [
     },
     sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 11 }],
     mots: 'combat rouge red',
+    si: { ix: false },
+  },
+  {
+    id: 'epee-ix',
+    dessins: ['epee'],
+    nom: { fr: 'Épée', en: 'Sword' },
+    texte: {
+      fr: '+1 force par épée dans le Conflit. Sans troupe ni cuirassé engagé, la force reste à 0.',
+      en: '+1 strength per sword in the Conflict. With no troop or dreadnought there, your strength stays at 0.',
+    },
+    sources: [{ livret: 'base', page: 16 }, { livret: 'base', page: 11 }, { livret: 'ix', page: 6 }],
+    mots: 'combat rouge red',
+    si: { ix: true },
   },
   {
     id: 'detruire',
@@ -536,12 +643,162 @@ export const SYMBOLES = [
     sources: [{ livret: 'base', page: 16 }, { livret: 'faq', page: 4 }],
     mots: 'score pv vp soleil or gold sun',
   },
+  {
+    id: 'technologie',
+    si: { ix: true },
+    dessins: ['technologie', 'technologie-1', 'technologie-2'],
+    nom: { fr: 'Acquérir une Technologie', en: 'Acquire Tech' },
+    texte: {
+      fr: 'Vous pouvez prendre une tuile visible du plateau Ix en payant son prix en Épice ; découvrez ensuite la suivante de la pile. Le −1 ou le −2 baisse ce prix, sans passer sous 0 ; on ne cumule pas ceux de deux symboles.',
+      en: 'You may take one face-up tile from the Ix board by paying its price in spice; then turn up the next one in that stack. The -1 or -2 lowers that price, never below 0; you cannot add up those of two icons.',
+    },
+    renvoi: 'technologies',
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }],
+    mots: 'tuile tile réduction discount ix',
+  },
+  {
+    id: 'negociateur',
+    si: { ix: true },
+    dessins: ['negociateur'],
+    nom: { fr: 'Négociation de Technologie', en: 'Tech Negotiation' },
+    texte: {
+      fr: 'Vous pouvez envoyer une troupe de votre réserve sur Ix : elle devient Négociateur. Plus tard, quand vous achetez une Technologie, reprenez-en autant que vous voulez dans votre réserve : 1 Épice de moins pour chacun.',
+      en: 'You may send a troop from your supply to Ix as a Negotiator. Later, when you buy a Tech tile, take back as many of them as you like to your supply: 1 spice less for each.',
+    },
+    renvoi: 'technologies',
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }],
+    mots: 'négociateur negotiator ix tuile tile',
+  },
+  {
+    id: 'cargo',
+    si: { ix: true },
+    dessins: ['cargo'],
+    nom: { fr: 'Cargo', en: 'Freighter' },
+    texte: {
+      fr: 'Vous pouvez monter votre Cargo d’une case sur la piste d’Expédition, ou le ramener tout en bas : vous prenez alors les récompenses de sa case et de toutes celles du dessous, dans l’ordre voulu. Tout en haut, il ne peut que rentrer.',
+      en: 'You may move your Freighter one space up the Shipping track, or bring it back to the bottom: you then take the rewards of its space and of every space below, in any order. From the top, it can only go back.',
+    },
+    renvoi: 'cargo',
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 5 }],
+    mots: 'piste expédition shipping track ix',
+  },
+  {
+    id: 'dividendes',
+    si: { ix: true },
+    dessins: ['dividendes'],
+    nom: { fr: 'Dividendes', en: 'Dividends' },
+    texte: {
+      fr: '5 Solari pour vous, 1 Solari pour chaque adversaire.',
+      en: '5 Solari for you, 1 Solari for each opponent.',
+    },
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 5 }],
+    mots: 'chom choam solari cargo',
+  },
+  {
+    id: 'cuirasse',
+    si: { ix: true },
+    dessins: ['cuirasse'],
+    nom: { fr: 'Cuirassé', en: 'Dreadnought' },
+    texte: {
+      fr: 'Vous pouvez prendre un cuirassé de votre réserve : il va en garnison, ou droit au Conflit si votre Agent est parti sur une case de Combat ce tour-ci. Vous n’en avez que deux. Engagé, il vaut 3 de force.',
+      en: 'You may take a dreadnought from your supply: it goes to your garrison, or straight to the Conflict if your Agent went to a Combat space this turn. You only have two. In the Conflict, it is worth 3 strength.',
+    },
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 6 }],
+    mots: 'vaisseau ship force strength ix unité unit',
+  },
+  {
+    id: 'unite',
+    si: { ix: true },
+    dessins: ['troupe', 'cuirasse'],
+    nom: { fr: 'Unité', en: 'Unit' },
+    texte: {
+      fr: 'Une troupe ou un cuirassé. Une carte qui dit « troupe », du jeu de base ou d’Ix, ne concerne pas les cuirassés.',
+      en: 'A troop or a dreadnought. A card that says “troop”, from the base game or from Ix, does not affect dreadnoughts.',
+    },
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 6 }],
+    mots: '',
+  },
+  {
+    id: 'defausser',
+    si: { ix: true },
+    dessins: ['defausser'],
+    nom: { fr: 'Défausser une carte', en: 'Discard a card' },
+    texte: {
+      fr: 'Une carte de votre main, que vous choisissez ; pas une Intrigue. C’est le plus souvent le prix d’un autre effet : sans carte défaussée, pas d’effet.',
+      en: 'A card from your hand, your choice; not an Intrigue card. It is mostly the price of another effect: no card discarded, no effect.',
+    },
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 7 }],
+    mots: 'jeter main hand',
+  },
+  {
+    id: 'decharger',
+    si: { ix: true },
+    dessins: ['decharger'],
+    nom: { fr: 'Décharger', en: 'Unload' },
+    texte: {
+      fr: 'La zone Révélation de cette carte joue aussi quand vous la défaussez de votre main, même à cause d’un adversaire, ou quand vous la détruisez. Ce symbole ne permet pas, à lui seul, de le faire.',
+      en: 'This card’s Reveal box also takes effect when you discard it from your hand, even because of an opponent, or when you trash it. The icon does not let you do so by itself.',
+    },
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 7 }],
+    mots: 'révélation reveal',
+  },
+  {
+    id: 'infiltration',
+    si: { ix: true },
+    dessins: ['infiltration'],
+    nom: { fr: 'Infiltration', en: 'Infiltration' },
+    texte: {
+      fr: 'Votre Agent peut aller sur une case à cette icône même si des Agents adverses y sont déjà. Jamais sur une case où se trouve l’un des vôtres.',
+      en: 'Your Agent may go to a space with this icon even if enemy Agents are already there. Never to a space that holds one of your own.',
+    },
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 7 }],
+    mots: 'agent case prise occupied',
+  },
+  {
+    id: 'retourner',
+    si: { ix: true },
+    dessins: ['retourner'],
+    nom: { fr: 'Retourner la tuile', en: 'Flip the tile' },
+    texte: {
+      fr: 'Pour utiliser cet effet, à l’un de vos tours, retournez la tuile face cachée. Elle revient face visible au début de la manche suivante : l’effet sert donc une fois par manche.',
+      en: 'To use this effect, on one of your turns, turn the tile face down. It goes back face up at the start of the next round, so the effect works once per round.',
+    },
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }, { livret: 'faq', page: 1 }],
+    mots: 'technologie tech flèche arrow',
+  },
+  {
+    id: 'repere-ix',
+    si: { ix: true },
+    dessins: ['repere-ix'],
+    nom: { fr: 'L’Avènement d’Ix', en: 'Rise of Ix' },
+    texte: {
+      fr: 'Il marque, en bas à droite, les cartes de l’extension. Il n’a aucun effet.',
+      en: 'It marks the expansion’s cards, in the lower right corner. It has no effect.',
+    },
+    sources: [{ livret: 'ix', page: 12 }],
+    mots: 'extension expansion',
+  },
+  {
+    id: 'carte-epique',
+    si: { ix: true },
+    dessins: ['carte-epique'],
+    nom: { fr: 'Partie Épique seulement', en: 'Epic Game Only' },
+    texte: {
+      fr: 'Cette carte ne sert qu’en Partie Épique.',
+      en: 'This card is used only in the Epic Game.',
+    },
+    sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 10 }],
+    mots: 'contrôler l\'épice control the spice',
+  },
 ];
 
 // Les choix du filtre « Je cherche… », dans l'ordre de l'écran.
 export const RECHERCHES = [
   'solari', 'epice', 'eau', 'troupe', 'carte', 'intrigue', 'influence', 'persuasion', 'agent', 'detruire',
 ];
+
+// Lot v0.8 — les choix que propose le filtre à cette partie : ceux de l'extension s'ajoutent quand elle est prise.
+export const recherches = ({ ix }) => (ix ? [...RECHERCHES, 'technologie', 'cargo', 'cuirasse'] : RECHERCHES);
 
 // La quantité d'un choix qu'une case donne : la somme de ses gains de cette sorte. Le meilleur prix d'une vente compte
 // en Solari ; l'échange compte 2 cartes et 1 carte détruite ; le Mentat compte comme un Agent. Le bonus de contrôle ne
@@ -551,13 +808,16 @@ export function quantite(lieu, quoi) {
   if (quoi === 'carte' && lieu.echange) return 2;
   if (quoi === 'detruire') return lieu.echange ? 1 : 0;
   const sortes = quoi === 'agent' ? ['agent', 'mentat'] : [quoi];
-  return lieu.gains.filter(([sorte]) => sortes.includes(sorte)).reduce((somme, [, n]) => somme + n, 0);
+  // Lot v0.8 — un gain à prendre au choix compte aussi.
+  const donnes = [...lieu.gains, ...(lieu.choix ?? [])];
+  return donnes.filter(([sorte]) => sortes.includes(sorte)).reduce((somme, [, n]) => somme + n, 0);
 }
 
 // Les cases qui donnent le choix (null : toutes), de Combat seulement si on le demande, de la plus à la moins
-// généreuse ; à égalité, l'ordre de CASES (le tri est stable).
-export function chercherCases(quoi, combat) {
-  const retenues = CASES.filter((lieu) => (!combat || lieu.combat) && (quoi === null || quantite(lieu, quoi) > 0));
+// généreuse ; à égalité, l'ordre de CASES (le tri est stable). Lot v0.8 — seules les cases de cette partie.
+export function chercherCases(quoi, combat, partie) {
+  const retenues = CASES.filter((lieu) => vaut(lieu, partie) && (!combat || lieu.combat)
+    && (quoi === null || quantite(lieu, quoi) > 0));
   return quoi === null ? retenues : retenues.sort((a, b) => quantite(b, quoi) - quantite(a, quoi));
 }
 
@@ -568,8 +828,8 @@ const enMots = (texte) => texte.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 // Les symboles dont chaque mot saisi commence un mot du nom (français ou anglais), du texte de la langue ou des mots
 // voisins ; le « s » final d'un mot saisi de plus de trois lettres ne compte pas. Ceux dont le nom répond à tous les
-// mots passent devant ; puis l'ordre alphabétique de la langue.
-export function chercherSymboles(saisie, langue) {
+// mots passent devant ; puis l'ordre alphabétique de la langue. Lot v0.8 — seuls les symboles de cette partie.
+export function chercherSymboles(saisie, langue, partie) {
   const mots = enMots(saisie).map((mot) => (mot.length > 3 ? mot.replace(/s$/, '') : mot));
   const repond = (texte) => {
     const presents = enMots(texte);
@@ -577,6 +837,6 @@ export function chercherSymboles(saisie, langue) {
   };
   const nomme = ({ nom }) => repond(`${nom.fr} ${nom.en}`);
   return SYMBOLES
-    .filter((symbole) => repond(`${symbole.nom.fr} ${symbole.nom.en} ${symbole.texte[langue]} ${symbole.mots}`))
+    .filter((symbole) => vaut(symbole, partie) && repond(`${symbole.nom.fr} ${symbole.nom.en} ${symbole.texte[langue]} ${symbole.mots}`))
     .sort((a, b) => nomme(b) - nomme(a) || a.nom[langue].localeCompare(b.nom[langue], langue));
 }

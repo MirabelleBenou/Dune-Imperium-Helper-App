@@ -1,7 +1,7 @@
 // Lot v0.1 — tests des règles : les combinaisons permises, le refus des autres, ce que chaque mise en place contient.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AXES, DONNEES, LIVRETS, miseEnPlace, permise } from '../js/regles.js';
+import { AXES, DONNEES, LIVRETS, miseEnPlace, permise, vaut } from '../js/regles.js';
 
 // Lot v0.7 — une combinaison : sans extension, sauf ce que l'on dit.
 const base = (joueurs, reste = {}) => ({ boite: 'base', ix: false, epique: false, joueurs, ...reste });
@@ -46,32 +46,32 @@ const COMBINAISONS = [
     base-plateau ix-choam base-mentat base-alliances ix-conflits ix-plateau ix-technologies ix-intrigues
     ix-imperium base-reserve base-banque ix-hagal-couleur ix-hagal-deck ix-chefs base-paquets base-eau
     base-couleurs base-agents base-score-0 base-combat base-influence base-garnison ix-cargo ix-cuirasses
-    base-reserve-perso base-premier ix-tessia base-baron`],
+    base-reserve-perso base-premier ix-tessia ix-hundro base-baron`],
   ['avec Ix à 3', true, false, 3, `
     base-plateau ix-choam base-mentat base-alliances ix-conflits ix-plateau ix-technologies ix-intrigues
     ix-imperium base-reserve base-banque ix-chefs base-paquets base-eau base-couleurs base-agents base-score-0
     base-combat base-influence base-garnison ix-cargo ix-cuirasses base-reserve-perso base-premier ix-tessia
-    base-baron`],
+    ix-hundro base-baron`],
   ['avec Ix à 4', true, false, 4, `
     base-plateau ix-choam base-mentat base-alliances ix-conflits ix-plateau ix-technologies ix-intrigues
     ix-imperium base-reserve base-banque ix-chefs base-paquets base-eau base-couleurs base-agents base-score-1
     base-combat base-influence base-garnison ix-cargo ix-cuirasses base-reserve-perso base-premier ix-tessia
-    base-baron`],
+    ix-hundro base-baron`],
   ['Partie Épique à 2', true, true, 2, `
     base-plateau ix-choam base-mentat base-alliances epique-conflits ix-plateau ix-technologies ix-intrigues
     ix-imperium base-reserve base-banque ix-hagal-couleur ix-hagal-deck ix-chefs epique-paquets base-eau
     base-couleurs base-agents base-score-0 base-combat base-influence epique-garnison ix-cargo ix-cuirasses
-    base-reserve-perso epique-intrigue base-premier ix-tessia base-baron`],
+    base-reserve-perso epique-intrigue base-premier ix-tessia ix-hundro base-baron`],
   ['Partie Épique à 3', true, true, 3, `
     base-plateau ix-choam base-mentat base-alliances epique-conflits ix-plateau ix-technologies ix-intrigues
     ix-imperium base-reserve base-banque ix-chefs epique-paquets base-eau base-couleurs base-agents base-score-0
     base-combat base-influence epique-garnison ix-cargo ix-cuirasses base-reserve-perso epique-intrigue
-    base-premier ix-tessia base-baron`],
+    base-premier ix-tessia ix-hundro base-baron`],
   ['Partie Épique à 4', true, true, 4, `
     base-plateau ix-choam base-mentat base-alliances epique-conflits ix-plateau ix-technologies ix-intrigues
     ix-imperium base-reserve base-banque ix-chefs epique-paquets base-eau base-couleurs base-agents base-score-1
     base-combat base-influence epique-garnison ix-cargo ix-cuirasses base-reserve-perso epique-intrigue
-    base-premier ix-tessia base-baron`],
+    base-premier ix-tessia ix-hundro base-baron`],
 ].map(([nom, ix, epique, joueurs, liste]) => ({ nom, combinaison: base(joueurs, { ix, epique }), ids: liste.trim().split(/\s+/) }));
 
 test('les axes : la boîte de base, Ix, la Partie Épique, deux à quatre joueurs', () => {
@@ -125,7 +125,7 @@ test('le deck Conflit : 1, 5 et 4 cartes ; en Partie Épique, 5 de niveau II et 
 });
 
 // La page qu'ouvre le lien d'une étape d'extension ; les autres « ix- » sont à la page 3.
-const PAGES_IX = { 'ix-tessia': 2, 'ix-hagal-couleur': 8, 'ix-hagal-deck': 8 };
+const PAGES_IX = { 'ix-tessia': 2, 'ix-hagal-couleur': 8, 'ix-hagal-deck': 8, 'ix-hundro': 10 };
 
 test('la première source : le livret d\'Ix, à sa page, pour une étape d\'extension ; le livret de base pour les autres', () => {
   for (const { id, sources: [premiere] } of DONNEES) {
@@ -147,6 +147,26 @@ test('une mise en place garde l\'ordre des données et ne prend que les étapes 
     assert.deepEqual(miseEnPlace(combinaison), DONNEES.filter((donnee) => donnee.joueurs.includes(combinaison.joueurs)
       && Object.entries(donnee.si ?? {}).every(([axe, valeur]) => combinaison[axe] === valeur)), nom);
   }
+});
+
+// Lot v0.8
+test('vaut : les nombres de joueurs nommés, et chaque axe de `si`', () => {
+  const partie = { boite: 'base', ix: true, epique: false, joueurs: 3 };
+  const CAS = [
+    [{}, true],
+    [{ joueurs: [2, 3] }, true],
+    [{ joueurs: [4] }, false],
+    [{ joueurs: [] }, false],
+    [{ si: {} }, true],
+    [{ si: { ix: true } }, true],
+    [{ si: { ix: false } }, false],
+    [{ si: { ix: true, epique: false } }, true],
+    [{ si: { ix: true, epique: true } }, false],
+    [{ si: { ix: true }, joueurs: [2] }, false],
+    [{ si: { ix: false }, joueurs: [3] }, false],
+    [{ si: { ix: true }, joueurs: [3] }, true],
+  ];
+  for (const [ligne, attendu] of CAS) assert.equal(vaut(ligne, partie), attendu, JSON.stringify(ligne));
 });
 
 test('la Maison Hagal n\'est là qu\'à deux', () => {

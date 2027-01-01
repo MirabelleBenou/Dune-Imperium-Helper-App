@@ -7,7 +7,7 @@ import { changer, cocher, lire, partieNeuve, toutDecocher } from './sauvegarde.j
 import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from './stockage.js';
 import {
   dessinerAccueil, dessinerInstallation, dessinerIssue, dessinerProgres, dessinerReglages, dessinerTable,
-  dessinerAvis, dessinerPartie, // Lot v0.7
+  dessinerPartie, // Lot v0.7
 } from './vues.js';
 // Lot v0.3
 import { dessinerAide } from './vues-aide.js';
@@ -66,10 +66,8 @@ function dessiner() {
   if (ecranMontre === 'partie') dessinerAccueil(partie);
   else if (ecranMontre === 'table') dessinerTable(partie, langue());
   else if (ecranMontre === 'composer') dessinerPartie(partie); // Lot v0.7
-  else if (ecranMontre === 'aide') {
-    dessinerAvis(partie, langue()); // Lot v0.7
-    dessinerAide(vueAide, langue(), partie.joueurs); // Lot v0.3, v0.6
-  } else {
+  else if (ecranMontre === 'aide') dessinerAide(vueAide, langue(), partie); // Lot v0.3, v0.6, v0.8
+  else {
     dessinerReglages(langue(), ambiance());
     // Lot v0.2
     dessinerInstallation(etatCourant());
@@ -146,6 +144,19 @@ function allerPhase(id) {
   const phase = $(`phase-${id}`);
   phase.scrollIntoView({ block: 'start' });
   phase.querySelector('h2').focus({ preventScroll: true });
+}
+
+// ---- Lot v0.8 — le renvoi d'une case ou d'un symbole vers un encadré ---------------------------------
+
+// « Une manche » se montre, l'encadré nommé s'ouvre et vient en haut de ce qui se voit — la feuille de style réserve la
+// place du ciel et de la frise — et son titre prend le focus.
+function allerEncadre(id) {
+  vueAide.volet = 'manche';
+  dessiner();
+  const encadre = $(`encadre-${id}`);
+  encadre.open = true;
+  encadre.scrollIntoView({ block: 'start' });
+  encadre.querySelector('summary').focus({ preventScroll: true });
 }
 
 // ---- Lot v0.2 — les mises à jour -------------------------------------------------------------------
@@ -280,6 +291,7 @@ function ecouter() {
     if (bouton.dataset.va !== undefined) ouvrir(bouton.dataset.va);
     else if (bouton.dataset.retour !== undefined) revenir();
     else if (bouton.dataset.phase !== undefined) allerPhase(bouton.dataset.phase); // Lot v0.6
+    else if (bouton.dataset.encadre !== undefined) allerEncadre(bouton.dataset.encadre); // Lot v0.8
     // Lot v0.3 — le filtre des cases : toucher le choix actif le retire, en toucher un autre le remplace.
     else if (bouton.dataset.quoi !== undefined) {
       vueAide.quoi = vueAide.quoi === bouton.dataset.quoi ? null : bouton.dataset.quoi;

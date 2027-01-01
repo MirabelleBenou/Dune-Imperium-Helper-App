@@ -3,6 +3,15 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.8 — 1er janvier 2027
+
+**L'aide de jeu connaît L'Avènement d'Ix**
+
+- Avec l'extension, « Une manche » dit ce qui change : les cuirassés, l'Infiltration, les tuiles Technologie, et les 12 points de la Partie Épique.
+- Deux encadrés s'ouvrent d'un toucher : « Le Cargo », avec la piste d'Expédition et ses récompenses, et « Les Technologies ».
+- Les quatre cases de l'extension prennent la place de celles qu'elle recouvre, et douze symboles et termes s'ajoutent.
+- À la mise en place, une étape pour le Vicomte Hundro Moritani et, à deux joueurs, les cartes de référence Rival.
+
 ## v0.7 — 31 décembre 2026
 
 **L'Avènement d'Ix entre dans la mise en place**

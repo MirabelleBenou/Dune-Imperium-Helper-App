@@ -1,10 +1,15 @@
-// Lot v0.6 — les données d'« Une manche » : les cinq phases dans l'ordre, puis la fin de partie, avec leurs sources ; et
-// ce qui vaut pour un nombre de joueurs. Ce module s'importe dans Node : ni DOM, ni stockage.
+// Lot v0.6 — les données d'« Une manche » : les cinq phases dans l'ordre, puis la fin de partie, avec leurs sources. Ce
+// module s'importe dans Node : ni DOM, ni stockage.
+// Lot v0.8 — les données suivent les boîtes prises : ce que l'extension ou la Partie Épique change est doublé, chacun
+// avec son `si`. Ce qui vaut pour une partie se lit par vaut(), de js/regles.js.
 
 // Une phase : `sceau` (le symbole s-<sceau>), `page`, `nom`, `court` (son nom dans la frise), `horsFrise` (la fin de
 // partie), `intro`, `hagal`, `blocs`, `memo`. Un bloc : `nom`, `symbole` et `page` quand c'est un tour, et ses `gestes`.
 // Un geste : `titre`, `texte`, `sources`, et selon le cas `rangs` (un rang, un prix), `lieux` (des id de CASES, dans
 // js/aide.js : leur nom vient de là), `departage`, `apres`. `apres` et les `lignes` de `hagal` sont des listes de textes.
+// Lot v0.8 — `si` sur un geste, un critère de départage, une ligne ou un encadré. `encadres` d'une phase : des blocs
+// repliés, avec `id`, `symbole`, `page`, `sources`, `nom`, `lignes` (`tete`, s'il en faut une), `piste` (ses étages, du
+// haut vers le départ : `etage`, `dessins`, `gains`) et `apres`.
 export const PHASES = [
   {
     id: 'debut',
@@ -30,11 +35,30 @@ export const PHASES = [
               fr: 'Le Conflit porte sur un lieu que vous contrôlez ? Vous pouvez y déployer 1 troupe de votre réserve.',
               en: 'Is the Conflict over a place you control? You may deploy 1 troop to it from your supply.',
             },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Défendez votre lieu', en: 'Defend your place' },
+            sources: [{ livret: 'ix', page: 6 }, { livret: 'base', page: 10 }],
+            texte: {
+              fr: 'Le Conflit porte sur un lieu que vous contrôlez, par votre cuirassé ou par un marqueur non recouvert ? Vous pouvez y déployer 1 troupe de votre réserve.',
+              en: 'Is the Conflict over a place you control, with your dreadnought or an uncovered marker? You may deploy 1 troop to it from your supply.',
+            },
+            si: { ix: true },
           },
           {
             titre: { fr: 'Piochez 5 cartes', en: 'Draw 5 cards' },
             sources: [{ livret: 'base', page: 8 }],
             texte: { fr: 'Chacun, de son propre deck.', en: 'Everyone, from their own deck.' },
+          },
+          {
+            si: { ix: true },
+            titre: { fr: 'Redressez vos tuiles', en: 'Turn your tiles back up' },
+            sources: [{ livret: 'ix', page: 4 }],
+            texte: {
+              fr: 'Vos tuiles Technologie retournées à la manche passée reviennent face visible. Certaines agissent à ce moment de la manche.',
+              en: 'Your Tech tiles flipped last round go back face up. Some tiles act at this point of the round.',
+            },
           },
         ],
       },
@@ -72,6 +96,16 @@ export const PHASES = [
               fr: 'Sur une case libre à cette icône. Son coût ou sa condition d’abord, avant tout effet.',
               en: 'To a free space with that icon. Its cost or requirement comes first, before any effect.',
             },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Envoyez un Agent', en: 'Send an Agent' },
+            sources: [{ livret: 'ix', page: 7 }, { livret: 'base', page: 9 }],
+            texte: {
+              fr: 'Sur une case libre à cette icône ; avec une Infiltration, des Agents adverses ne bloquent pas la case. Son coût ou sa condition d’abord, avant tout effet.',
+              en: 'To a free space with that icon; with Infiltration, enemy Agents do not block the space. Its cost or requirement first, before any effect.',
+            },
+            si: { ix: true },
           },
           {
             titre: { fr: 'Appliquez les effets', en: 'Apply the effects' },
@@ -88,6 +122,16 @@ export const PHASES = [
               fr: 'Sur une case de Combat seulement, et si vous le voulez : des troupes recrutées ce tour, sans limite, plus 2 au maximum de votre garnison.',
               en: 'On a Combat space only, and only if you wish: troops recruited this turn, no limit, plus 2 at most from your garrison.',
             },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Déployez vos unités', en: 'Deploy your units' },
+            sources: [{ livret: 'ix', page: 6 }, { livret: 'base', page: 10 }, { livret: 'faq', page: 4 }],
+            texte: {
+              fr: 'Sur une case de Combat seulement, et si vous le voulez : les troupes et cuirassés recrutés ce tour, sans limite, plus 2 unités au maximum de votre garnison.',
+              en: 'On a Combat space only, and if you wish: any troops and dreadnoughts recruited this turn, plus up to 2 units from your garrison.',
+            },
+            si: { ix: true },
           },
         ],
       },
@@ -111,6 +155,16 @@ export const PHASES = [
               fr: 'Les zones Révélation de ces cartes-là seulement, dans l’ordre voulu. Achetez quand vous voulez pendant ce tour ; la Persuasion qui reste est perdue.',
               en: 'The Reveal boxes of those cards only, in any order. Buy whenever you like during this turn; Persuasion left over is lost.',
             },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Appliquez et achetez', en: 'Apply and buy' },
+            sources: [{ livret: 'ix', page: 4 }, { livret: 'ix', page: 12 }, { livret: 'base', page: 11 }],
+            texte: {
+              fr: 'Les zones Révélation de ces cartes, pas celles des cartes jouées en tour Agent ; vos tuiles Technologie de tour Révélation ; la Persuasion de vos cases. Dans l’ordre voulu. Achetez quand vous voulez pendant ce tour ; la Persuasion qui reste est perdue.',
+              en: 'The Reveal boxes of those cards, not of cards played on Agent turns; your Tech tiles that work on a Reveal turn; the Persuasion from your spaces. In any order. Buy whenever you like during this turn; leftover Persuasion is lost.',
+            },
+            si: { ix: true },
           },
           {
             titre: { fr: 'Réglez votre force', en: 'Set your strength' },
@@ -119,6 +173,16 @@ export const PHASES = [
               fr: '2 par troupe engagée, 1 par épée révélée. Déplacez votre marqueur Combat.',
               en: '2 per troop in the Conflict, 1 per sword revealed. Move your Combat marker.',
             },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Réglez votre force', en: 'Set your strength' },
+            sources: [{ livret: 'ix', page: 6 }, { livret: 'base', page: 11 }],
+            texte: {
+              fr: '3 par cuirassé engagé, 2 par troupe engagée, 1 par épée de vos cartes révélées ou de vos tuiles. Déplacez votre marqueur Combat.',
+              en: '3 per dreadnought in the Conflict, 2 per troop there, 1 per sword on revealed cards or on your tiles. Move your Combat marker.',
+            },
+            si: { ix: true },
           },
           {
             titre: { fr: 'Défaussez', en: 'Clean up' },
@@ -127,13 +191,28 @@ export const PHASES = [
               fr: 'Toutes les cartes devant vous, jouées et révélées.',
               en: 'Every card in front of you, played and revealed.',
             },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Rangez vos cartes', en: 'Clean up' },
+            sources: [{ livret: 'ix', page: 7 }, { livret: 'base', page: 11 }],
+            texte: {
+              fr: 'Toutes les cartes devant vous, jouées et révélées, vont à votre défausse. Ce rangement ne déclenche pas Décharger.',
+              en: 'Every card in front of you, played and revealed, goes to your discard pile. This does not trigger Unload.',
+            },
+            si: { ix: true },
           },
         ],
       },
     ],
     hagal: {
       joueurs: [2],
-      sources: [{ livret: 'base', page: 19 }],
+      sources: [
+        { livret: 'base', page: 19 },
+        { livret: 'ix', page: 8 },
+        { livret: 'ix', page: 9 },
+        { livret: 'faq', page: 3 },
+      ],
       page: 19,
       lignes: [
         {
@@ -147,10 +226,32 @@ export const PHASES = [
         {
           fr: 'Sur une case de Combat, ses nouvelles troupes vont au Conflit, avec jusqu’à 2 de sa garnison ; ailleurs, en garnison.',
           en: 'On a Combat space, its new troops go to the Conflict, with up to 2 from its garrison; elsewhere, to the garrison.',
+          si: { ix: false },
+        },
+        {
+          fr: 'Sur une case de Combat, ses nouvelles unités vont au Conflit, avec jusqu’à 2 de sa garnison, les cuirassés d’abord ; ailleurs, en garnison.',
+          en: 'On a Combat space, its new units go to the Conflict, with up to 2 from its garrison, dreadnoughts first; elsewhere, to the garrison.',
+          si: { ix: true },
+          sources: [],
         },
         {
           fr: 'Quand elle récolte de l’Épice, l’Épice bonus de la case retourne à la banque.',
           en: 'When it harvests spice, the bonus spice on the space goes back to the bank.',
+        },
+        {
+          si: { ix: true },
+          fr: 'Carte Cuirassé : si elle a déjà ses deux cuirassés, retournez la carte suivante. Carte à deux cases : son Influence avec la Guilde dit laquelle ; si celle-ci est prise, carte suivante, jamais l’autre case.',
+          en: 'Dreadnought card: if it already has both its dreadnoughts, turn over the next card. Card with two spaces: its Guild Influence tells which one; if that one is taken, next card, never the other space.',
+        },
+        {
+          si: { ix: true },
+          fr: 'Son Cargo monte d’une case par symbole ; une fois sur la deuxième, le symbole suivant le fait rentrer. En rentrant, elle recrute 2 troupes, gagne 1 Influence là où elle en a le moins, et prend les Dividendes : 1 Solari pour chacun de vous.',
+          en: 'Its Freighter goes up one space per icon; once on the second space, the next icon brings it back. On its return, it recruits 2 troops, gains 1 Influence where it has the least, and takes Dividends: 1 Solari for each of you.',
+        },
+        {
+          si: { ix: true },
+          fr: 'À égalité d’Influence, c’est le Premier Joueur qui choisit la Faction. Elle ne prend jamais de tuile Technologie.',
+          en: 'If its lowest Influence is tied, the First Player picks the Faction. It never takes Tech tiles.',
         },
         {
           fr: 'Paquet vide, ou carte Remélangez : mélangez toutes les cartes Hagal, puis continuez.',
@@ -168,11 +269,92 @@ export const PHASES = [
         sources: [{ livret: 'base', page: 11 }],
         fr: 'Sans troupe engagée, la force reste à 0, même avec des épées.',
         en: 'With no troop in the Conflict, strength stays at 0, swords or not.',
+        si: { ix: false },
+      },
+      {
+        sources: [{ livret: 'ix', page: 6 }, { livret: 'base', page: 11 }],
+        fr: 'Sans troupe ni cuirassé engagé, la force reste à 0, même avec des épées.',
+        en: 'With no troop or dreadnought in the Conflict, strength stays at 0, swords or not.',
+        si: { ix: true },
       },
       {
         sources: [{ livret: 'base', page: 11 }],
         fr: 'Une carte achetée va à votre défausse : elle ne sert pas tout de suite.',
         en: 'A card you buy goes to your discard pile: you cannot use it right away.',
+      },
+    ],
+    encadres: [
+      {
+        id: 'cargo',
+        si: { ix: true },
+        symbole: 'cargo',
+        page: 5,
+        sources: [{ livret: 'ix', page: 5 }],
+        nom: { fr: 'Le Cargo', en: 'The Freighter' },
+        lignes: [
+          {
+            fr: 'Chaque symbole Cargo vous laisse choisir : monter d’une case, ou rentrer tout en bas. Depuis le haut, il ne peut que rentrer.',
+            en: 'Each Freighter icon lets you choose: go up one space, or go back to the bottom. From the top, it can only go back.',
+          },
+          {
+            fr: 'En rentrant, prenez les récompenses de votre case et de toutes celles du dessous, dans l’ordre voulu.',
+            en: 'When you go back, take the rewards of your space and of every space below, in any order.',
+          },
+        ],
+        piste: [
+          {
+            etage: 3,
+            gains: { fr: 'une Technologie, à −2 Épice', en: 'a Tech tile, at -2 spice' },
+            dessins: ['technologie-2'],
+          },
+          {
+            etage: 2,
+            gains: { fr: '2 troupes et 1 Influence au choix', en: '2 troops and 1 Influence of your choice' },
+            dessins: ['troupe', 'choix-1'],
+          },
+          {
+            etage: 1,
+            gains: { fr: 'les Dividendes ou 2 Épice', en: 'Dividends or 2 spice' },
+            dessins: ['dividendes', 'epice'],
+          },
+          { etage: 0, gains: { fr: 'le départ, sans récompense', en: 'the start, no reward' }, dessins: [] },
+        ],
+        apres: [
+          {
+            fr: 'Dividendes : 5 Solari pour vous, 1 pour chaque adversaire.',
+            en: 'Dividends: 5 Solari for you, 1 for each opponent.',
+          },
+        ],
+      },
+      {
+        id: 'technologies',
+        si: { ix: true },
+        symbole: 'technologie',
+        page: 4,
+        sources: [{ livret: 'ix', page: 4 }, { livret: 'faq', page: 1 }, { livret: 'faq', page: 4 }],
+        nom: { fr: 'Les Technologies', en: 'Tech tiles' },
+        lignes: [
+          {
+            fr: 'Il faut le symbole. Une tuile par symbole, parmi les visibles, à son prix en Épice. Son effet d’acquisition joue aussitôt ; découvrez la suivante de la pile.',
+            en: 'You need the icon. One tile per icon, from the face-up ones, at its price in spice. Its acquire effect happens at once; turn up the next one in that stack.',
+            tete: { fr: 'Acheter', en: 'Buying' },
+          },
+          {
+            fr: '−1 ou −2 si le symbole le dit, et −1 par Négociateur que vous reprenez dans votre réserve. Jamais sous 0.',
+            en: '-1 or -2 if the icon says so, and -1 per Negotiator you take back to your supply. Never below 0.',
+            tete: { fr: 'Payer moins', en: 'Paying less' },
+          },
+          {
+            fr: 'Une troupe de votre réserve, pas de votre garnison, part sur Ix comme Négociateur.',
+            en: 'A troop from your supply, not your garrison, goes to Ix as a Negotiator.',
+            tete: { fr: 'Négocier', en: 'Negotiating' },
+          },
+          {
+            fr: 'Une tuile à flèche sert une fois par manche, à l’un de vos tours ; retournez-la alors. Les autres agissent au moment écrit dessus ; sinon, à l’un de vos tours.',
+            en: 'A tile with the flip icon works once per round, on one of your turns; turn it over then. Others work at the time written on them; if none, on one of your turns.',
+            tete: { fr: 'Utiliser', en: 'Using' },
+          },
+        ],
       },
     ],
   },
@@ -184,16 +366,28 @@ export const PHASES = [
     court: { fr: 'Combat', en: 'Combat' },
     hagal: {
       joueurs: [2],
-      sources: [{ livret: 'base', page: 19 }],
+      sources: [{ livret: 'base', page: 19 }, { livret: 'ix', page: 8 }],
       page: 19,
       lignes: [
         {
           fr: 'Avant les Intrigues, si elle a une troupe engagée, retournez une carte Hagal : ses épées s’ajoutent à sa force.',
           en: 'Before the Intrigue cards, if it has a troop in the Conflict, turn over a Hagal card: its swords add to its strength.',
+          si: { ix: false },
+        },
+        {
+          fr: 'Avant les Intrigues, si elle a une unité engagée, retournez une carte Hagal : ses épées s’ajoutent à sa force.',
+          en: 'Before the Intrigue cards, if it has a unit in the Conflict, turn over a Hagal card: its swords add to its strength.',
+          si: { ix: true },
+          sources: [],
         },
         {
           fr: 'Elle peut gagner le Conflit, mais ne reçoit rien ; si elle gagne, le lieu disputé perd son marqueur Contrôle.',
           en: 'It can win the Conflict but receives nothing; if it wins, the disputed place loses its Control marker.',
+        },
+        {
+          si: { ix: true },
+          fr: 'Si elle gagne avec un cuirassé engagé, elle en pose un, là où il n’y a pas déjà de cuirassé : sur un marqueur Contrôle adverse d’abord ; à choix égal, Bassin Impérial, puis Arrakeen, puis Carthag.',
+          en: 'If it wins with a dreadnought in the Conflict, it places one, where there is no dreadnought yet: over an opponent’s Control marker first; between equal choices, Imperial Basin, then Arrakeen, then Carthag.',
         },
       ],
     },
@@ -207,6 +401,16 @@ export const PHASES = [
               fr: 'Seulement si vous avez une troupe engagée. Chacun à son tour, depuis le Premier Joueur, en joue ou passe. On s’arrête quand tous passent à la suite.',
               en: 'Only if you have a troop in the Conflict. Each in turn, from the First Player, plays some or passes. It stops once all pass in a row.',
             },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Jouez vos Intrigues Combat', en: 'Play your Combat Intrigue cards' },
+            sources: [{ livret: 'ix', page: 6 }, { livret: 'base', page: 12 }],
+            texte: {
+              fr: 'Seulement si vous avez une troupe ou un cuirassé engagé. Chacun à son tour, depuis le Premier Joueur, en joue ou passe. On s’arrête quand tous passent à la suite.',
+              en: 'Only if you have a troop or a dreadnought in the Conflict. Each in turn, from the First Player, plays some or passes. It stops once all pass in a row.',
+            },
+            si: { ix: true },
           },
           {
             titre: { fr: 'Prenez les récompenses', en: 'Take the rewards' },
@@ -224,6 +428,25 @@ export const PHASES = [
                 prix: { fr: '3e récompense', en: '3rd reward' },
               },
             ],
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Prenez les récompenses', en: 'Take the rewards' },
+            sources: [{ livret: 'ix', page: 4 }, { livret: 'base', page: 12 }],
+            texte: {
+              fr: 'Par ordre de force. À 0, on ne reçoit rien. Certaines tuiles Technologie agissent quand vous gagnez.',
+              en: 'In order of strength. At 0, you receive nothing. Some Tech tiles work when you win.',
+            },
+            rangs: [
+              { rang: { fr: 'La plus grande', en: 'Highest' }, prix: { fr: '1re récompense', en: '1st reward' } },
+              { rang: { fr: 'La deuxième', en: 'Second' }, prix: { fr: '2e récompense', en: '2nd reward' } },
+              {
+                joueurs: [4],
+                rang: { fr: 'La troisième', en: 'Third' },
+                prix: { fr: '3e récompense', en: '3rd reward' },
+              },
+            ],
+            si: { ix: true },
           },
           {
             titre: { fr: 'En cas d’égalité', en: 'If there is a tie' },
@@ -258,11 +481,39 @@ export const PHASES = [
             ],
           },
           {
+            si: { ix: true },
+            titre: { fr: 'Posez le cuirassé vainqueur', en: 'Place the winning dreadnought' },
+            sources: [{ livret: 'ix', page: 6 }],
+            texte: {
+              fr: 'Vous gagnez, sans égalité, avec un cuirassé engagé ? Vous devez en poser un sur Arrakeen, Carthag ou le Bassin Impérial, là où il n’y en a pas déjà un, même par-dessus un marqueur Contrôle. Il tient le lieu jusqu’à la fin de la phase Combat suivante : d’ici là, le bonus de contrôle est pour vous.',
+              en: 'You win, with no tie, and with a dreadnought in the Conflict? You must place one on Arrakeen, Carthag or Imperial Basin, where there is not one already, even over a Control marker. It holds the place until the end of the next Combat phase: until then, the control bonus is yours.',
+            },
+          },
+          {
             titre: { fr: 'Videz le Conflit', en: 'Clear the Conflict' },
             sources: [{ livret: 'base', page: 12 }],
             texte: {
               fr: 'Chacun remet ses troupes engagées dans sa réserve. Les marqueurs Combat reviennent à 0.',
               en: 'Everyone puts their troops from the Conflict in their supply. Combat markers return to 0.',
+            },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Videz le Conflit', en: 'Clear the Conflict' },
+            sources: [{ livret: 'ix', page: 6 }, { livret: 'base', page: 12 }],
+            texte: {
+              fr: 'Les troupes engagées retournent dans la réserve de chacun ; les autres cuirassés engagés, dans sa garnison. Les marqueurs Combat reviennent à 0.',
+              en: 'Troops in the Conflict go back to each player’s supply; the other dreadnoughts there, to the garrison. Combat markers return to 0.',
+            },
+            si: { ix: true },
+          },
+          {
+            si: { ix: true },
+            titre: { fr: 'Reprenez les cuirassés posés', en: 'Take back placed dreadnoughts' },
+            sources: [{ livret: 'ix', page: 6 }],
+            texte: {
+              fr: 'Ceux qui tenaient un lieu depuis la manche passée rentrent en garnison. Un marqueur Contrôle qu’ils couvraient reprend le lieu.',
+              en: 'Those holding a place since last round go back to the garrison. A Control marker they were covering takes the place back.',
             },
           },
         ],
@@ -273,6 +524,13 @@ export const PHASES = [
         sources: [{ livret: 'base', page: 12 }],
         fr: 'Les troupes engagées ne rentrent pas à la garnison : il faudra les recruter de nouveau.',
         en: 'Troops from the Conflict do not go back to the garrison: you will have to recruit them again.',
+        si: { ix: false },
+      },
+      {
+        sources: [{ livret: 'ix', page: 6 }, { livret: 'base', page: 12 }],
+        fr: 'Après le Combat, les troupes engagées vont à la réserve. Les cuirassés engagés rentrent en garnison, sauf celui que l’on pose après une victoire.',
+        en: 'After Combat, troops in the Conflict go to the supply. Dreadnoughts there go to the garrison, except the one placed after a win.',
+        si: { ix: true },
       },
       {
         sources: [{ livret: 'base', page: 12 }, { livret: 'faq', page: 4 }],
@@ -326,6 +584,16 @@ export const PHASES = [
               fr: 'Quelqu’un a 10 Points de Victoire ou plus, ou le deck Conflit est vide ? Passez à la Fin de Partie.',
               en: 'Does anyone have 10 or more Victory Points, or is the Conflict Deck empty? Go to the Endgame.',
             },
+            si: { epique: false },
+          },
+          {
+            titre: { fr: 'Vérifiez la fin', en: 'Check for the end' },
+            sources: [{ livret: 'ix', page: 10 }, { livret: 'base', page: 13 }],
+            texte: {
+              fr: 'Quelqu’un a 12 Points de Victoire ou plus, ou le deck Conflit est vide ? Passez à la Fin de Partie.',
+              en: 'Does anyone have 12 or more Victory Points, or is the Conflict Deck empty? Go to the Endgame.',
+            },
+            si: { epique: true },
           },
           {
             titre: { fr: 'Rappelez Agents et Mentat', en: 'Recall Agents and Mentat' },
@@ -351,6 +619,13 @@ export const PHASES = [
         sources: [{ livret: 'base', page: 13 }],
         fr: 'La fin se vérifie ici seulement : à 10 points, la manche va à son terme.',
         en: 'The end is checked only here: at 10 points, the round still plays out.',
+        si: { epique: false },
+      },
+      {
+        sources: [{ livret: 'ix', page: 10 }, { livret: 'base', page: 13 }],
+        fr: 'La fin se vérifie ici seulement : à 12 points, la manche va à son terme.',
+        en: 'The end is checked only here: at 12 points, the round still runs its course.',
+        si: { epique: true },
       },
     ],
   },
@@ -372,16 +647,43 @@ export const PHASES = [
             titre: { fr: 'Comptez les Points de Victoire', en: 'Count the Victory Points' },
             sources: [{ livret: 'base', page: 13 }],
             texte: { fr: 'Le plus grand total l’emporte.', en: 'The highest total wins.' },
+            si: { ix: false },
+          },
+          {
+            titre: { fr: 'Comptez les Points de Victoire', en: 'Count the Victory Points' },
+            sources: [
+              { livret: 'ix', page: 4 },
+              { livret: 'ix', page: 9 },
+              { livret: 'faq', page: 4 },
+              { livret: 'base', page: 13 },
+            ],
+            texte: {
+              fr: 'Ajoutez ceux que donnent certaines tuiles Technologie en fin de partie. Le plus grand total l’emporte.',
+              en: 'Add those that some Tech tiles give at the end of the game. The highest total wins.',
+            },
+            si: { ix: true },
           },
           {
             titre: { fr: 'Départagez une égalité', en: 'Break a tie' },
-            sources: [{ livret: 'base', page: 13 }, { livret: 'faq', page: 2 }],
+            sources: [{ livret: 'base', page: 13 }, { livret: 'faq', page: 2 }, { livret: 'faq', page: 1 }],
             texte: { fr: 'Le plus grand nombre gagne, dans cet ordre :', en: 'The most wins, in this order:' },
             departage: [
+              {
+                si: { ix: true },
+                symbole: 'technologie',
+                fr: 'la tuile Chaumurky, si l’un des ex æquo l’a',
+                en: 'the Chaumurky tile, if a tied player has it',
+              },
               { symbole: 'epice', fr: 'Épice', en: 'spice' },
               { symbole: 'solari', fr: 'Solari', en: 'Solari' },
               { symbole: 'eau', fr: 'eau', en: 'water' },
-              { symbole: 'troupe', fr: 'troupes en garnison', en: 'garrisoned troops' },
+              { symbole: 'troupe', fr: 'troupes en garnison', en: 'garrisoned troops', si: { ix: false } },
+              {
+                symbole: 'troupe',
+                fr: 'troupes en garnison, sans les cuirassés',
+                en: 'garrisoned troops, not dreadnoughts',
+                si: { ix: true },
+              },
             ],
             apres: [
               {
@@ -395,6 +697,3 @@ export const PHASES = [
     ],
   },
 ];
-
-// Une ligne sans `joueurs` vaut pour tous, sinon pour les nombres qu'elle nomme.
-export const vaut = ({ joueurs }, n) => joueurs === undefined || joueurs.includes(n);

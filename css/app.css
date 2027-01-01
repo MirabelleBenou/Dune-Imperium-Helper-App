@@ -493,7 +493,7 @@ html[data-neuve] :is(#table,#reglages,#composer) .ciel{height:calc(100vh - 100px
 /* Le trait des sceaux suit la couleur du système, sinon il se perd sur le fond */
 :is(#table,#reglages,#composer,#frise,.phase) .sceau svg{stroke:CanvasText!important}}
 
-/* ——— Lot v0.7 — les boîtes : la ligne de l'accueil, l'écran « La partie », la marque d'une étape d'extension, l'avis de l'aide de jeu ——— */
+/* ——— Lot v0.7 — les boîtes : la ligne de l'accueil, l'écran « La partie », la marque d'une étape d'extension ——— */
 /* La ligne de l'accueil : un sceau par boîte prise, le résumé, « Changer ». Elle garde sa hauteur quelles que soient les boîtes. */
 .ligne{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;justify-content:stretch;width:100%;padding:11px 16px 12px;text-align:start}
 .sceaux{display:flex;gap:6px}
@@ -519,14 +519,6 @@ html[data-neuve] :is(#table,#reglages,#composer) .ciel{height:calc(100vh - 100px
 /* La marque d'une étape d'extension */
 .marque{display:inline-block;margin-inline-end:8px;padding:1px 8px 2px;border:1.5px solid currentColor;font:700 14px/1.3 "Alegreya Sans",system-ui,sans-serif;vertical-align:3px;color:var(--epice)}
 .faite .marque{color:var(--doux)}
-/* L'avis tient sur une ligne, pour ne pas repousser les résultats de la recherche ; on l'ouvre pour le détail */
-#avis{margin:10px max(10px,calc(50% - 360px)) 6px;padding-block:0}
-#avis summary{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;font-weight:700;cursor:pointer;list-style:none}
-#avis summary::-webkit-details-marker{display:none}
-#avis summary::after{content:"";flex:none;width:9px;height:9px;margin-inline:auto 6px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}
-#avis details[open] summary::after{transform:translateY(3px) rotate(225deg)}
-#avis p{margin:0 0 6px}
-#avis a{display:inline-flex;align-items:center;min-height:44px;font-size:16px}
 @media(max-width:699px){#partie .question{gap:13px}}
 /* La ligne des boîtes raccourcit un peu le ciel des tablettes debout : l'ornithoptère vole plus bas */
 @media(min-width:700px) and (max-width:999px) and (min-height:961px) and (orientation:portrait){#partie .orni{width:calc(var(--haut)*1.9)}#partie .o1{--ox:24%;--oy:55%}#partie .o2{--oy:51%}}
@@ -544,3 +536,35 @@ html[data-neuve] :is(#table,#reglages,#composer) .ciel{height:calc(100vh - 100px
 .choix input:checked+span,.puce[aria-pressed="true"]{forced-color-adjust:none;color:HighlightText}
 .etape input:checked{forced-color-adjust:none;background:Highlight;border-color:Highlight}
 .lampe{forced-color-adjust:none;background:CanvasText}}
+
+/* ——— Lot v0.8 — l'aide de jeu avec Rise of Ix : les renvois, les encadrés repliés des Tours, la piste d'Expédition ——— */
+.lieu .tete .marque,.symboles .marque{align-self:center;margin-inline-end:0;vertical-align:0}
+.symboles h3 .marque,.geste :is(h3,h4) .marque{margin-inline-end:9px}
+.phase h3 .marque{margin-inline-end:0}
+.ou{color:var(--doux);font-size:17px}
+.renvoi{display:inline-flex;align-items:center;gap:7px;min-height:46px;margin-bottom:-8px;padding:0;border:0;background:none;font:700 17px/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--indigo);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:start}
+.voir a+a,.aparte .page+.page{margin-inline-start:22px}
+.encadres{display:grid;gap:10px;margin-top:20px;align-items:start}
+.encadre{background:var(--creux);border-inline-start:5px solid var(--epice);scroll-margin-top:54px}
+.encadre summary{display:flex;align-items:center;gap:11px;min-height:56px;padding:6px 14px;cursor:pointer;list-style:none;font:400 21px/1.2 Federo,"Alegreya Sans",sans-serif}
+.encadre summary::-webkit-details-marker{display:none}
+.encadre summary svg{width:30px;height:30px;flex:none}
+.encadre summary::after{content:"";flex:none;width:10px;height:10px;margin-inline:auto 6px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}
+.encadre[open] summary::after{transform:translateY(3px) rotate(225deg)}
+.encadre summary .marque{margin-inline-end:0;vertical-align:0}
+.encadre .dedans{padding:0 14px 13px}
+.encadre p{margin-top:5px;max-width:40em}
+.encadre .page{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-10px;font-size:16px}
+/* La piste, de haut en bas comme sur le plateau : un rail, une case par étage, le Cargo au départ */
+#aide .piste{list-style:none;margin:12px 0 4px;padding:0;max-width:440px}
+.piste li{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:12px;align-items:center;min-height:62px}
+.piste li::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:4px;background:var(--epice)}
+.piste li:first-child::before{top:50%}
+.piste li:last-child::before{bottom:50%}
+.piste .case{position:relative;display:grid;place-items:center;width:46px;height:46px;background:var(--feuille);border:2px solid var(--encre);font:400 22px/1 Federo,"Alegreya Sans",sans-serif}
+.piste .case svg{width:34px;height:34px}
+.piste .gains{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:500}
+.piste .gains svg{width:30px;height:30px;flex:none}
+@media(min-width:700px){.encadre{scroll-margin-top:92px}.encadre summary{font-size:23px}}
+@media(min-width:1000px) and (min-height:501px) and (orientation:landscape){.encadre{scroll-margin-top:14px}}
+@media(max-height:640px){.encadre{scroll-margin-top:0}}

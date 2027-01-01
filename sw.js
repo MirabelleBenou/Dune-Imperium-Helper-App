@@ -1,4 +1,4 @@
-// Version v0.7 — le service worker (lot v0.1) : met PRECACHE en cache sous CACHE_NAME, répond d'abord depuis le cache.
+// Version v0.8 — le service worker (lot v0.1) : met PRECACHE en cache sous CACHE_NAME, répond d'abord depuis le cache.
 // Module ES : il importe js/precache.js. Les chemins sont relatifs à ce fichier, donc au sous-chemin du site.
 import { CACHE_NAME, PRECACHE } from './js/precache.js';
 

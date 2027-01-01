@@ -1,15 +1,25 @@
 // Lot v0.3 — tests de l'aide de jeu : ses données et leurs sources, le filtre des cases, la recherche des symboles.
+// Lot v0.8 — ce qui suit les boîtes prises : ce qui vaut sans Ix ne bouge pas, ce qui vaut avec Ix est écrit en clair.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CASES, chercherCases, chercherSymboles, ICONES, quantite, RECHERCHES, SYMBOLES } from '../js/aide.js';
-import { LIVRETS } from '../js/regles.js';
+import {
+  CASES, chercherCases, chercherSymboles, ICONES, quantite, RECHERCHES, recherches, SYMBOLES,
+} from '../js/aide.js';
+import { PHASES } from '../js/manche.js';
+import { LIVRETS, vaut } from '../js/regles.js';
 import { dessinDuChoix, dessinDuGain } from '../js/vues-aide.js';
 
 const LANGUES = ['fr', 'en'];
 const RESSOURCES = ['solari', 'epice', 'eau'];
 const SORTES = [...RESSOURCES, 'troupe', 'carte', 'intrigue', 'influence', 'persuasion', 'vol', 'espace', 'mentat',
-  'agent', 'bonus'];
+  'agent', 'bonus', 'technologie', 'negociateur', 'cuirasse', 'cargo'];
+
+// Lot v0.8 — les deux parties : sans extension, et avec Ix.
+const BASE = { joueurs: 3, ix: false, epique: false };
+const IX = { joueurs: 3, ix: true, epique: false };
+const casesDe = (partie) => CASES.filter((lieu) => vaut(lieu, partie));
+const symbolesDe = (partie) => SYMBOLES.filter((symbole) => vaut(symbole, partie));
 
 const rempli = (texte) => typeof texte === 'string' && texte.trim() !== '';
 const pageValable = (livret, page) => Number.isInteger(page) && page >= 1 && page <= LIVRETS[livret].pages;
@@ -33,7 +43,7 @@ test('chaque case a ses noms, ses notes, ses sources et sa page dans les deux la
     for (const langue of LANGUES) {
       assert.ok(rempli(lieu.nom[langue]), `${lieu.id} : nom ${langue}`);
       if (lieu.note) assert.ok(rempli(lieu.note[langue]), `${lieu.id} : note ${langue}`);
-      assert.ok(pageValable('base', lieu.page[langue]), `${lieu.id} : page ${langue}`);
+      assert.ok(pageValable(lieu.sources[0].livret, lieu.page[langue]), `${lieu.id} : page ${langue}`);
     }
     verifierSources(lieu);
     assert.equal(lieu.page.en, lieu.sources[0].page, `${lieu.id} : la page anglaise n'est pas celle de la source`);
@@ -43,7 +53,7 @@ test('chaque case a ses noms, ses notes, ses sources et sa page dans les deux la
 test('chaque case a une icône et des sortes de gain connues', () => {
   for (const lieu of CASES) {
     assert.ok(ICONES.includes(lieu.icone), `${lieu.id} : icône ${lieu.icone}`);
-    for (const [sorte, n] of lieu.gains) {
+    for (const [sorte, n] of [...lieu.gains, ...(lieu.choix ?? [])]) {
       assert.ok(SORTES.includes(sorte), `${lieu.id} : gain ${sorte}`);
       assert.ok(Number.isInteger(n) && n > 0, `${lieu.id} : ${sorte} ${n}`);
     }
@@ -101,7 +111,7 @@ const TABLEAU = {
   'station-recherche':
     'cite | combat | eau 2 | carte 3 | - | - | - | - | p. 18/18 | -',
   'sietch-tabr':
-    'cite | combat | - | troupe 1, eau 1 | requis | - | - | - | p. 18/18 | -',
+    'cite | combat | - | troupe 1, eau 1 | requis fremen | - | - | - | p. 18/18 | -',
   'vendre-melange':
     'commerce | - | epice au choix | - | - | - | 2 6, 3 8, 4 10, 5 12 | - | p. 18/18 | note',
   'conclure-contrat':
@@ -121,7 +131,7 @@ const decrire = (lieu) => [
   lieu.combat ? 'combat' : '-',
   lieu.cout ? `${lieu.cout[0]} ${lieu.cout[1] ?? 'au choix'}` : '-',
   paires(lieu.gains) || '-',
-  lieu.requis ? 'requis' : '-',
+  lieu.requis ? `requis ${lieu.requis}` : '-',
   lieu.echange ? 'echange' : '-',
   paires(lieu.vente ?? []) || '-',
   lieu.controle ? paires([lieu.controle]) : '-',
@@ -130,8 +140,42 @@ const decrire = (lieu) => [
 ].join(' | ');
 
 test('les 22 cases sont celles du tableau de contrôle, dans son ordre', () => {
-  assert.deepEqual(CASES.map(({ id }) => id), Object.keys(TABLEAU));
-  for (const lieu of CASES) assert.equal(decrire(lieu), TABLEAU[lieu.id], lieu.id);
+  assert.deepEqual(casesDe(BASE).map(({ id }) => id), Object.keys(TABLEAU));
+  for (const lieu of casesDe(BASE)) assert.equal(decrire(lieu), TABLEAU[lieu.id], lieu.id);
+});
+
+// Lot v0.8 — les quatre cases de l'extension, au même format ; puis les gains au choix et le renvoi.
+const TABLEAU_IX = {
+  'negociation-technologie': [
+    'landsraad | - | - | persuasion 1 | - | - | - | - | p. 12/12 | note', 'technologie 1 -1, negociateur 1', 'technologies'],
+  'cuirasse': [
+    'landsraad | - | solari 3 | cuirasse 1, technologie 1 | - | - | - | - | p. 12/12 | note', '-', 'technologies'],
+  'contrebande': [
+    'commerce | - | - | solari 1, cargo 1 | - | - | - | - | p. 12/12 | note', '-', 'cargo'],
+  'expedition-interstellaire': [
+    'commerce | - | - | cargo 2 | requis guilde | - | - | - | p. 12/12 | note', '-', 'cargo'],
+};
+
+test('les quatre cases de l\'extension sont celles du tableau de contrôle', () => {
+  const neuves = CASES.filter((lieu) => lieu.si?.ix);
+  assert.deepEqual(neuves.map(({ id }) => id), Object.keys(TABLEAU_IX));
+  for (const lieu of neuves) {
+    const choix = (lieu.choix ?? []).map((gain) => gain.join(' ')).join(', ') || '-';
+    assert.deepEqual([decrire(lieu), choix, lieu.renvoi], TABLEAU_IX[lieu.id], lieu.id);
+    assert.equal(lieu.sources[0].livret, 'ix', lieu.id);
+  }
+});
+
+const IDS_CASES_IX = [
+  'conspirer', 'richesse', 'long-courrier', 'espace-plisse', 'selection-genetique', 'secrets', 'guerriers-endurcis',
+  'distilles', 'haut-conseil', 'negociation-technologie', 'mentat', 'cuirasse', 'maitre-armes', 'arrakeen', 'carthag',
+  'station-recherche', 'sietch-tabr', 'contrebande', 'expedition-interstellaire', 'bassin-imperial', 'bassin-hagga',
+  'grande-etendue',
+];
+
+test('avec Ix, les 22 cases, une par une', () => {
+  assert.equal(IDS_CASES_IX.length, 22);
+  assert.deepEqual(casesDe(IX).map(({ id }) => id), IDS_CASES_IX);
 });
 
 const IDS_SYMBOLES = [
@@ -142,20 +186,47 @@ const IDS_SYMBOLES = [
 
 test('les 26 symboles sont là, dans leur ordre', () => {
   assert.equal(IDS_SYMBOLES.length, 26);
-  assert.deepEqual(SYMBOLES.map(({ id }) => id), IDS_SYMBOLES);
+  assert.deepEqual(symbolesDe(BASE).map(({ id }) => id), IDS_SYMBOLES);
+});
+
+// Lot v0.8
+const IDS_SYMBOLES_IX = [
+  'acquerir-ix', 'espace', 'agent', 'alliance', 'controle-ix', 'carte', 'intrigue', 'lien', 'enjeu', 'requis',
+  'influence', 'choix', 'perdre', 'faiseur', 'mentat', 'cout', 'persuasion', 'rappel', 'ressources', 'repli',
+  'anneau', 'vol', 'epee-ix', 'detruire', 'troupe', 'pv', 'technologie', 'negociateur', 'cargo', 'dividendes',
+  'cuirasse', 'unite', 'defausser', 'decharger', 'infiltration', 'retourner', 'repere-ix', 'carte-epique',
+];
+
+test('avec Ix, les 38 symboles, un par un', () => {
+  assert.equal(IDS_SYMBOLES_IX.length, 38);
+  assert.deepEqual(symbolesDe(IX).map(({ id }) => id), IDS_SYMBOLES_IX);
+});
+
+test('chaque renvoi mène à un encadré qui existe', () => {
+  const encadres = PHASES.flatMap((phase) => phase.encadres ?? []);
+  const renvois = [...CASES, ...SYMBOLES].filter(({ renvoi }) => renvoi);
+  assert.ok(renvois.length > 0, 'aucun renvoi lu');
+  for (const { id, si, renvoi } of renvois) {
+    const encadre = encadres.find((candidat) => candidat.id === renvoi);
+    assert.ok(encadre, `${id} : encadré ${renvoi} absent`);
+    // Là où le renvoi se montre, l'encadré se montre aussi.
+    assert.deepEqual([si, encadre.si], [{ ix: true }, { ix: true }], id);
+  }
 });
 
 test('chaque dessin que l\'écran demande existe dans index.html', () => {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const demandes = new Set([
     // Ce que l'écran pose de lui-même : le Combat, le requis, le coût d'un échange, les deux ressources d'une vente.
-    'combat', 'i-fremen', 'detruire', 'cout', 'carte', 'epice', 'solari',
+    'combat', 'i-fremen', 'i-guilde', 'detruire', 'cout', 'carte', 'epice', 'solari',
     ...ICONES.map((icone) => `i-${icone}`),
     ...CASES.flatMap((lieu) => [
       ...lieu.gains.map(([sorte]) => dessinDuGain(sorte, lieu.icone)),
       ...[lieu.cout, lieu.controle].filter(Boolean).map(([sorte]) => sorte),
+      // Lot v0.8 — un gain au choix a son dessin ; un prix baissé change de dessin.
+      ...(lieu.choix ?? []).map(([sorte, , reduction]) => `${sorte}${reduction ?? ''}`),
     ]),
-    ...RECHERCHES.map(dessinDuChoix),
+    ...recherches(IX).map(dessinDuChoix),
     ...SYMBOLES.flatMap((symbole) => symbole.dessins),
   ]);
   const absents = [...demandes].filter((id) => !page.includes(`<symbol id="y-${id}"`));
@@ -206,10 +277,12 @@ const FILTRE = {
   ],
 };
 
-const resultat = (quoi, combat) => chercherCases(quoi, combat).map((lieu) => `${lieu.id} ${quantite(lieu, quoi)}`).join(', ');
+const resultat = (quoi, combat, partie = BASE) => chercherCases(quoi, combat, partie)
+  .map((lieu) => `${lieu.id} ${quantite(lieu, quoi)}`).join(', ');
 
 test('le filtre propose dix choix', () => {
   assert.deepEqual(RECHERCHES, Object.keys(FILTRE));
+  assert.deepEqual(recherches(BASE), Object.keys(FILTRE));
 });
 
 for (const [quoi, [toutes, combat]] of Object.entries(FILTRE)) {
@@ -219,18 +292,52 @@ for (const [quoi, [toutes, combat]] of Object.entries(FILTRE)) {
   });
 }
 
+// Lot v0.8 — avec Ix : trois choix de plus, et les cases de l'extension à la place de celles qu'elle recouvre.
+const FILTRE_IX = {
+  solari: ['conspirer 5, richesse 2, contrebande 1', ''],
+  epice: FILTRE.epice,
+  eau: FILTRE.eau,
+  troupe: [
+    'long-courrier 5, conspirer 2, guerriers-endurcis 2, arrakeen 1, carthag 1, sietch-tabr 1',
+    'long-courrier 5, guerriers-endurcis 2, arrakeen 1, carthag 1, sietch-tabr 1',
+  ],
+  carte: FILTRE.carte,
+  intrigue: FILTRE.intrigue,
+  influence: FILTRE.influence,
+  persuasion: ['haut-conseil 2, negociation-technologie 1', ''],
+  agent: FILTRE.agent,
+  detruire: FILTRE.detruire,
+  technologie: ['negociation-technologie 1, cuirasse 1', ''],
+  cargo: ['expedition-interstellaire 2, contrebande 1', ''],
+  cuirasse: ['cuirasse 1', ''],
+};
+
+test('avec Ix, le filtre propose treize choix', () => {
+  assert.deepEqual(recherches(IX), Object.keys(FILTRE_IX));
+  assert.equal(recherches(IX).length, 13);
+});
+
+for (const [quoi, [toutes, combat]] of Object.entries(FILTRE_IX)) {
+  test(`avec Ix, le filtre « ${quoi} », avec et sans Combat`, () => {
+    assert.equal(resultat(quoi, false, IX), toutes);
+    assert.equal(resultat(quoi, true, IX), combat);
+  });
+}
+
 test('sans choix, les cases gardent leur ordre', () => {
-  assert.deepEqual(chercherCases(null, false), CASES);
-  assert.deepEqual(chercherCases(null, true), CASES.filter((lieu) => lieu.combat));
+  for (const partie of [BASE, IX]) {
+    assert.deepEqual(chercherCases(null, false, partie), casesDe(partie));
+    assert.deepEqual(chercherCases(null, true, partie), casesDe(partie).filter((lieu) => lieu.combat));
+  }
 });
 
 test('filtrer ne change pas l\'ordre des données', () => {
   const ordre = CASES.map(({ id }) => id);
-  for (const quoi of RECHERCHES) chercherCases(quoi, false);
+  for (const quoi of recherches(IX)) chercherCases(quoi, false, IX);
   assert.deepEqual(CASES.map(({ id }) => id), ordre);
 });
 
-const trouves = (saisie, langue) => chercherSymboles(saisie, langue).map(({ id }) => id);
+const trouves = (saisie, langue, partie = BASE) => chercherSymboles(saisie, langue, partie).map(({ id }) => id);
 
 // [saisie, langue, résultat dans l'ordre]
 const SAISIES = [
@@ -266,11 +373,30 @@ test('la recherche ignore la forme de l\'apostrophe', () => {
   }
 });
 
+// Lot v0.8
+const SAISIES_IX = [
+  ['cuirassé', 'fr', 'cuirasse controle-ix epee-ix unite'],
+  ['tuile', 'fr', 'retourner acquerir-ix technologie negociateur'],
+  ['cargo', 'fr', 'cargo dividendes'],
+  ['freighter', 'en', 'cargo'],
+  ['unité', 'fr', 'unite cuirasse'],
+  ['ix', 'en', 'repere-ix technologie cuirasse cargo negociateur unite'],
+  ['épées', 'fr', 'epee-ix'],
+];
+
+for (const [saisie, langue, attendu] of SAISIES_IX) {
+  test(`avec Ix, la recherche « ${saisie} » (${langue})`, () => {
+    assert.equal(trouves(saisie, langue, IX).join(' '), attendu);
+  });
+}
+
 test('une saisie vide rend tous les symboles, dans l\'ordre alphabétique de la langue', () => {
-  for (const langue of LANGUES) {
-    const noms = chercherSymboles('  ', langue).map(({ nom }) => nom[langue]);
-    assert.equal(noms.length, SYMBOLES.length);
-    assert.deepEqual(noms, [...noms].sort((a, b) => a.localeCompare(b, langue)));
+  for (const partie of [BASE, IX]) {
+    for (const langue of LANGUES) {
+      const noms = chercherSymboles('  ', langue, partie).map(({ nom }) => nom[langue]);
+      assert.equal(noms.length, symbolesDe(partie).length);
+      assert.deepEqual(noms, [...noms].sort((a, b) => a.localeCompare(b, langue)));
+    }
   }
 });
 

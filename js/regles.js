@@ -13,6 +13,7 @@ export const LIVRETS = {
 // `pile` : la composition d'une pile, de haut en bas ; `sources` : le livret et la page.
 // Lot v0.7 — `si` : ce que la combinaison doit porter, axe par axe, pour que l'étape soit là ; sans `si`, elle est là
 // quelles que soient les boîtes. La première source est celle que montre l'écran.
+// Lot v0.8 — `joueurs` et `si` se lisent par vaut(), ici comme dans l'aide de jeu.
 export const DONNEES = [
   {
     id: 'base-plateau',
@@ -235,10 +236,10 @@ export const DONNEES = [
     si: { ix: true },
     titre: { fr: 'Le deck Maison Hagal', en: 'The House Hagal deck' },
     texte: {
-      fr: 'Retirer les 2 Hall de l’Oratoire, les 2 Rallier des Troupes et les 3 Arrakeen marquées « 1J ». Ajouter les 9 cartes de L’Avènement d’Ix, sauf les 4 marquées « 1J ». Mélanger les 29 cartes et les poser près de sa réserve.',
-      en: 'Take out the 2 Hall of Oratory, the 2 Rally Troops and the 3 Arrakeen marked “1P”. Add the 9 cards from Rise of Ix, except the 4 marked “1P”. Shuffle the 29 cards and set them near its supply.',
+      fr: 'Retirer les 2 Hall de l’Oratoire, les 2 Rallier des Troupes et les 3 Arrakeen marquées « 1J ». Ajouter les 9 cartes de L’Avènement d’Ix, sauf les 4 marquées « 1J ». Mélanger les 29 cartes et les poser près de sa réserve. Garder à portée les 2 cartes de référence Rival.',
+      en: 'Take out the 2 Hall of Oratory, the 2 Rally Troops and the 3 Arrakeen marked “1P”. Add the 9 cards from Rise of Ix, except the 4 marked “1P”. Shuffle the 29 cards and set them near its supply. Keep the 2 Rival reference cards at hand.',
     },
-    sources: [{ livret: 'ix', page: 8 }, { livret: 'base', page: 19 }, { livret: 'faq', page: 1 }],
+    sources: [{ livret: 'ix', page: 8 }, { livret: 'ix', page: 2 }, { livret: 'base', page: 19 }, { livret: 'faq', page: 1 }],
   },
   {
     id: 'base-chefs',
@@ -459,6 +460,19 @@ export const DONNEES = [
     },
     sources: [{ livret: 'ix', page: 2 }],
   },
+  // Lot v0.8
+  {
+    id: 'ix-hundro',
+    groupe: 'fin',
+    joueurs: [2, 3, 4],
+    si: { ix: true },
+    titre: { fr: 'Le Vicomte Hundro Moritani, s’il est en jeu', en: 'Viscount Hundro Moritani, if in play' },
+    texte: {
+      fr: 'Regarder en secret les 2 premières cartes Intrigue du deck, en garder 1 et reposer l’autre dessus. Sans le Vicomte, cocher et passer.',
+      en: 'Secretly look at the top 2 Intrigue cards, keep 1 and put the other back on top. Without the Viscount, check this off and move on.',
+    },
+    sources: [{ livret: 'ix', page: 10 }],
+  },
   {
     id: 'base-baron',
     groupe: 'fin',
@@ -471,6 +485,11 @@ export const DONNEES = [
     sources: [{ livret: 'base', page: 13 }, { livret: 'faq', page: 1 }],
   },
 ];
+
+// Lot v0.8 — ce qui vaut pour une partie, pour toute ligne qui s'affiche : sans `joueurs`, elle vaut pour tous les
+// nombres, sinon pour ceux qu'elle nomme ; et chaque axe de `si`, s'il y en a, a dans la partie la valeur dite.
+export const vaut = ({ joueurs, si }, partie) => (joueurs === undefined || joueurs.includes(partie.joueurs))
+  && Object.entries(si ?? {}).every(([axe, valeur]) => partie[axe] === valeur);
 
 export const AXES = {
   boite: ['base'],
@@ -493,6 +512,5 @@ export function permise(combinaison) {
 // Les étapes d'une combinaison, dans l'ordre de DONNEES ; lève une exception si elle n'est pas permise.
 export function miseEnPlace(combinaison) {
   if (!permise(combinaison)) throw new Error('combinaison non permise');
-  return DONNEES.filter((donnee) => donnee.joueurs.includes(combinaison.joueurs)
-    && Object.entries(donnee.si ?? {}).every(([axe, valeur]) => combinaison[axe] === valeur));
+  return DONNEES.filter((donnee) => vaut(donnee, combinaison)); // Lot v0.8
 }

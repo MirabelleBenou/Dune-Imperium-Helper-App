@@ -1,21 +1,21 @@
 // Lot v0.6 — ce que montre le volet « Une manche » de l'aide de jeu : la frise des phases, puis un cadre par phase, selon
 // le nombre de joueurs de la partie. La frise est dans index.html. Il n'écoute rien et n'enregistre rien : c'est js/app.js.
+// Lot v0.8 — et selon les boîtes prises : la marque de ce qui change, les encadrés repliés, la piste d'Expédition.
 import { CASES } from './aide.js';
 import { t } from './i18n.js';
-import { PHASES, vaut } from './manche.js';
-import { dessin, el, lienLivret } from './vues.js';
+import { PHASES } from './manche.js';
+import { vaut } from './regles.js'; // Lot v0.8
+import { dessin, el, lienPage, marque } from './vues.js';
 
 const $ = (id) => document.getElementById(id);
 
 const sceau = (nom) => el('span', { classe: 'sceau' }, dessin(`s-${nom}`, '0 0 48 48'));
 const symbole = (id) => dessin(`y-${id}`, '0 0 32 32');
-const lien = (langue, page) => el('a', {
-  classe: 'page', href: lienLivret(langue, page), target: '_blank', rel: 'noopener', texte: t('table.page', { page }),
-});
 
-// Un paragraphe par ligne de texte qui vaut pour ce nombre de joueurs.
-const paragraphes = (lignes, langue, joueurs) => lignes.filter((ligne) => vaut(ligne, joueurs))
-  .map((ligne) => el('p', { texte: ligne[langue] }));
+// Un paragraphe par ligne de texte qui vaut pour cette partie. Lot v0.8 — `tete`, quand la ligne en a une, vient en
+// gras, suivie d'un point.
+const paragraphes = (lignes, langue, partie) => lignes.filter((ligne) => vaut(ligne, partie))
+  .map((ligne) => el('p', {}, ...(ligne.tete ? [el('b', { texte: `${ligne.tete[langue]}. ` })] : []), ligne[langue]));
 
 // Les boutons de la frise ne se créent qu'une fois : un changement de langue ne change que les mots.
 function dessinerFrise(langue) {
@@ -33,12 +33,13 @@ function dessinerFrise(langue) {
 }
 
 // Un geste. `niveau` : la balise de son titre ; `pageCourante` : celle de son bloc, à défaut de sa phase — le geste ne
-// redit la sienne que si elle diffère.
-function ligneGeste(geste, niveau, pageCourante, langue, joueurs) {
-  const corps = el('div', {}, el(niveau, { texte: geste.titre[langue] }));
+// redit la sienne que si elle diffère. Lot v0.8 — un geste marqué montre toujours le lien de sa première source.
+function ligneGeste(geste, niveau, pageCourante, langue, partie) {
+  const marques = marque(geste);
+  const corps = el('div', {}, el(niveau, {}, ...marques, geste.titre[langue]));
   if (geste.texte) corps.append(el('p', { texte: geste.texte[langue] }));
   if (geste.rangs) {
-    corps.append(el('dl', { classe: 'rangs' }, ...geste.rangs.filter((ligne) => vaut(ligne, joueurs))
+    corps.append(el('dl', { classe: 'rangs' }, ...geste.rangs.filter((ligne) => vaut(ligne, partie))
       .map(({ rang, prix }) => el('div', {}, el('dt', { texte: rang[langue] }), el('dd', { texte: prix[langue] })))));
   }
   if (geste.lieux) {
@@ -46,48 +47,82 @@ function ligneGeste(geste, niveau, pageCourante, langue, joueurs) {
       symbole('faiseur'), CASES.find((lieu) => lieu.id === id).nom[langue]))));
   }
   if (geste.departage) {
-    corps.append(el('ol', { classe: 'departage' }, ...geste.departage.map((critere) => el('li', {},
-      symbole(critere.symbole), critere[langue]))));
+    corps.append(el('ol', { classe: 'departage' }, ...geste.departage.filter((critere) => vaut(critere, partie))
+      .map((critere) => el('li', {}, symbole(critere.symbole), critere[langue]))));
   }
-  corps.append(...paragraphes(geste.apres ?? [], langue, joueurs));
-  const { page } = geste.sources.find(({ livret }) => livret === 'base');
-  if (page !== pageCourante) corps.append(lien(langue, page));
+  corps.append(...paragraphes(geste.apres ?? [], langue, partie));
+  const { livret, page } = marques.length > 0 ? geste.sources[0] : geste.sources.find((source) => source.livret === 'base');
+  if (marques.length > 0 || page !== pageCourante) corps.append(lienPage(langue, page, livret));
   return el('li', { classe: 'geste' }, corps);
 }
 
 // Un bloc nommé (un tour) a son titre et son lien ; un bloc sans nom n'est que sa liste.
-function partieBloc(bloc, pagePhase, langue, joueurs) {
+function partieBloc(bloc, pagePhase, langue, partie) {
   const niveau = bloc.nom ? 'h4' : 'h3';
-  const liste = el('ol', { classe: 'gestes-manche' },
-    ...bloc.gestes.map((geste) => ligneGeste(geste, niveau, bloc.page ?? pagePhase, langue, joueurs)));
+  const liste = el('ol', { classe: 'gestes-manche' }, ...bloc.gestes.filter((geste) => vaut(geste, partie))
+    .map((geste) => ligneGeste(geste, niveau, bloc.page ?? pagePhase, langue, partie)));
   if (!bloc.nom) return liste;
   return el('div', { classe: 'bloc' },
-    el('h3', {}, symbole(bloc.symbole), bloc.nom[langue], lien(langue, bloc.page)), liste);
+    el('h3', {}, symbole(bloc.symbole), bloc.nom[langue], lienPage(langue, bloc.page)), liste);
+}
+
+// Lot v0.8 — la piste d'Expédition, du haut vers le départ, dans l'ordre des données ; au départ, le Cargo.
+const piste = (etages, langue) => el('ol', { classe: 'piste' }, ...etages.map(({ etage, dessins, gains }) => el('li', {},
+  el('span', { classe: 'case' }, etage === 0 ? symbole('cargo') : String(etage)),
+  el('span', { classe: 'gains' }, ...dessins.map(symbole), gains[langue]))));
+
+// Lot v0.8 — un encadré d'une phase, fermé tant qu'on ne l'ouvre pas ; son lien est celui de sa première source.
+function encadreReplie(encadre, langue, partie) {
+  const [{ livret, page }] = encadre.sources;
+  return el('details', { classe: 'encadre', id: `encadre-${encadre.id}` },
+    el('summary', {}, symbole(encadre.symbole), ...marque(encadre), encadre.nom[langue]),
+    el('div', { classe: 'dedans' },
+      ...paragraphes(encadre.lignes, langue, partie),
+      ...(encadre.piste ? [piste(encadre.piste, langue)] : []),
+      ...paragraphes(encadre.apres ?? [], langue, partie),
+      lienPage(langue, page, livret)));
+}
+
+// Lot v0.8 — la Maison Hagal, avec l'extension, renvoie aussi à son livret : la première page qu'en citent les sources.
+function liensHagal({ page, sources }, langue, { ix }) {
+  const liens = [lienPage(langue, page)];
+  if (ix) liens.push(' ', lienPage(langue, sources.find(({ livret }) => livret === 'ix').page, 'ix'));
+  return liens;
 }
 
 // Le cadre d'une phase ; `numero` : sa place, que la fin de partie ne dit pas.
-function cadre(phase, numero, langue, joueurs) {
+function cadre(phase, numero, langue, partie) {
   const titre = phase.horsFrise ? phase.nom[langue] : `${numero}. ${phase.nom[langue]}`;
   const section = el('section', { classe: 'groupe cadre phase', id: `phase-${phase.id}` },
-    el('header', {}, sceau(phase.sceau), el('h2', { tabindex: '-1', texte: titre }), lien(langue, phase.page)));
+    el('header', {}, sceau(phase.sceau), el('h2', { tabindex: '-1', texte: titre }), lienPage(langue, phase.page)));
   if (phase.intro) section.append(el('p', { classe: 'intro', texte: phase.intro[langue] }));
-  if (phase.hagal && vaut(phase.hagal, joueurs)) {
+  if (phase.hagal && vaut(phase.hagal, partie)) {
     section.append(el('div', { classe: 'aparte' },
       el('h3', {}, dessin('s-hagal', '0 0 48 48'), t('manche.hagal')),
-      ...paragraphes(phase.hagal.lignes, langue, joueurs),
-      lien(langue, phase.hagal.page)));
+      ...paragraphes(phase.hagal.lignes, langue, partie),
+      ...liensHagal(phase.hagal, langue, partie)));
   }
   section.append(el('div', { classe: 'blocs' },
-    ...phase.blocs.map((bloc) => partieBloc(bloc, phase.page, langue, joueurs))));
-  const memo = paragraphes(phase.memo ?? [], langue, joueurs);
+    ...phase.blocs.map((bloc) => partieBloc(bloc, phase.page, langue, partie))));
+  // Lot v0.8
+  const encadres = (phase.encadres ?? []).filter((encadre) => vaut(encadre, partie));
+  if (encadres.length > 0) {
+    section.append(el('div', { classe: 'encadres' }, ...encadres.map((encadre) => encadreReplie(encadre, langue, partie))));
+  }
+  const memo = paragraphes(phase.memo ?? [], langue, partie);
   if (memo.length > 0) {
     section.append(el('div', { classe: 'aparte memo' }, el('h3', { texte: t('manche.memo') }), ...memo));
   }
   return section;
 }
 
-export function dessinerManche(langue, joueurs) {
+export function dessinerManche(langue, partie) {
   dessinerFrise(langue);
-  $('bilan').textContent = t('manche.pour', { n: joueurs });
-  $('fiches').replaceChildren(...PHASES.map((phase, i) => cadre(phase, i + 1, langue, joueurs)));
+  $('bilan').textContent = partie.ix
+    ? t('manche.pour_ix', { n: partie.joueurs })
+    : t('manche.pour', { n: partie.joueurs });
+  // Lot v0.8 — un encadré ouvert le reste quand la manche se redessine.
+  const ouverts = [...$('fiches').querySelectorAll('.encadre[open]')].map(({ id }) => id);
+  $('fiches').replaceChildren(...PHASES.map((phase, i) => cadre(phase, i + 1, langue, partie)));
+  for (const id of ouverts) $(id)?.setAttribute('open', '');
 }

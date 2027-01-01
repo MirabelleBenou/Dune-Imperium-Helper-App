@@ -8,7 +8,7 @@ import { VERSION } from './version.js';
 const $ = (id) => document.getElementById(id);
 
 // Lot v0.3 — el, dessin, dessinerChoix et lienLivret servent aussi à l'aide de jeu (js/vues-aide.js, js/vues-manche.js) :
-// ils sont exportés.
+// ils sont exportés. Lot v0.8 — marque, lienPage et renvoi aussi.
 
 // Crée un élément : `texte` devient textContent, `classe` la classe, les autres propriétés des attributs.
 export function el(nom, proprietes = {}, ...enfants) {
@@ -88,6 +88,26 @@ export const lienLivret = (langue, page, livret = 'base') => {
   return page === undefined ? adresse : `${adresse}#page=${page}`;
 };
 
+// Lot v0.8 — le lien d'une page : son texte dit le livret, son adresse est celle de ce livret dans la langue de l'écran.
+export const lienPage = (langue, page, livret = 'base') => el('a', {
+  classe: 'page', href: lienLivret(langue, page, livret), target: '_blank', rel: 'noopener',
+  texte: livret === 'ix' ? t('table.page_ix', { page }) : t('table.page', { page }),
+});
+
+// Lot v0.8 — la marque de ce que change l'extension, devant un titre ou un nom ; son `si` dit d'où elle vient.
+export function marque({ si }) {
+  if (si?.epique) return [el('span', { classe: 'marque', texte: t('table.marque_epique') })];
+  if (si?.ix) return [el('span', { classe: 'marque', texte: t('table.marque_ix') })];
+  return [];
+}
+
+// Lot v0.8 — le bouton qui mène à un encadré d'« Une manche » (js/app.js), pour une case ou un symbole qui le nomme.
+export function renvoi({ renvoi: encadre }) {
+  if (!encadre) return [];
+  const textes = { cargo: t('aide.renvoi_cargo'), technologies: t('aide.renvoi_technologies') };
+  return [el('button', { classe: 'renvoi', 'data-encadre': encadre, texte: textes[encadre] })];
+}
+
 // Lot v0.7 — les boîtes prises : leur dessin et leur nom. Le jeu de base est toujours là.
 const boitesPrises = ({ ix }) => [
   ['s-boite-base', t('boite.base')],
@@ -111,18 +131,6 @@ export function dessinerPartie({ ix, epique }) {
   $('epique').setAttribute('aria-pressed', String(epique));
 }
 
-// Lot v0.7 — l'avis de l'aide de jeu, qui décrit encore le jeu de base seul : il ne se voit que si Ix est pris. Il est
-// tout entier dans la page : rien n'y est recréé, ouvert il le reste. Seul son lien se pose ici.
-const PAGE_AVIS_IX = 12;
-
-export function dessinerAvis({ ix, epique }, langue) {
-  $('avis').hidden = !ix;
-  $('avis-epique').hidden = !epique;
-  const lien = $('avis-livret');
-  lien.href = lienLivret(langue, PAGE_AVIS_IX, 'ix');
-  lien.textContent = t('table.page_ix', { page: PAGE_AVIS_IX });
-}
-
 export function dessinerAccueil(partie) {
   dessinerLigne(partie); // Lot v0.7
   dessinerChoix('joueurs', 'n', AXES.joueurs.map((n) => [n, t('accueil.joueurs', { n })]), partie.joueurs);
@@ -137,13 +145,6 @@ const titresGroupes = () => [
   ['chacun', t('groupe.chacun')],
   ['fin', t('groupe.fin')],
 ];
-
-// Lot v0.7 — la marque d'une étape d'extension, devant son titre ; son `id` dit d'où elle vient.
-function marque({ id }) {
-  if (id.startsWith('ix-')) return [el('span', { classe: 'marque', texte: t('table.marque_ix') })];
-  if (id.startsWith('epique-')) return [el('span', { classe: 'marque', texte: t('table.marque_epique') })];
-  return [];
-}
 
 function ligneEtape(etape, faite, langue) {
   const corps = el('span', {},
@@ -160,10 +161,7 @@ function ligneEtape(etape, faite, langue) {
   const [{ livret, page }] = etape.sources;
   return el('li', { classe: faite ? 'etape faite' : 'etape' },
     el('label', {}, coche, corps),
-    el('a', {
-      classe: 'page', href: lienLivret(langue, page, livret), target: '_blank', rel: 'noopener',
-      texte: livret === 'ix' ? t('table.page_ix', { page }) : t('table.page', { page }),
-    }));
+    lienPage(langue, page, livret));
 }
 
 export function dessinerTable(partie, langue) {
