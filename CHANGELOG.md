@@ -3,6 +3,15 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.10 — 1er janvier 2027
+
+**L'aide de jeu connaît Immortalité**
+
+- Avec l'extension, « Une manche » dit ce qui change : jouer deux cartes par la Greffe, payer en Spécimens, les Atomiques Familiaux, et les 11 points de la variante.
+- Deux encadrés s'ouvrent d'un toucher : « La Greffe », et « Le Bene Tleilax », avec la piste Tleilaxu et ses récompenses.
+- La Station de Recherche prend son nouveau gain, et les symboles et termes de l'extension s'ajoutent, avec L'Avènement d'Ix ou sans.
+- Corrigé : une troupe recrutée peut aller au Conflit à tout moment du tour où votre Agent va sur une case de Combat, d'où qu'elle vienne.
+
 ## v0.9 — 1er janvier 2027
 
 **Immortalité entre dans la mise en place**

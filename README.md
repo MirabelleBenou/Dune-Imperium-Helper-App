@@ -18,14 +18,14 @@ remplace pas.
 - **Une manche**, phase par phase, et la fin de partie, selon votre nombre de joueurs et vos boîtes.
 - **Les 22 cases du plateau**, avec leur coût et leur gain. Dites ce que vous cherchez, des Solari, des troupes, une carte à piocher :
   la case la plus généreuse vient en premier.
-- **Les symboles et les termes** expliqués, 26 pour le jeu de base et 38 avec *L'Avènement d'Ix*, avec une recherche.
+- **Les symboles et les termes** expliqués, 26 pour le jeu de base et 48 avec les deux extensions, avec une recherche.
 - **La page du livret** est citée partout, avec un lien vers le livret officiel dans votre langue.
 - **De jour comme de nuit** : deux ambiances, ou celle de votre appareil.
 
 ## Ce qu'elle ne fait pas
 
 - **Elle ne remplace ni le jeu ni son livret** : il vous faut la boîte pour jouer.
-- **Elle ne couvre pas encore les autres extensions**, et son aide de jeu ne connaît pas encore *Immortalité*.
+- **Elle ne couvre pas encore les autres extensions.**
 - **Elle n'envoie rien sur Internet** : ni compte, ni serveur, ni publicité, ni mesure d'audience. Votre partie et vos réglages restent sur
   votre appareil.
 

@@ -4,4 +4,4 @@ Chaque fichier est un état de partie tel que l'application l'enregistre sur l'a
 version neuve relit les états d'avant. Un fichier par schéma publié, nommé `<version>-exemple.json`, avec des données
 factices. Ne jamais y mettre l'état d'une partie réelle.
 
-Le dossier est vide pour l'instant : l'application n'existe pas encore.
+Le dossier porte un état de chaque schéma.
