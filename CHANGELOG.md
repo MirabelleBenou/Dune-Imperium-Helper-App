@@ -3,6 +3,15 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.9 — 1er janvier 2027
+
+**Immortalité entre dans la mise en place**
+
+- Dans « La partie », prenez Immortalité, seule ou avec L'Avènement d'Ix, et sa variante à 11 points si vous la jouez.
+- La mise en place reste une seule liste. Aux decks Intrigue et Imperium, une ligne par boîte dit combien de cartes ajouter.
+- En Partie Épique avec Immortalité, le deck de départ suit la règle propre aux deux boîtes réunies.
+- L'aide de jeu ne couvre pas encore Immortalité : elle le dit quand la boîte est prise.
+
 ## v0.8 — 1er janvier 2027
 
 **L'aide de jeu connaît L'Avènement d'Ix**
