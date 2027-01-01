@@ -1,0 +1,29 @@
+{
+ "format": "dune-imperium-helper",
+ "schema": 3,
+ "partie": {
+  "boite": "base",
+  "ix": true,
+  "epique": false,
+  "immortality": true,
+  "onze": true,
+  "joueurs": 2,
+  "faites": [
+   "base-plateau",
+   "ix-choam",
+   "im-station",
+   "base-mentat",
+   "base-alliances",
+   "ix-conflits",
+   "ix-plateau",
+   "ix-technologies",
+   "ix-im-intrigues",
+   "ix-im-imperium",
+   "base-reserve",
+   "base-banque",
+   "im-plateau",
+   "im-rangee",
+   "ix-hagal-couleur"
+  ]
+ }
+}

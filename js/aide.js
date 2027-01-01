@@ -415,7 +415,8 @@ export const SYMBOLES = [
     dessins: ['intrigue'],
     nom: { fr: 'Piocher une Intrigue', en: 'Draw an Intrigue card' },
     texte: {
-      fr: 'Elle reste face cachée jusqu’à ce que vous la jouiez. Vous pouvez la consulter quand vous voulez.',
+      // Lot v0.9
+      fr: 'Personne d’autre ne la voit avant que vous la jouiez ; vous, vous pouvez la relire quand vous voulez.',
       en: 'It stays face down until you play it. You can check it whenever you like.',
     },
     sources: [{ livret: 'base', page: 16 }],

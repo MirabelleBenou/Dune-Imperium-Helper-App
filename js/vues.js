@@ -2,7 +2,7 @@
 // partie, de la langue et des réglages. Il n'écoute rien et n'enregistre rien : c'est js/app.js.
 import { LANGUES, t } from './i18n.js';
 import { LIENS } from './liens.js';
-import { AXES, miseEnPlace } from './regles.js';
+import { AXES, miseEnPlace, vaut } from './regles.js';
 import { VERSION } from './version.js';
 
 const $ = (id) => document.getElementById(id);
@@ -52,7 +52,9 @@ export function dessinerChoix(id, nom, options, courant) {
   });
 }
 
-const etapesDe = ({ boite, ix, epique, joueurs }) => miseEnPlace({ boite, ix, epique, joueurs });
+// Lot v0.9 — les deux axes d'Immortalité.
+const etapesDe = ({ boite, ix, epique, immortality, onze, joueurs }) => miseEnPlace(
+  { boite, ix, epique, immortality, onze, joueurs });
 
 // Lot v0.2 — la scène du ciel, de 1 à 4, selon la part des étapes cochées : 4 quand toutes le sont, 1 sous le quart,
 // 2 sous les 60 %, 3 sinon.
@@ -82,23 +84,56 @@ const sceau = (groupe) => el('span', { classe: 'sceau' }, dessin(`s-${groupe}`))
 // Lot v0.4 — le tableau du panneau final : un élément vide, dont l'image est un fond que pose css/app.css selon le thème.
 const tableau = () => el('div', { classe: 'tableau', 'aria-hidden': 'true' });
 
-// Lot v0.7 — `livret` : « base », le livret du jeu de base, ou « ix », celui de l'extension.
+// Lot v0.9 — les livrets d'extension : leur adresse a leur code pour préfixe (js/liens.js).
+const EXTENSIONS = ['ix', 'immortality'];
+
+// Lot v0.7 — `livret` : « base », le livret du jeu de base, ou « ix », celui de l'extension (Lot v0.9 — ou
+// « immortality »).
 export const lienLivret = (langue, page, livret = 'base') => {
-  const adresse = livret === 'ix' ? LIENS[`ix_${langue}`] : LIENS[langue];
+  const adresse = EXTENSIONS.includes(livret) ? LIENS[`${livret}_${langue}`] : LIENS[langue];
   return page === undefined ? adresse : `${adresse}#page=${page}`;
 };
+
+// Lot v0.9 — le nom d'une page, livret compris.
+function nomPage(page, livret) {
+  if (livret === 'ix') return t('table.page_ix', { page });
+  if (livret === 'immortality') return t('table.page_immortality', { page });
+  return t('table.page', { page });
+}
 
 // Lot v0.8 — le lien d'une page : son texte dit le livret, son adresse est celle de ce livret dans la langue de l'écran.
 export const lienPage = (langue, page, livret = 'base') => el('a', {
   classe: 'page', href: lienLivret(langue, page, livret), target: '_blank', rel: 'noopener',
-  texte: livret === 'ix' ? t('table.page_ix', { page }) : t('table.page', { page }),
+  texte: nomPage(page, livret), // Lot v0.9
 });
 
+// Lot v0.9 — à la mise en place, le lien vers un livret d'extension a un texte court ; son nom entier reste dit aux
+// lecteurs d'écran.
+function lienEtape(langue, page, livret) {
+  const lien = lienPage(langue, page, livret);
+  if (!EXTENSIONS.includes(livret)) return lien;
+  lien.setAttribute('aria-label', lien.textContent);
+  lien.textContent = livret === 'ix' ? t('table.court_ix', { page }) : t('table.court_immortality', { page });
+  return lien;
+}
+
+// Lot v0.9 — les pages que montre une étape : quand sa première source est à un livret d'extension, une par livret
+// d'extension cité, la première qu'en citent les sources ; sinon la seule première source.
+function pagesDe({ sources }) {
+  const [premiere] = sources;
+  if (!EXTENSIONS.includes(premiere.livret)) return [premiere];
+  return sources.filter(({ livret }, rang) => EXTENSIONS.includes(livret)
+    && sources.findIndex((source) => source.livret === livret) === rang);
+}
+
 // Lot v0.8 — la marque de ce que change l'extension, devant un titre ou un nom ; son `si` dit d'où elle vient.
+// Lot v0.9 — une étape peut en porter deux : celle d'Ix ou de la Partie Épique, puis celle d'Immortalité.
 export function marque({ si }) {
-  if (si?.epique) return [el('span', { classe: 'marque', texte: t('table.marque_epique') })];
-  if (si?.ix) return [el('span', { classe: 'marque', texte: t('table.marque_ix') })];
-  return [];
+  const textes = [];
+  if (si?.epique) textes.push(t('table.marque_epique'));
+  else if (si?.ix) textes.push(t('table.marque_ix'));
+  if (si?.immortality || si?.onze) textes.push(t('table.marque_immortality'));
+  return textes.map((texte) => el('span', { classe: 'marque', texte }));
 }
 
 // Lot v0.8 — le bouton qui mène à un encadré d'« Une manche » (js/app.js), pour une case ou un symbole qui le nomme.
@@ -109,9 +144,10 @@ export function renvoi({ renvoi: encadre }) {
 }
 
 // Lot v0.7 — les boîtes prises : leur dessin et leur nom. Le jeu de base est toujours là.
-const boitesPrises = ({ ix }) => [
+const boitesPrises = ({ ix, immortality }) => [
   ['s-boite-base', t('boite.base')],
   ...(ix ? [['s-boite-ix', t('boite.ix')]] : []),
+  ...(immortality ? [['s-boite-immortality', t('boite.immortality')]] : []), // Lot v0.9
 ];
 
 // Lot v0.7 — la ligne de l'accueil : un sceau par boîte prise, puis leurs noms, et la Partie Épique si elle est jouée.
@@ -120,15 +156,33 @@ function dessinerLigne(partie) {
   $('sceaux').replaceChildren(...boites.map(([symbole]) => el('i', {}, dessin(symbole, '0 0 48 48'))));
   const noms = boites.map(([, nom]) => nom);
   if (partie.epique) noms.push(t('partie.epique_court'));
+  // Lot v0.9 — la variante, qui se dit autrement à quatre.
+  if (partie.onze) noms.push(partie.joueurs === 4 ? t('partie.onze_quatre') : t('partie.onze'));
   $('resume').textContent = noms.join(', ');
 }
 
 // Lot v0.7 — l'écran « La partie ». La boîte de base est prise et fixe, dans la page ; les boutons ne sont pas recréés :
 // le focus reste sur celui que l'on vient de toucher.
-export function dessinerPartie({ ix, epique }) {
+export function dessinerPartie({ ix, epique, immortality, onze }) {
   $('b-ix').checked = ix;
   $('options-ix').hidden = !ix;
   $('epique').setAttribute('aria-pressed', String(epique));
+  // Lot v0.9
+  $('b-immortality').checked = immortality;
+  $('options-immortality').hidden = !immortality;
+  $('onze').setAttribute('aria-pressed', String(onze));
+}
+
+// Lot v0.9 — l'avis de l'aide de jeu, qui ne couvre pas encore Immortalité. Il est tout entier dans la page : ouvert, il
+// le reste d'un volet et d'une langue à l'autre.
+const PAGE_AVIS = 16;
+
+export function dessinerAvis({ immortality, onze, joueurs }, langue) {
+  $('avis').hidden = !immortality;
+  $('avis-onze').hidden = !onze || joueurs === 4;
+  const lien = $('avis-livret');
+  lien.href = lienLivret(langue, PAGE_AVIS, 'immortality');
+  lien.textContent = t('table.page_immortality', { page: PAGE_AVIS });
 }
 
 export function dessinerAccueil(partie) {
@@ -146,10 +200,18 @@ const titresGroupes = () => [
   ['fin', t('groupe.fin')],
 ];
 
-function ligneEtape(etape, faite, langue) {
+function ligneEtape(etape, partie, langue) {
+  const faite = partie.faites.includes(etape.id);
   const corps = el('span', {},
     el('b', {}, ...marque(etape), etape.titre[langue]),
     el('span', { classe: 'detail', texte: etape.texte[langue] }));
+  // Lot v0.9 — les lignes de plus au texte, puis les cartes que chaque boîte ajoute à un deck.
+  corps.append(...(etape.notes ?? []).filter((note) => vaut(note, partie))
+    .map((note) => el('span', { classe: 'detail', texte: note[langue] })));
+  if (etape.ajouts) {
+    corps.append(el('span', { classe: 'pile' }, ...etape.ajouts.map(({ cartes, boite }) => el('span', {},
+      el('b', { texte: t('table.cartes', { n: cartes }) }), boite[langue]))));
+  }
   if (etape.pile) {
     corps.append(el('span', { classe: 'pile' }, ...etape.pile.map(({ cartes, niveau }) => el('span', {},
       el('b', { texte: cartes > 1 ? t('table.cartes', { n: cartes }) : t('table.carte_une', { n: cartes }) }),
@@ -157,11 +219,10 @@ function ligneEtape(etape, faite, langue) {
   }
   const coche = el('input', { type: 'checkbox', id: etape.id });
   coche.checked = faite;
-  // Lot v0.7 — le lien ouvre le livret de la première source.
-  const [{ livret, page }] = etape.sources;
+  // Lot v0.7 — le lien ouvre le livret de la première source (Lot v0.9 — et ceux des autres extensions citées).
   return el('li', { classe: faite ? 'etape faite' : 'etape' },
     el('label', {}, coche, corps),
-    lienPage(langue, page, livret));
+    el('span', { classe: 'livrets' }, ...pagesDe(etape).map(({ livret, page }) => lienEtape(langue, page, livret))));
 }
 
 export function dessinerTable(partie, langue) {
@@ -171,7 +232,7 @@ export function dessinerTable(partie, langue) {
     .filter(([, , siennes]) => siennes.length > 0)
     .map(([groupe, titre, siennes]) => el('section', { classe: 'groupe cadre', id: `g-${groupe}` },
       el('header', {}, sceau(groupe), el('h2', { texte: titre }), el('p', { id: `c-${groupe}` })),
-      el('ol', {}, ...siennes.map((etape) => ligneEtape(etape, partie.faites.includes(etape.id), langue)))));
+      el('ol', {}, ...siennes.map((etape) => ligneEtape(etape, partie, langue)))));
   $('liste').replaceChildren(
     ...sections,
     el('div', { classe: 'prete cadre', id: 'prete' },
@@ -180,6 +241,10 @@ export function dessinerTable(partie, langue) {
       el('div', { classe: 'annonce' }, el('h2', { texte: t('table.prete') }), el('p', { texte: t('table.prete_detail') }),
         // Lot v0.7 — la Partie Épique va plus loin.
         ...(partie.epique ? [el('p', { texte: t('table.prete_epique') })] : []),
+        // Lot v0.9 — la variante à 11 points aussi.
+        ...(partie.onze ? [el('p', {
+          texte: partie.joueurs === 4 ? t('table.prete_onze_quatre') : t('table.prete_onze'),
+        })] : []),
         el('button', { classe: 'clair', 'data-va': '#/aide', 'data-volet': 'manche', texte: t('manche.ouvrir') }))),
     el('button', { classe: 'contour', id: 'remise', texte: t('table.decocher') }),
     el('div', { classe: 'cadre question', id: 'confirme', role: 'group', 'aria-labelledby': 'question' },
@@ -219,10 +284,11 @@ export function dessinerReglages(langue, ambiance) {
   // Le nom d'une langue s'écrit dans cette langue : il ne se traduit pas.
   dessinerChoix('langues', 'l', [['fr', 'Français'], ['en', 'English']], langue);
   dessinerChoix('ambiances', 'a', [['auto', t('reglages.auto')], ['jour', t('reglages.jour')], ['nuit', t('reglages.nuit')]], ambiance);
-  // Lot v0.7 — le livret de base dans les deux langues, puis celui d'Ix.
+  // Lot v0.7 — le livret de base dans les deux langues, puis celui d'Ix (Lot v0.9 — et celui d'Immortalité).
   const livrets = [
     ['base', { fr: t('reglages.livret_fr'), en: t('reglages.livret_en') }],
     ['ix', { fr: t('reglages.livret_ix_fr'), en: t('reglages.livret_ix_en') }],
+    ['immortality', { fr: t('reglages.livret_immortality_fr'), en: t('reglages.livret_immortality_en') }], // Lot v0.9
   ];
   $('liens').replaceChildren(...livrets.flatMap(([livret, titres]) => LANGUES.map((code) => el('li', {},
     el('a', { href: lienLivret(code, undefined, livret), target: '_blank', rel: 'noopener', texte: titres[code] })))));

@@ -4,7 +4,10 @@ import assert from 'node:assert/strict';
 import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from '../js/stockage.js';
 
 // Lot v0.7 — la partie porte les boîtes et la Partie Épique.
-const PARTIE = { boite: 'base', ix: true, epique: true, joueurs: 4, faites: ['base-plateau', 'ix-choam', 'base-score-1'] };
+// Lot v0.9 — Immortalité et sa variante à 11 points aussi.
+const PARTIE = {
+  boite: 'base', ix: true, epique: false, immortality: true, onze: true, joueurs: 4, faites: ['base-plateau', 'ix-choam', 'onze-score-0'],
+};
 
 const poser = (descripteur) => Object.defineProperty(globalThis, 'localStorage', { configurable: true, ...descripteur });
 
@@ -37,7 +40,7 @@ test('la partie et les réglages écrits se relisent, chacun sous sa clé', () =
   assert.deepEqual(lirePartie(), PARTIE);
   assert.deepEqual(lireReglages(), { langue: 'en', ambiance: 'nuit' });
   // Lot v0.7
-  assert.equal(JSON.parse(contenu['dih-partie']).schema, 2);
+  assert.equal(JSON.parse(contenu['dih-partie']).schema, 3);
 });
 
 // Lot v0.7
@@ -45,10 +48,23 @@ test('une partie de schéma 1 déjà gardée se relit sans extension, et reste t
   const brut = '{"format":"dune-imperium-helper","schema":1,"partie":{"boite":"base","joueurs":3,"faites":["base-conflits"]}}';
   const contenu = fauxStockage({ 'dih-partie': brut });
   const partie = lirePartie();
-  assert.deepEqual(partie, { boite: 'base', ix: false, epique: false, joueurs: 3, faites: ['base-conflits'] });
+  assert.deepEqual(partie,
+    { boite: 'base', ix: false, epique: false, immortality: false, onze: false, joueurs: 3, faites: ['base-conflits'] });
   assert.deepEqual(contenu, { 'dih-partie': brut });
   ecrirePartie(partie);
-  assert.equal(JSON.parse(contenu['dih-partie']).schema, 2);
+  assert.equal(JSON.parse(contenu['dih-partie']).schema, 3);
+});
+
+// Lot v0.9
+test('une partie de schéma 2 déjà gardée se relit sans Immortalité, et reste telle quelle jusqu\'à l\'écriture suivante', () => {
+  const brut = '{"format":"dune-imperium-helper","schema":2,"partie":{"boite":"base","ix":true,"epique":false,"joueurs":3,"faites":["ix-imperium"]}}';
+  const contenu = fauxStockage({ 'dih-partie': brut });
+  const partie = lirePartie();
+  assert.deepEqual(partie,
+    { boite: 'base', ix: true, epique: false, immortality: false, onze: false, joueurs: 3, faites: ['ix-imperium'] });
+  assert.deepEqual(contenu, { 'dih-partie': brut });
+  ecrirePartie(partie);
+  assert.equal(JSON.parse(contenu['dih-partie']).schema, 3);
 });
 
 test('rien de gardé : pas de partie, pas de réglage', () => {
@@ -86,7 +102,10 @@ test('un état illisible rend null et reste intact', () => {
     '[]',
     '{"format":"dune-imperium-helper","schema":2,"partie":{}}',
     // Lot v0.7 — un schéma inconnu, une partie sans ses boîtes, une Partie Épique sans Ix.
+    // Lot v0.9 — un schéma 3 sans ses champs neufs, une variante sans Immortalité.
+    '{"format":"dune-imperium-helper","schema":4,"partie":{"boite":"base","ix":false,"epique":false,"immortality":false,"onze":false,"joueurs":3,"faites":[]}}',
     '{"format":"dune-imperium-helper","schema":3,"partie":{"boite":"base","ix":false,"epique":false,"joueurs":3,"faites":[]}}',
+    '{"format":"dune-imperium-helper","schema":3,"partie":{"boite":"base","ix":false,"epique":false,"immortality":false,"onze":true,"joueurs":3,"faites":[]}}',
     '{"format":"dune-imperium-helper","schema":2,"partie":{"boite":"base","joueurs":3,"faites":[]}}',
     '{"format":"dune-imperium-helper","schema":2,"partie":{"boite":"base","ix":false,"epique":true,"joueurs":3,"faites":[]}}',
     '{"format":"dune-imperium-helper","schema":1,"partie":{"boite":"base","joueurs":7,"faites":[]}}',

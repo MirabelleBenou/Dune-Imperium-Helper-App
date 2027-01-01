@@ -1,0 +1,38 @@
+{
+ "combinaison": {
+  "boite": "base",
+  "ix": false,
+  "epique": false,
+  "immortality": true,
+  "onze": true,
+  "joueurs": 4
+ },
+ "permise": true,
+ "etapes": [
+  "base-plateau",
+  "im-station",
+  "base-mentat",
+  "base-alliances",
+  "base-conflits",
+  "im-intrigues",
+  "im-imperium",
+  "base-reserve",
+  "base-banque",
+  "im-plateau",
+  "im-rangee",
+  "base-chefs",
+  "im-paquets",
+  "base-eau",
+  "base-couleurs",
+  "base-agents",
+  "onze-score-0",
+  "base-combat",
+  "base-influence",
+  "base-garnison",
+  "im-jetons",
+  "im-atomiques",
+  "base-reserve-perso",
+  "base-premier",
+  "base-baron"
+ ]
+}

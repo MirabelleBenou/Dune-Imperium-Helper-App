@@ -54,6 +54,9 @@ test('lienLivret : le livret de la bonne boîte, dans la bonne langue, avec ou s
     ['base', 'en', 'DUNE_IMPERIUM_Rules_2020_10_26.pdf'],
     ['ix', 'fr', 'FR_DUNE_IMPERIUM_RISE_OF_IX_Rulebook_22-2-11.pdf'],
     ['ix', 'en', 'DUNE_IMPERIUM_RISE_OF_IX_Rulebook_22-2-11.pdf'],
+    // Lot v0.9
+    ['immortality', 'fr', 'FR_DUNE_IMPERIUM_IMMORTALITY_Rulebook.pdf'],
+    ['immortality', 'en', 'DUNE_IMPERIUM_IMMORTALITY_Rulebook.pdf'],
   ];
   for (const [livret, langue, fichier] of LIVRETS_ATTENDUS) {
     assert.equal(lienLivret(langue, 12, livret), `${CDN}${fichier}#page=12`, `${livret} ${langue}`);

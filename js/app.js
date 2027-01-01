@@ -8,6 +8,7 @@ import { ecrirePartie, ecrireReglages, lirePartie, lireReglages } from './stocka
 import {
   dessinerAccueil, dessinerInstallation, dessinerIssue, dessinerProgres, dessinerReglages, dessinerTable,
   dessinerPartie, // Lot v0.7
+  dessinerAvis, // Lot v0.9
 } from './vues.js';
 // Lot v0.3
 import { dessinerAide } from './vues-aide.js';
@@ -69,7 +70,10 @@ function dessiner() {
   if (ecranMontre === 'partie') dessinerAccueil(partie);
   else if (ecranMontre === 'table') dessinerTable(partie, langue());
   else if (ecranMontre === 'composer') dessinerPartie(partie); // Lot v0.7
-  else if (ecranMontre === 'aide') dessinerAide(vueAide, langue(), partie); // Lot v0.3, v0.6, v0.8
+  else if (ecranMontre === 'aide') {
+    dessinerAide(vueAide, langue(), partie); // Lot v0.3, v0.6, v0.8
+    dessinerAvis(partie, langue()); // Lot v0.9
+  }
   else {
     dessinerReglages(langue(), ambiance());
     // Lot v0.2
@@ -305,6 +309,11 @@ function ecouter() {
     garderPartie(changer(partie, { ix: evenement.target.checked }));
     dessiner();
   });
+  // Lot v0.9 — la boîte d'Immortalité ; sa variante est un bouton, comme la Partie Épique.
+  $('b-immortality').addEventListener('change', (evenement) => {
+    garderPartie(changer(partie, { immortality: evenement.target.checked }));
+    dessiner();
+  });
   $('langues').addEventListener('change', (evenement) => {
     langueForcee = null;
     reglages.langue = evenement.target.value;
@@ -361,6 +370,11 @@ function ecouter() {
     // Lot v0.7 — la Partie Épique se prend et se laisse.
     else if (bouton.id === 'epique') {
       garderPartie(changer(partie, { epique: !partie.epique }));
+      dessiner();
+    }
+    // Lot v0.9 — la variante à 11 points de même.
+    else if (bouton.id === 'onze') {
+      garderPartie(changer(partie, { onze: !partie.onze }));
       dessiner();
     }
     // Lot v0.2 — l'installation et les mises à jour.

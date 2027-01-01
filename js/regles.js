@@ -7,6 +7,92 @@ export const LIVRETS = {
   base: { pages: 20 },
   faq: { pages: 4 },
   ix: { pages: 12 },
+  // Lot v0.9 — « immortality », le livret de l'extension Immortalité.
+  immortality: { pages: 16 },
+};
+
+// Lot v0.9 — les decks Intrigue et Imperium reçoivent des cartes de plusieurs boîtes : leur étape se compose. Pour
+// chaque deck : son titre, sa phrase quand aucune boîte n'ajoute rien, celle du mélange quand des cartes s'ajoutent, et
+// ce que chaque boîte apporte, une ligne par boîte, dans l'ordre de la table.
+const IX = { fr: 'L’Avènement d’Ix', en: 'Rise of Ix' };
+const IMMORTALITE = { fr: 'Immortalité', en: 'Immortality' };
+
+// La phrase propre d'une boîte, pour le deck Imperium.
+const IMPERIUM_IX = {
+  fr: 'Les cartes Contrôler l’Épice n’en font pas partie.',
+  en: 'The Control the Spice cards are not among them.',
+};
+const IMPERIUM_IMMORTALITE = {
+  fr: 'Laisser de côté les Expérimentation et les cartes dont le prix, en haut à droite, est en cubes verts : Forces Reconquises et les 18 Tleilaxu, à dos Imperium.',
+  en: 'Leave aside the Experimentation cards and those with a cost in green cubes, top right: Reclaimed Forces and the 18 Tleilaxu cards, with Imperium backs.',
+};
+
+const AJOUTER = {
+  fr: 'Ajouter d’abord les cartes ci-dessous.',
+  en: 'First add the cards below.',
+};
+
+const DECKS = {
+  intrigues: {
+    titre: { fr: 'Le deck Intrigue', en: 'The Intrigue Deck' },
+    seul: {
+      fr: 'Mélangé, face cachée.',
+      en: 'Shuffled, face down.',
+    },
+    melange: {
+      fr: 'Mélanger le tout, face cachée.',
+      en: 'Shuffle it all, face down.',
+    },
+    boites: [
+      { axe: 'ix', prefixe: 'ix', boite: IX, cartes: 17, sources: [{ livret: 'ix', page: 3 }] },
+      { axe: 'immortality', prefixe: 'im', boite: IMMORTALITE, cartes: 15, sources: [{ livret: 'immortality', page: 5 }] },
+    ],
+  },
+  imperium: {
+    titre: { fr: 'Le deck Imperium et sa Rangée', en: 'The Imperium Deck and Row' },
+    seul: {
+      fr: 'Mélanger le deck, le poser face cachée, puis en aligner 5 cartes face visible.',
+      en: 'Shuffle the deck, set it face down, then line up 5 of its cards face up.',
+    },
+    melange: {
+      fr: 'Mélanger le tout, poser le deck face cachée, puis en aligner 5 cartes face visible.',
+      en: 'Shuffle it all, set the deck face down, then line up 5 of its cards face up.',
+    },
+    boites: [
+      { axe: 'ix', prefixe: 'ix', boite: IX, cartes: 35, phrase: IMPERIUM_IX, sources: [{ livret: 'ix', page: 3 }, { livret: 'ix', page: 2 }] },
+      { axe: 'immortality', prefixe: 'im', boite: IMMORTALITE, cartes: 30, phrase: IMPERIUM_IMMORTALITE, sources: [{ livret: 'immortality', page: 4 }, { livret: 'immortality', page: 3 }, { livret: 'immortality', page: 8 }] },
+    ],
+  },
+};
+
+// Lot v0.9 — une étape par ensemble de boîtes : aucune, la première, la deuxième, les deux, et ainsi de suite. Son `id`
+// joint les préfixes des boîtes prises (« base » sans boîte), son `si` dit de chaque boîte si elle est là.
+function composer(deck) {
+  const { titre, seul, melange, boites } = DECKS[deck];
+  const ensembles = boites.reduce((avant, boite) => [...avant, ...avant.map((prises) => [...prises, boite])], [[]]);
+  return ensembles.map((prises) => {
+    const phrases = [AJOUTER, ...prises.map(({ phrase }) => phrase).filter(Boolean), melange];
+    const livrets = [...prises.flatMap(({ sources }) => sources), { livret: 'base', page: 4 }];
+    return {
+      id: `${prises.map(({ prefixe }) => prefixe).join('-') || 'base'}-${deck}`,
+      groupe: 'bord',
+      joueurs: [2, 3, 4],
+      si: Object.fromEntries(boites.map((boite) => [boite.axe, prises.includes(boite)])),
+      titre,
+      texte: prises.length === 0 ? seul
+        : { fr: phrases.map(({ fr }) => fr).join(' '), en: phrases.map(({ en }) => en).join(' ') },
+      ...(prises.length === 0 ? {} : { ajouts: prises.map(({ cartes, boite }) => ({ cartes, boite })) }),
+      sources: livrets,
+    };
+  });
+}
+
+// Lot v0.9 — ce qu'Immortalité change au deck Maison Hagal : rien, et c'est à dire.
+const NOTE_HAGAL = {
+  si: { immortality: true },
+  fr: 'Les 4 cartes Hagal d’Immortalité restent dans la boîte : elles ne servent qu’en solo. Pas de jeton Maison Hagal sur le plateau Bene Tleilax.',
+  en: 'The 4 Hagal cards from Immortality stay in the box: they are for solo games only. No House Hagal token on the Bene Tleilax board.',
+  sources: [{ livret: 'immortality', page: 13 }, { livret: 'immortality', page: 3 }],
 };
 
 // Une étape par donnée, dans l'ordre où l'on installe la table. `joueurs` : les nombres de joueurs concernés ;
@@ -14,6 +100,8 @@ export const LIVRETS = {
 // Lot v0.7 — `si` : ce que la combinaison doit porter, axe par axe, pour que l'étape soit là ; sans `si`, elle est là
 // quelles que soient les boîtes. La première source est celle que montre l'écran.
 // Lot v0.8 — `joueurs` et `si` se lisent par vaut(), ici comme dans l'aide de jeu.
+// Lot v0.9 — `ajouts` : les cartes que chaque boîte met dans un deck ; `notes` : des lignes de plus au texte, chacune
+// avec son `si`. Les étapes des decks composés viennent de composer(), à leur rang.
 export const DONNEES = [
   {
     id: 'base-plateau',
@@ -37,6 +125,19 @@ export const DONNEES = [
       en: 'Lay it on the board’s top right corner, over the old Landsraad and CHOAM areas.',
     },
     sources: [{ livret: 'ix', page: 3 }],
+  },
+  // Lot v0.9
+  {
+    id: 'im-station',
+    groupe: 'plateau',
+    joueurs: [2, 3, 4],
+    si: { immortality: true },
+    titre: { fr: 'La Station de Recherche', en: 'The Research Station' },
+    texte: {
+      fr: 'Recouvrir cette case avec le petit plateau d’Immortalité.',
+      en: 'Cover that board space with the overlay from Immortality.',
+    },
+    sources: [{ livret: 'immortality', page: 5 }],
   },
   {
     id: 'base-mentat',
@@ -123,54 +224,8 @@ export const DONNEES = [
     },
     sources: [{ livret: 'ix', page: 3 }],
   },
-  {
-    id: 'base-intrigues',
-    groupe: 'bord',
-    joueurs: [2, 3, 4],
-    si: { ix: false },
-    titre: { fr: 'Le deck Intrigue', en: 'The Intrigue Deck' },
-    texte: {
-      fr: 'Mélangé, face cachée.',
-      en: 'Shuffled, face down.',
-    },
-    sources: [{ livret: 'base', page: 4 }],
-  },
-  {
-    id: 'base-imperium',
-    groupe: 'bord',
-    joueurs: [2, 3, 4],
-    si: { ix: false },
-    titre: { fr: 'Le deck Imperium et sa Rangée', en: 'The Imperium Deck and Row' },
-    texte: {
-      fr: 'Mélanger le deck, le poser face cachée, puis en aligner 5 cartes face visible.',
-      en: 'Shuffle the deck, set it face down, then line up 5 of its cards face up.',
-    },
-    sources: [{ livret: 'base', page: 4 }],
-  },
-  {
-    id: 'ix-intrigues',
-    groupe: 'bord',
-    joueurs: [2, 3, 4],
-    si: { ix: true },
-    titre: { fr: 'Le deck Intrigue', en: 'The Intrigue Deck' },
-    texte: {
-      fr: 'Avec les 17 cartes de L’Avènement d’Ix. Mélangé, face cachée.',
-      en: 'With the 17 cards from Rise of Ix. Shuffled, face down.',
-    },
-    sources: [{ livret: 'ix', page: 3 }, { livret: 'base', page: 4 }],
-  },
-  {
-    id: 'ix-imperium',
-    groupe: 'bord',
-    joueurs: [2, 3, 4],
-    si: { ix: true },
-    titre: { fr: 'Le deck Imperium et sa Rangée', en: 'The Imperium Deck and Row' },
-    texte: {
-      fr: 'Ajouter d’abord les 35 cartes de L’Avènement d’Ix ; les cartes Contrôler l’Épice n’en font pas partie. Mélanger le deck, le poser face cachée, puis en aligner 5 cartes face visible.',
-      en: 'Add the 35 cards from Rise of Ix first; the Control the Spice cards are not among them. Shuffle the deck, set it face down, then line up 5 of its cards face up.',
-    },
-    sources: [{ livret: 'ix', page: 3 }, { livret: 'ix', page: 2 }, { livret: 'base', page: 4 }],
-  },
+  ...composer('intrigues'), // Lot v0.9
+  ...composer('imperium'), // Lot v0.9
   {
     id: 'base-reserve',
     groupe: 'bord',
@@ -192,6 +247,31 @@ export const DONNEES = [
       en: 'Solari, spice and water. If you run short during play, any other token will do.',
     },
     sources: [{ livret: 'base', page: 5 }],
+  },
+  // Lot v0.9
+  {
+    id: 'im-plateau',
+    groupe: 'bord',
+    joueurs: [2, 3, 4],
+    si: { immortality: true },
+    titre: { fr: 'Le plateau Bene Tleilax', en: 'The Bene Tleilax board' },
+    texte: {
+      fr: 'Au-dessus de la Rangée Imperium et de la Réserve. En haut, sur la piste Tleilaxu, couvrir le « 2 » gris, 4 cases après le départ, de 2 Épice prises à la banque.',
+      en: 'Above the Imperium Row and the Reserve. On the Tleilaxu track, along the top, cover the gray “2”, 4 spaces past the start, with 2 spice taken from the bank.',
+    },
+    sources: [{ livret: 'immortality', page: 4 }, { livret: 'immortality', page: 7 }],
+  },
+  {
+    id: 'im-rangee',
+    groupe: 'bord',
+    joueurs: [2, 3, 4],
+    si: { immortality: true },
+    titre: { fr: 'La Rangée Tleilaxu', en: 'The Tleilaxu Row' },
+    texte: {
+      fr: 'Une seconde rangée, plus haut que la Rangée Imperium. De gauche à droite : les 18 cartes Tleilaxu, mélangées, en deck face cachée ; 2 cartes de ce deck, face visible ; Forces Reconquises ; puis le plateau Bene Tleilax. Faute de place, les installer ailleurs, près de la Rangée Imperium.',
+      en: 'A second row, further up than the Imperium Row. From left to right: the 18 Tleilaxu cards, shuffled into a face-down deck; 2 cards from it, face up; Reclaimed Forces; then the Bene Tleilax board. Short on space? Set them elsewhere, close to the Imperium Row.',
+    },
+    sources: [{ livret: 'immortality', page: 4 }, { livret: 'immortality', page: 5 }],
   },
   {
     id: 'hagal-couleur',
@@ -216,6 +296,7 @@ export const DONNEES = [
       en: 'Take out the 3 Arrakeen cards marked “1P” in the corner. Shuffle the rest and set them near its supply.',
     },
     sources: [{ livret: 'base', page: 19 }],
+    notes: [NOTE_HAGAL], // Lot v0.9
   },
   {
     id: 'ix-hagal-couleur',
@@ -240,6 +321,7 @@ export const DONNEES = [
       en: 'Take out the 2 Hall of Oratory, the 2 Rally Troops and the 3 Arrakeen marked “1P”. Add the 9 cards from Rise of Ix, except the 4 marked “1P”. Shuffle the 29 cards and set them near its supply. Keep the 2 Rival reference cards at hand.',
     },
     sources: [{ livret: 'ix', page: 8 }, { livret: 'ix', page: 2 }, { livret: 'base', page: 19 }, { livret: 'faq', page: 1 }],
+    notes: [NOTE_HAGAL], // Lot v0.9
   },
   {
     id: 'base-chefs',
@@ -260,8 +342,8 @@ export const DONNEES = [
     si: { ix: true },
     titre: { fr: 'Un Dirigeant', en: 'A Leader' },
     texte: {
-      fr: 'Au choix ou au hasard, parmi ceux des deux boîtes. Pour une première partie, en prendre un à une seule icône.',
-      en: 'Chosen or drawn at random, from both boxes. For a first game, take one with a single icon.',
+      fr: 'Au choix ou au hasard, parmi ceux du jeu de base et de L’Avènement d’Ix. Pour une première partie, en prendre un à une seule icône.',
+      en: 'Chosen or drawn at random, from the base game and Rise of Ix. For a first game, take one with a single icon.',
     },
     sources: [{ livret: 'ix', page: 3 }, { livret: 'base', page: 4 }],
   },
@@ -269,7 +351,7 @@ export const DONNEES = [
     id: 'base-paquets',
     groupe: 'chacun',
     joueurs: [2, 3, 4],
-    si: { epique: false },
+    si: { epique: false, immortality: false },
     titre: { fr: 'Le deck de départ', en: 'The starting deck' },
     texte: {
       fr: '10 cartes, mélangées, face cachée à gauche du Dirigeant.',
@@ -281,13 +363,38 @@ export const DONNEES = [
     id: 'epique-paquets',
     groupe: 'chacun',
     joueurs: [2, 3, 4],
-    si: { epique: true },
+    si: { epique: true, immortality: false },
     titre: { fr: 'Le deck de départ', en: 'The starting deck' },
     texte: {
       fr: 'Remplacer 1 carte Dune, la Planète des Sables par la carte Contrôler l’Épice. 10 cartes, mélangées, face cachée à gauche du Dirigeant.',
       en: 'Swap 1 Dune, the Desert Planet card for the Control the Spice card. 10 cards, shuffled, face down to the left of the Leader.',
     },
     sources: [{ livret: 'ix', page: 10 }, { livret: 'base', page: 5 }],
+  },
+  // Lot v0.9
+  {
+    id: 'im-paquets',
+    groupe: 'chacun',
+    joueurs: [2, 3, 4],
+    si: { immortality: true, epique: false },
+    titre: { fr: 'Le deck de départ', en: 'The starting deck' },
+    texte: {
+      fr: 'Ranger les 2 cartes Dune, la Planète des Sables dans la boîte ; 2 Expérimentation les remplacent. 10 cartes, mélangées, face cachée à gauche du Dirigeant.',
+      en: 'Put both Dune, the Desert Planet cards back in the box; 2 Experimentation take their place. 10 cards, shuffled, face down to the left of the Leader.',
+    },
+    sources: [{ livret: 'immortality', page: 5 }, { livret: 'base', page: 5 }],
+  },
+  {
+    id: 'im-epique-paquets',
+    groupe: 'chacun',
+    joueurs: [2, 3, 4],
+    si: { immortality: true, epique: true },
+    titre: { fr: 'Le deck de départ', en: 'The starting deck' },
+    texte: {
+      fr: 'Ranger les 2 cartes Dune, la Planète des Sables dans la boîte ; 2 Expérimentation les remplacent. 10 cartes, mélangées, face cachée à gauche du Dirigeant. Sa carte Contrôler l’Épice ne remplace rien : elle commence dans sa propre défausse.',
+      en: 'Put both Dune, the Desert Planet cards back in the box; 2 Experimentation take their place. 10 cards, shuffled, face down to the left of the Leader. Your Control the Spice card replaces nothing: it starts in your own discard pile.',
+    },
+    sources: [{ livret: 'immortality', page: 12 }, { livret: 'immortality', page: 5 }, { livret: 'base', page: 5 }],
   },
   {
     id: 'base-eau',
@@ -337,12 +444,26 @@ export const DONNEES = [
     id: 'base-score-1',
     groupe: 'chacun',
     joueurs: [4],
+    si: { onze: false },
     titre: { fr: 'Le marqueur Score', en: 'The Score marker' },
     texte: {
       fr: 'Un disque sur la case 1 : à quatre, tout le monde part avec 1 point.',
       en: 'A disc on space 1: with four players, everyone starts with 1 point.',
     },
     sources: [{ livret: 'base', page: 5 }],
+  },
+  // Lot v0.9
+  {
+    id: 'onze-score-0',
+    groupe: 'chacun',
+    joueurs: [4],
+    si: { onze: true },
+    titre: { fr: 'Le marqueur Score', en: 'The Score marker' },
+    texte: {
+      fr: 'Un disque sur la case 0, même à quatre : avec la variante, personne ne part avec 1 point.',
+      en: 'A disc on space 0, even with four players: with the variant, nobody starts with 1 point.',
+    },
+    sources: [{ livret: 'immortality', page: 12 }],
   },
   {
     id: 'base-combat',
@@ -413,6 +534,31 @@ export const DONNEES = [
       en: 'In your supply, not in the garrison.',
     },
     sources: [{ livret: 'ix', page: 3 }],
+  },
+  // Lot v0.9
+  {
+    id: 'im-jetons',
+    groupe: 'chacun',
+    joueurs: [2, 3, 4],
+    si: { immortality: true },
+    titre: { fr: 'Les jetons Tleilaxu et Recherche', en: 'The Tleilaxu and research tokens' },
+    texte: {
+      fr: 'Les 2 disques d’Immortalité de sa couleur, sur le plateau Bene Tleilax : un au départ de chaque piste, sur son bord gauche.',
+      en: 'The 2 Immortality discs in your color, on the Bene Tleilax board: one at the start of each track, along its left edge.',
+    },
+    sources: [{ livret: 'immortality', page: 4 }],
+  },
+  {
+    id: 'im-atomiques',
+    groupe: 'chacun',
+    joueurs: [2, 3, 4],
+    si: { immortality: true },
+    titre: { fr: 'Les Atomiques Familiaux', en: 'The Family Atomics' },
+    texte: {
+      fr: 'Un jeton dans sa réserve. Il ne sert qu’une fois par partie.',
+      en: 'One token in your supply. It works only once per game.',
+    },
+    sources: [{ livret: 'immortality', page: 5 }, { livret: 'immortality', page: 12 }],
   },
   {
     id: 'base-reserve-perso',
@@ -495,18 +641,22 @@ export const AXES = {
   boite: ['base'],
   ix: [false, true],
   epique: [false, true],
+  immortality: [false, true], // Lot v0.9
+  onze: [false, true],
   joueurs: [2, 3, 4],
 };
 
 // La combinaison porte-t-elle exactement les axes, chacun avec une valeur connue ? Le jeu de base se joue à deux,
 // trois ou quatre.
 // Lot v0.7 — la Partie Épique ne se joue qu'avec Ix.
+// Lot v0.9 — la variante à 11 points ne se joue qu'avec Immortalité, et pas en Partie Épique.
 export function permise(combinaison) {
   if (combinaison === null || typeof combinaison !== 'object') return false;
   const axes = Object.entries(AXES);
   return Object.keys(combinaison).length === axes.length
     && axes.every(([axe, valeurs]) => valeurs.includes(combinaison[axe]))
-    && (combinaison.ix || !combinaison.epique);
+    && (combinaison.ix || !combinaison.epique)
+    && (!combinaison.onze || (combinaison.immortality && !combinaison.epique));
 }
 
 // Les étapes d'une combinaison, dans l'ordre de DONNEES ; lève une exception si elle n'est pas permise.

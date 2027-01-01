@@ -3,6 +3,8 @@
   "boite": "base",
   "ix": true,
   "epique": false,
+  "immortality": false,
+  "onze": false,
   "joueurs": 3
  },
  "permise": true,

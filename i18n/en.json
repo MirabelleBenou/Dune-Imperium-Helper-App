@@ -165,5 +165,20 @@
   "q.technologie": "Tech tile",
   "q.cargo": "Freighter",
   "q.cuirasse": "Dreadnought",
-  "manche.pour_ix": "For a {n}-player game with Rise of Ix. Change this on the home screen."
+  "manche.pour_ix": "For a {n}-player game with Rise of Ix. Change this on the home screen.",
+  "boite.immortality": "Immortality",
+  "partie.onze": "11-point game",
+  "partie.onze_quatre": "Start at 0 points",
+  "partie.onze_detail": "A rulebook variant, slightly longer. With four players, start at 0 points, not 1, and the target stays 10. Not with the Epic Game.",
+  "table.page_immortality": "Immo rules p. {page}",
+  "table.marque_immortality": "Immo",
+  "table.court_ix": "Ix p. {page}",
+  "table.court_immortality": "Immo p. {page}",
+  "table.prete_onze": "With the variant, the target is 11 Victory Points, not 10.",
+  "table.prete_onze_quatre": "With the variant, everyone starts at 0, and the target is 10 Victory Points.",
+  "reglages.livret_immortality_fr": "Immortality rulebook, in French",
+  "reglages.livret_immortality_en": "Immortality rulebook, in English",
+  "aide.avis": "These pages do not cover Immortality yet",
+  "aide.avis_detail": "Among other things, the Research Station changes, a Graft card is played with a second card on an Agent turn, and Tleilaxu cards cost specimens. For the whole expansion, follow its rulebook.",
+  "aide.avis_onze": "With the variant, the target is 11 Victory Points where these pages say 10."
 }
