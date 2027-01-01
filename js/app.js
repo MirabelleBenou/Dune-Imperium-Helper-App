@@ -200,7 +200,13 @@ function reprendre() {
   Object.assign(vueAide, { volet, quoi: garde ? quoi : null, combat, mot });
   $('mot').value = mot;
   dessiner();
-  window.scrollTo(0, etat.y);
+  const rendre = () => window.scrollTo(0, etat.y);
+  rendre();
+  // Après un rechargement, une police que « Une manche » n'avait pas demandée arrive ensuite et déplace la page.
+  const ici = rang;
+  document.fonts.ready.then(() => {
+    if (rang === ici && ecranMontre === 'aide' && vueAide.volet === volet) rendre();
+  });
   const renvoi = [...$('fiches').querySelectorAll('.renvoi')].find((bouton) => cleRenvoi(bouton) === etat.renvoi);
   (renvoi ?? $('aide').querySelector('h1')).focus({ preventScroll: true });
 }
