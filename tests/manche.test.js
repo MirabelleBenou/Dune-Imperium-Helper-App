@@ -15,8 +15,9 @@ const gestes = blocs.flatMap((bloc) => bloc.gestes);
 const phase = (id) => PHASES.find((p) => p.id === id);
 
 // Lot v0.8 — une partie, et ce qu'elle montre des gestes d'un bloc.
+// Lot v0.11 — sans Lignées ni son module.
 const partie = (joueurs, reste = {}) => (
-  { joueurs, ix: false, epique: false, immortality: false, onze: false, ...reste });
+  { joueurs, ix: false, epique: false, immortality: false, onze: false, bloodlines: false, tech: false, ...reste });
 const BASE = partie(3);
 const IX = partie(3, { ix: true });
 const EPIQUE = partie(3, { ix: true, epique: true });
@@ -464,4 +465,25 @@ test('manche : les sept cases de la piste Tleilaxu, depuis la première', () => 
   ]);
   assert.deepEqual(lignes.filter((ligne) => ligne.dessin).map((ligne) => `${ligne.tete.fr} : ${ligne.dessin}`),
     ['Au premier Marqueur : marqueur-1', 'Au second : marqueur-2']);
+});
+
+// Lot v0.11
+test('manche : aucun encadré ne porte `page`, que rien ne lit : ses liens viennent de `pages` ou de sa première source', () => {
+  const encadres = PHASES.flatMap((p) => p.encadres ?? []);
+  assert.equal(encadres.length, 4);
+  assert.deepEqual(encadres.filter((encadre) => 'page' in encadre).map(({ id }) => id), []);
+});
+
+test('manche : la légende de la piste Tleilaxu parle de ses sept cases, en disant celles qui ne donnent rien', () => {
+  const { rail, apres } = phase('tours').encadres.find(({ id }) => id === 'bene-tleilax');
+  const vides = rail.flatMap((dessins, i) => (dessins.length === 0 ? [i + 1] : []));
+  assert.deepEqual(vides, [1, 3, 5]);
+  assert.ok(apres[0].fr.startsWith('Cases 1, 3 et 5\u00a0: rien. Cases 2 et 6\u00a0: 1 Intrigue. '), apres[0].fr);
+  assert.ok(apres[0].en.startsWith('Spaces 1, 3 and 5: nothing. Spaces 2 and 6: 1 Intrigue card. '), apres[0].en);
+  for (const langue of ['fr', 'en']) {
+    // Chaque case, de 1 à 7, est nommée dans une des listes « Cases … : ».
+    const nommees = [...apres[0][langue].matchAll(/(?:Cases|Spaces) ([^:\u00a0]+)[\u00a0]?:/g)]
+      .flatMap(([, liste]) => liste.match(/\d/g).map(Number));
+    assert.deepEqual(nommees.sort((a, b) => a - b), rail.map((_, i) => i + 1), langue);
+  }
 });

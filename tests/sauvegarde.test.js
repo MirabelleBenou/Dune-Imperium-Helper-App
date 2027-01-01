@@ -6,15 +6,24 @@ import { miseEnPlace } from '../js/regles.js';
 import { changer, cocher, emballer, lire, partieNeuve, SCHEMA, toutDecocher } from '../js/sauvegarde.js';
 
 // Lot v0.7 — une partie au schéma courant ; `ancien` rend la forme du schéma 1, sans extension.
-// Lot v0.9 — le schéma courant est le 3 ; `deux` rend la forme du schéma 2, sans Immortalité ni variante.
-const table = (partie = {}) => (
-  { boite: 'base', ix: false, epique: false, immortality: false, onze: false, joueurs: 3, faites: [], ...partie });
+// Lot v0.9 — `deux` rend la forme du schéma 2, sans Immortalité ni variante.
+// Lot v0.11 — le schéma courant est le 4 ; `trois` rend la forme du schéma 3, sans Lignées ni module.
+const table = (partie = {}) => ({
+  boite: 'base', ix: false, epique: false, immortality: false, onze: false, bloodlines: false, tech: false, joueurs: 3,
+  faites: [], ...partie,
+});
 
 const etat = (partie = {}, reste = {}) => ({
   format: 'dune-imperium-helper',
-  schema: 3,
+  schema: 4,
   partie: table(partie),
   ...reste,
+});
+
+const trois = (partie = {}) => ({
+  format: 'dune-imperium-helper',
+  schema: 3,
+  partie: { boite: 'base', ix: false, epique: false, immortality: false, onze: false, joueurs: 3, faites: [], ...partie },
 });
 
 const deux = (partie = {}) => ({
@@ -29,8 +38,8 @@ const ancien = (partie = {}) => ({
   partie: { boite: 'base', joueurs: 3, faites: [], ...partie },
 });
 
-const idsDe = ({ boite, ix, epique, immortality, onze, joueurs }) => miseEnPlace({ boite, ix, epique, immortality, onze, joueurs })
-  .map((etape) => etape.id);
+const idsDe = ({ boite, ix, epique, immortality, onze, bloodlines, tech, joueurs }) => miseEnPlace(
+  { boite, ix, epique, immortality, onze, bloodlines, tech, joueurs }).map((etape) => etape.id);
 
 // Gèle un objet et ce qu'il contient : toute modification lèverait une exception.
 function geler(objet) {
@@ -39,7 +48,7 @@ function geler(objet) {
 }
 
 test('un état valable se lit tel quel, dans un objet neuf', () => {
-  assert.equal(SCHEMA, 3);
+  assert.equal(SCHEMA, 4);
   const source = geler(etat({ joueurs: 2, faites: ['base-plateau', 'hagal-deck'] }));
   const lu = lire(source);
   assert.deepEqual(lu, source);
@@ -51,20 +60,24 @@ test('un état valable se lit tel quel, dans un objet neuf', () => {
   // Lot v0.9
   const avecTout = geler(etat({ ix: true, immortality: true, onze: true, joueurs: 4, faites: ['im-station', 'onze-score-0'] }));
   assert.deepEqual(lire(avecTout), avecTout);
+  // Lot v0.11
+  const avecLignees = geler(etat({ bloodlines: true, tech: true, joueurs: 2, faites: ['bl-tri', 'bl-ambassade'] }));
+  assert.deepEqual(lire(avecLignees), avecLignees);
 });
 
 // Lot v0.7
-test('un état de schéma 1 se lit au schéma 3 : sans extension, les étapes gardées', () => {
+test('un état de schéma 1 se lit au schéma 4 : sans extension, les étapes gardées', () => {
   const faites = ['base-plateau', 'base-conflits', 'hagal-deck', 'base-baron'];
   const source = geler(ancien({ joueurs: 2, faites }));
   assert.deepEqual(lire(source), etat({ joueurs: 2, faites }));
   // Le schéma 1 ne connaissait pas d'extension : un champ qui en parlerait ne compte pas.
-  assert.deepEqual(lire(ancien({ ix: true, epique: true, immortality: true, onze: true, faites: ['ix-choam', 'base-conflits'] })),
+  const deTrop = { ix: true, epique: true, immortality: true, onze: true, bloodlines: true, tech: true };
+  assert.deepEqual(lire(ancien({ ...deTrop, faites: ['ix-choam', 'bl-tri', 'base-conflits'] })),
     etat({ faites: ['base-conflits'] }));
 });
 
 // Lot v0.9
-test('un état de schéma 2 se lit au schéma 3 : sans Immortalité ni variante, Ix et les étapes gardés', () => {
+test('un état de schéma 2 se lit au schéma 4 : sans Immortalité ni variante, Ix et les étapes gardés', () => {
   const faites = ['ix-choam', 'ix-conflits', 'ix-intrigues', 'ix-imperium', 'base-paquets'];
   const source = geler(deux({ ix: true, faites }));
   assert.deepEqual(lire(source), etat({ ix: true, faites }));
@@ -74,6 +87,32 @@ test('un état de schéma 2 se lit au schéma 3 : sans Immortalité ni variante,
   // Le schéma 2 ne connaissait pas Immortalité : un champ qui en parlerait ne compte pas.
   assert.deepEqual(lire(deux({ immortality: true, onze: true, faites: ['im-station', 'base-imperium'] })),
     etat({ faites: ['base-imperium'] }));
+  // Lot v0.11 — ni Lignées.
+  assert.deepEqual(lire(deux({ bloodlines: true, tech: true, faites: ['bl-tri', 'base-imperium'] })),
+    etat({ faites: ['base-imperium'] }));
+});
+
+// Lot v0.11
+test('un état de schéma 3 se lit au schéma 4 : sans Lignées ni module, les extensions et les étapes gardées', () => {
+  const faites = ['ix-choam', 'im-station', 'ix-conflits', 'ix-technologies', 'ix-im-intrigues', 'ix-im-imperium', 'onze-score-0'];
+  const prises = { ix: true, immortality: true, onze: true, joueurs: 4 };
+  const source = geler(trois({ ...prises, faites }));
+  assert.deepEqual(lire(source), etat({ ...prises, faites }));
+  assert.deepEqual(source, trois({ ...prises, faites }));
+  // Le schéma 3 ne connaissait pas Lignées : un champ qui en parlerait ne compte pas, même mal dit.
+  for (const valeur of [true, 'oui', null]) {
+    assert.deepEqual(lire(trois({ bloodlines: valeur, tech: valeur, faites: ['bl-tri', 'base-imperium'] })),
+      etat({ faites: ['base-imperium'] }), String(valeur));
+  }
+});
+
+test('lire refuse un schéma 4 sans Lignées ou sans son module dits, en vrai ou faux, et le module sans Lignées', () => {
+  for (const valeur of [undefined, null, 0, 1, 'true', 'false']) {
+    assert.throws(() => lire(etat({ bloodlines: valeur })), /combinaison/, `bloodlines ${valeur}`);
+    assert.throws(() => lire(etat({ bloodlines: true, tech: valeur })), /combinaison/, `tech ${valeur}`);
+  }
+  assert.throws(() => lire(etat({ tech: true })), /combinaison/);
+  assert.throws(() => lire(etat({ ix: true, immortality: true, tech: true })), /combinaison/);
 });
 
 test('lire refuse un schéma 3 sans l\'une des extensions ou la variante dite en vrai ou faux', () => {
@@ -105,11 +144,11 @@ test('lire refuse ce qui n\'est pas un objet', () => {
 
 test('lire refuse un autre format', () => {
   assert.throws(() => lire(etat({}, { format: 'autre' })), /format/);
-  assert.throws(() => lire({ schema: 3, partie: etat().partie }), /format/);
+  assert.throws(() => lire({ schema: 4, partie: etat().partie }), /format/);
 });
 
-test('lire refuse un schéma qui n\'est ni 1, ni 2, ni 3', () => {
-  for (const schema of [0, 4, '1', '2', '3', null, undefined]) assert.throws(() => lire(etat({}, { schema })), /schéma/);
+test('lire refuse un schéma qui n\'est ni 1, ni 2, ni 3, ni 4', () => {
+  for (const schema of [0, 5, '1', '2', '3', '4', null, undefined]) assert.throws(() => lire(etat({}, { schema })), /schéma/);
 });
 
 test('lire refuse une partie absente ou une combinaison non permise', () => {
@@ -225,6 +264,37 @@ test('sans Immortalité, la variante ne se prend pas, et la Partie Épique reste
 test('sans Ix, prendre la Partie Épique laisse la variante', () => {
   const onze = geler(table({ immortality: true, onze: true }));
   assert.deepEqual(changer(onze, { epique: true }), table({ immortality: true, onze: true }));
+});
+
+// Lot v0.11
+test('prendre Lignées garde les étapes qui restent et oublie celles qu\'elle change', () => {
+  const faites = ['base-plateau', 'base-conflits', 'base-intrigues', 'base-imperium', 'base-chefs', 'base-baron'];
+  const avec = changer(geler(table({ faites })), { bloodlines: true });
+  assert.deepEqual(avec, table({ bloodlines: true, faites: ['base-plateau', 'base-conflits', 'base-baron'] }));
+  for (const id of ['bl-tri', 'bl-intrigues', 'bl-imperium', 'bl-chefs']) assert.ok(idsDe(avec).includes(id), id);
+});
+
+test('prendre le Module Technologies avec Ix remet les tuiles à faire ; le laisser aussi', () => {
+  const avant = geler(table({ ix: true, bloodlines: true, faites: ['ix-plateau', 'bl-tri', 'ix-technologies', 'ix-bl-intrigues'] }));
+  const avec = changer(avant, { tech: true });
+  assert.deepEqual(avec, table({ ix: true, bloodlines: true, tech: true, faites: ['bl-tri', 'ix-plateau'] }));
+  assert.ok(idsDe(avec).includes('ix-bl-technologies'));
+  const cochees = geler(table({ ix: true, bloodlines: true, tech: true, faites: ['ix-plateau', 'ix-bl-technologies'] }));
+  assert.deepEqual(changer(cochees, { tech: false }), table({ ix: true, bloodlines: true, faites: ['ix-plateau'] }));
+});
+
+test('retirer Lignées éteint le module et oublie leurs étapes ; la reprendre ne le rallume pas', () => {
+  const avec = geler(table({ bloodlines: true, tech: true, faites: ['base-plateau', 'bl-tri', 'bl-technologies', 'base-baron'] }));
+  const retire = changer(avec, { bloodlines: false });
+  assert.deepEqual(retire, table({ faites: ['base-plateau', 'base-baron'] }));
+  assert.deepEqual(changer(retire, { bloodlines: true }), table({ bloodlines: true, faites: ['base-plateau', 'base-baron'] }));
+});
+
+test('sans Lignées, le module ne se prend pas ; Lignées laisse les autres boîtes et options comme elles sont', () => {
+  assert.deepEqual(changer(geler(table()), { tech: true }), table());
+  for (const autres of [{ ix: true, epique: true }, { immortality: true, onze: true }]) {
+    assert.deepEqual(changer(geler(table(autres)), { bloodlines: true }), table({ ...autres, bloodlines: true }));
+  }
 });
 
 test('cocher et décocher rendent une partie neuve, étapes dans l\'ordre', () => {

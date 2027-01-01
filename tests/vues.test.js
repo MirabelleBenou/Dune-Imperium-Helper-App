@@ -2,7 +2,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lienLivret, marque, pagesDe, scene } from '../js/vues.js'; // Lot v0.10 — marque et pagesDe
+import { lienLivret, marque, pagesDe, renvoi, scene } from '../js/vues.js'; // Lot v0.10 — marque et pagesDe
+// Lot v0.11
+import { CASES, SYMBOLES } from '../js/aide.js';
+import { PHASES } from '../js/manche.js';
 // Lot v0.5
 import { DONNEES, miseEnPlace } from '../js/regles.js';
 
@@ -57,6 +60,9 @@ test('lienLivret : le livret de la bonne boîte, dans la bonne langue, avec ou s
     // Lot v0.9
     ['immortality', 'fr', 'FR_DUNE_IMPERIUM_IMMORTALITY_Rulebook.pdf'],
     ['immortality', 'en', 'DUNE_IMPERIUM_IMMORTALITY_Rulebook.pdf'],
+    // Lot v0.11
+    ['bloodlines', 'fr', 'FR_DUNE_IMPERIUM_BLOODLINES_Rulebook_v2.pdf'],
+    ['bloodlines', 'en', 'DUNE_IMPERIUM_BLOODLINES_Rulebook.pdf'],
   ];
   for (const [livret, langue, fichier] of LIVRETS_ATTENDUS) {
     assert.equal(lienLivret(langue, 12, livret), `${CDN}${fichier}#page=12`, `${livret} ${langue}`);
@@ -81,6 +87,20 @@ test('pagesDe : la seule première source du jeu de base, sinon une page par liv
   assert.deepEqual(de(['ix', 3], ['ix', 2], ['immortality', 4], ['immortality', 3], ['base', 4]),
     ['ix 3', 'immortality 4']);
   assert.deepEqual(de(['immortality', 5], ['ix', 3]), ['immortality 5', 'ix 3']);
+  // Lot v0.11 — Lignées seule, puis trois extensions : trois pages.
+  assert.deepEqual(de(['bloodlines', 3], ['bloodlines', 2], ['base', 4]), ['bloodlines 3']);
+  assert.deepEqual(de(['ix', 3], ['immortality', 5], ['bloodlines', 3], ['bloodlines', 2], ['base', 4]),
+    ['ix 3', 'immortality 5', 'bloodlines 3']);
+});
+
+test('pagesDe : les étapes à trois livrets d\'extension d\'une partie qui prend tout', () => {
+  const etapes = miseEnPlace({
+    boite: 'base', ix: true, epique: false, immortality: true, onze: false, bloodlines: true, tech: true, joueurs: 3,
+  });
+  const a = (id) => pagesDe(etapes.find((etape) => etape.id === id)).map(({ livret, page }) => `${livret} ${page}`);
+  assert.deepEqual(a('ix-im-bl-tech-intrigues'), ['ix 3', 'immortality 5', 'bloodlines 3']);
+  assert.deepEqual(a('ix-im-bl-tech-imperium'), ['ix 3', 'immortality 4', 'bloodlines 3']);
+  assert.deepEqual(a('ix-bl-technologies'), ['bloodlines 7', 'ix 3']);
 });
 
 // Chaque étape d'une partie avec les deux extensions, à deux puis à trois, et ses pages.
@@ -95,7 +115,7 @@ const PAGES_DES_DEUX = `
 
 test('pagesDe : chaque étape d\'une partie avec les deux extensions', () => {
   const lire = (joueurs) => miseEnPlace(
-    { boite: 'base', ix: true, epique: false, immortality: true, onze: false, joueurs })
+    { boite: 'base', ix: true, epique: false, immortality: true, onze: false, bloodlines: false, tech: false, joueurs })
     .map((etape) => `${etape.id}:${pagesDe(etape).map(({ livret, page }) => `${livret}-${page}`).join('+')}`);
   const attendues = PAGES_DES_DEUX.trim().split(/\s+/);
   assert.deepEqual(lire(2), attendues);
@@ -103,13 +123,14 @@ test('pagesDe : chaque étape d\'une partie avec les deux extensions', () => {
 });
 
 // La marque se teste sans page : un élément de quelques lignes suffit, et sans dictionnaire t() rend la clé.
-globalThis.document = { createElement: () => ({ append() {} }) };
+globalThis.document = { createElement: () => ({ append() {}, setAttribute() {} }) };
 
 test('marque : chaque valeur de `si` qui compte, et l\'ordre quand il y en a deux', () => {
   const textes = (si) => marque({ si }).map(({ className, textContent }) => `${className} ${textContent}`);
   const IX = 'marque table.marque_ix';
   const EPIQUE = 'marque table.marque_epique';
   const IMMORTALITE = 'marque table.marque_immortality';
+  const LIGNEES = 'marque table.marque_bloodlines'; // Lot v0.11
   assert.deepEqual(textes(undefined), []);
   assert.deepEqual(textes({ ix: false, epique: false, immortality: false, onze: false }), []);
   assert.deepEqual(textes({ ix: true }), [IX]);
@@ -122,4 +143,29 @@ test('marque : chaque valeur de `si` qui compte, et l\'ordre quand il y en a deu
   assert.deepEqual(textes({ ix: true, immortality: false }), [IX]);
   assert.deepEqual(textes({ ix: true, immortality: true }), [IX, IMMORTALITE]);
   assert.deepEqual(textes({ epique: true, immortality: true }), [EPIQUE, IMMORTALITE]);
+  // Lot v0.11 — Lignées ou son module, toujours après les autres.
+  assert.deepEqual(textes({ ix: false, bloodlines: false, tech: false }), []);
+  assert.deepEqual(textes({ bloodlines: true }), [LIGNEES]);
+  assert.deepEqual(textes({ tech: true }), [LIGNEES]);
+  assert.deepEqual(textes({ bloodlines: true, tech: true }), [LIGNEES]);
+  assert.deepEqual(textes({ ix: true, tech: false }), [IX]);
+  assert.deepEqual(textes({ bloodlines: true, ix: true }), [IX, LIGNEES]);
+  assert.deepEqual(textes({ bloodlines: true, immortality: true }), [IMMORTALITE, LIGNEES]);
+  assert.deepEqual(textes({ ix: true, immortality: true, bloodlines: true, tech: true }), [IX, IMMORTALITE, LIGNEES]);
+  assert.deepEqual(textes({ epique: true, onze: true, tech: true }), [EPIQUE, IMMORTALITE, LIGNEES]);
+});
+
+// Lot v0.11 — le bouton d'un renvoi n'a de texte que si la vue connaît l'encadré : sans dictionnaire, ce texte est la clé,
+// que les deux dictionnaires doivent porter.
+test('renvoi : un texte existe dans i18n pour chaque renvoi que portent les données', () => {
+  const textes = (langue) => JSON.parse(readFileSync(new URL(`../i18n/${langue}.json`, import.meta.url), 'utf8'));
+  const renvois = [...new Set([...CASES, ...SYMBOLES, ...DONNEES,
+    ...PHASES.flatMap((p) => p.blocs.flatMap((bloc) => bloc.gestes))].map((donnee) => donnee.renvoi).filter(Boolean))];
+  assert.ok(renvois.length > 0, 'aucun renvoi lu');
+  for (const nom of renvois) {
+    const [bouton] = renvoi({ renvoi: nom });
+    for (const langue of ['fr', 'en']) {
+      assert.ok(textes(langue)[bouton.textContent]?.trim(), `${nom} (${langue}) : ${bouton.textContent}`);
+    }
+  }
 });

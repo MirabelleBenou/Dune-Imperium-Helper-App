@@ -5,7 +5,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  CASES, chercherCases, chercherSymboles, ICONES, quantite, RECHERCHES, RECHERCHES_DES_BOITES, recherches, SYMBOLES,
+  CASES, chercherCases, chercherSymboles, choixRevient, ICONES, quantite, RECHERCHES, RECHERCHES_DES_BOITES, recherches,
+  SYMBOLES,
 } from '../js/aide.js';
 import { PHASES } from '../js/manche.js';
 import { LIVRETS, vaut } from '../js/regles.js';
@@ -18,7 +19,8 @@ const SORTES = [...RESSOURCES, 'troupe', 'carte', 'intrigue', 'influence', 'pers
 
 // Lot v0.8 — les deux parties : sans extension, et avec Ix.
 // Lot v0.10 — et deux de plus : avec Immortalité, seule ou avec Ix.
-const BASE = { joueurs: 3, ix: false, epique: false, immortality: false, onze: false };
+// Lot v0.11 — sans Lignées ni son module.
+const BASE = { joueurs: 3, ix: false, epique: false, immortality: false, onze: false, bloodlines: false, tech: false };
 const IX = { ...BASE, ix: true };
 const IM = { ...BASE, immortality: true };
 const IX_IM = { ...IX, immortality: true };
@@ -525,4 +527,27 @@ test('avec Immortalité, sans choix, les cases gardent leur ordre, et la recherc
       assert.equal(chercherSymboles('', langue, partie).length, symbolesDe(partie).length, langue);
     }
   }
+});
+
+// Lot v0.11 — au retour d'un renvoi, le choix mis de côté à l'instant 100 revient ou non.
+test('choixRevient : le choix revient si la partie l\'offre et si sa boîte n\'a pas quitté la table depuis', () => {
+  const jamais = { ix: 0, immortality: 0 };
+  // Rien de choisi.
+  assert.equal(choixRevient(null, IX_IM, jamais, 100), false);
+  // Un choix du jeu de base revient toujours, quoi que fassent les boîtes.
+  assert.equal(choixRevient('solari', BASE, jamais, 100), true);
+  assert.equal(choixRevient('solari', BASE, { ix: 150, immortality: 150 }, 100), true);
+  // Un choix d'extension que la partie n'offre plus.
+  assert.equal(choixRevient('cargo', BASE, jamais, 100), false);
+  assert.equal(choixRevient('recherche', IX, jamais, 100), false);
+  // La boîte est là, et n'est pas partie depuis ; elle l'avait quittée avant, ou jamais.
+  assert.equal(choixRevient('cargo', IX, jamais, 100), true);
+  assert.equal(choixRevient('cargo', IX, { ix: 99, immortality: 0 }, 100), true);
+  // Partie depuis puis revenue : le choix est oublié ; au même instant aussi.
+  assert.equal(choixRevient('cargo', IX, { ix: 101, immortality: 0 }, 100), false);
+  assert.equal(choixRevient('cargo', IX, { ix: 100, immortality: 0 }, 100), false);
+  // Seul le départ de sa boîte l'oublie.
+  assert.equal(choixRevient('cargo', IX_IM, { ix: 0, immortality: 150 }, 100), true);
+  assert.equal(choixRevient('recherche', IX_IM, { ix: 150, immortality: 0 }, 100), true);
+  assert.equal(choixRevient('recherche', IX_IM, { ix: 0, immortality: 150 }, 100), false);
 });
