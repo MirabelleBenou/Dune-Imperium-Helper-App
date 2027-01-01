@@ -195,7 +195,7 @@ export const PHASES = [
           },
           {
             titre: { fr: 'Rangez vos cartes', en: 'Clean up' },
-            sources: [{ livret: 'ix', page: 7 }, { livret: 'base', page: 11 }],
+            sources: [{ livret: 'ix', page: 7 }, { livret: 'faq', page: 2 }, { livret: 'base', page: 11 }],
             texte: {
               fr: 'Toutes les cartes devant vous, jouées et révélées, vont à votre défausse. Ce rangement ne déclenche pas Décharger.',
               en: 'Every card in front of you, played and revealed, goes to your discard pile. This does not trigger Unload.',
@@ -240,8 +240,13 @@ export const PHASES = [
         },
         {
           si: { ix: true },
-          fr: 'Carte Cuirassé : si elle a déjà ses deux cuirassés, retournez la carte suivante. Carte à deux cases : son Influence avec la Guilde dit laquelle ; si celle-ci est prise, carte suivante, jamais l’autre case.',
-          en: 'Dreadnought card: if it already has both its dreadnoughts, turn over the next card. Card with two spaces: its Guild Influence tells which one; if that one is taken, next card, never the other space.',
+          fr: 'Carte Cuirassé : si elle a déjà ses deux cuirassés, retournez la carte suivante. Carte Expédition Interstellaire : il lui faut 2 Influence avec la Guilde ; sinon, l’autre case de la carte ou, s’il n’y en a pas, la carte suivante.',
+          en: 'Dreadnought card: if it already has both its dreadnoughts, turn over the next card. Interstellar Shipping card: it needs 2 Guild Influence; if not, use the card’s other space or, if there is none, the next card.',
+        },
+        {
+          si: { ix: true },
+          fr: 'Carte à deux cases : suivez la condition qu’elle montre ; si cette case est prise, carte suivante, jamais l’autre case.',
+          en: 'Card with two spaces: follow the condition it shows; if that space is taken, next card, never the other space.',
         },
         {
           si: { ix: true },
@@ -304,7 +309,7 @@ export const PHASES = [
         piste: [
           {
             etage: 3,
-            gains: { fr: 'une Technologie, à −2 Épice', en: 'a Tech tile, at -2 spice' },
+            gains: { fr: 'acheter une Technologie, 2 Épice de moins', en: 'buy a Tech tile for 2 spice less' },
             dessins: ['technologie-2'],
           },
           {
@@ -350,7 +355,7 @@ export const PHASES = [
             tete: { fr: 'Négocier', en: 'Negotiating' },
           },
           {
-            fr: 'Une tuile à flèche sert une fois par manche, à l’un de vos tours ; retournez-la alors. Les autres agissent au moment écrit dessus ; sinon, à l’un de vos tours.',
+            fr: 'Une tuile au symbole « Retourner la tuile » sert une fois par manche, à l’un de vos tours ; retournez-la alors. Les autres agissent au moment écrit dessus ; si rien n’est écrit, à l’un de vos tours.',
             en: 'A tile with the flip icon works once per round, on one of your turns; turn it over then. Others work at the time written on them; if none, on one of your turns.',
             tete: { fr: 'Utiliser', en: 'Using' },
           },

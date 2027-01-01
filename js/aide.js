@@ -132,8 +132,8 @@ export const CASES = [
     choix: [['technologie', 1, -1], ['negociateur', 1]],
     gains: [['persuasion', 1]],
     note: {
-      fr: 'La Persuasion arrive à votre tour Révélation, si l’un de vos Agents est ici.',
-      en: 'The Persuasion comes on your Reveal turn, if one of your Agents is here.',
+      fr: 'Dans les deux cas, la Persuasion arrive à votre tour Révélation, si l’un de vos Agents est ici. Cette case est sur le plateau Ix.',
+      en: 'Either way, the Persuasion comes on your Reveal turn, if one of your Agents is here. This space is on the Ix board.',
     },
     renvoi: 'technologies',
     sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }],
@@ -170,8 +170,8 @@ export const CASES = [
     cout: ['solari', 3],
     gains: [['cuirasse', 1], ['technologie', 1]],
     note: {
-      fr: 'Les deux, ou un seul. La tuile se paie en plus, en Épice ; la case n’en baisse pas le prix.',
-      en: 'Both, or just one. You still pay for the tile in spice; this space takes nothing off its price.',
+      fr: 'Les deux, ou un seul. La tuile se paie en plus, en Épice ; la case n’en baisse pas le prix. Cette case est sur le plateau Ix.',
+      en: 'Both, or just one. You still pay for the tile in spice; this space takes nothing off its price. This space is on the Ix board.',
     },
     renvoi: 'technologies',
     sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }],
@@ -654,7 +654,7 @@ export const SYMBOLES = [
     },
     renvoi: 'technologies',
     sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }],
-    mots: 'tuile tile réduction discount ix',
+    mots: 'tuile tile réduction discount ix acheter buy engrenage gear vert green',
   },
   {
     id: 'negociateur',
@@ -667,7 +667,7 @@ export const SYMBOLES = [
     },
     renvoi: 'technologies',
     sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 4 }],
-    mots: 'négociateur negotiator ix tuile tile',
+    mots: 'négociateur négocier negotiator negotiate ix tuile tile engrenage gear vert green',
   },
   {
     id: 'cargo',
@@ -680,7 +680,7 @@ export const SYMBOLES = [
     },
     renvoi: 'cargo',
     sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 5 }],
-    mots: 'piste expédition shipping track ix',
+    mots: 'piste expédition shipping track ix bouclier shield',
   },
   {
     id: 'dividendes',
@@ -752,7 +752,7 @@ export const SYMBOLES = [
       en: 'Your Agent may go to a space with this icon even if enemy Agents are already there. Never to a space that holds one of your own.',
     },
     sources: [{ livret: 'ix', page: 12 }, { livret: 'ix', page: 7 }],
-    mots: 'agent case prise occupied',
+    mots: 'agent case prise occupied infiltrer infiltrate',
   },
   {
     id: 'retourner',

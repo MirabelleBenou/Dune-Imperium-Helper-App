@@ -256,10 +256,8 @@ function dessinerSymboles({ mot }, langue, partie) {
 
 // Le champ de recherche est dans la page : il n'est jamais recréé, sa saisie y reste.
 // Lot v0.6 — trois volets. Lot v0.8 — `partie` : la partie en cours, que suivent les trois.
-export function dessinerAide(vueVoulue, langue, partie) {
-  // Un choix propre à l'extension n'est pas pris quand elle n'est pas à la table.
+export function dessinerAide(vue, langue, partie) {
   const choix = recherches(partie);
-  const vue = { ...vueVoulue, quoi: choix.includes(vueVoulue.quoi) ? vueVoulue.quoi : null };
   dessinerChoix('volets', 'v',
     [['manche', t('manche.titre')], ['cases', t('aide.cases')], ['symboles', t('aide.symboles')]], vue.volet);
   $('frise').hidden = vue.volet !== 'manche';

@@ -11,6 +11,8 @@ import {
 } from './vues.js';
 // Lot v0.3
 import { dessinerAide } from './vues-aide.js';
+// Lot v0.8
+import { RECHERCHES, recherches } from './aide.js';
 
 const $ = (id) => document.getElementById(id);
 const racine = document.documentElement;
@@ -60,6 +62,7 @@ let ecranMontre = null;
 // Lot v0.3 — le volet, les choix et la saisie de l'aide de jeu : gardés tant que l'application reste ouverte, jamais
 // enregistrés.
 // Lot v0.6 — « Une manche » est le volet de départ.
+// Lot v0.8 — un renvoi les confie à l'historique, et à lui seul, pour que « Retour » les rende.
 const vueAide = { volet: 'manche', quoi: null, combat: false, mot: '' };
 
 function dessiner() {
@@ -146,17 +149,60 @@ function allerPhase(id) {
   phase.querySelector('h2').focus({ preventScroll: true });
 }
 
-// ---- Lot v0.8 — le renvoi d'une case ou d'un symbole vers un encadré ---------------------------------
+// ---- Lot v0.8 — le renvoi d'une case ou d'un symbole vers un encadré, et le retour -------------------
+
+// Chaque renvoi ajoute une entrée à l'historique, à la même adresse ; `rang` compte celles qui précèdent la courante, ce
+// qui distingue « Retour » de « Suivant ».
+let rang = history.state?.rang ?? 0;
+let departIx = 0; // quand l'extension a quitté la table pour la dernière fois
+
+// Ce qui désigne un renvoi quelle que soit la langue : l'id de sa case, ou le premier dessin de son symbole.
+function cleRenvoi(bouton) {
+  const hote = bouton.closest('li');
+  return hote.id || hote.querySelector('use').getAttribute('href');
+}
 
 // « Une manche » se montre, l'encadré nommé s'ouvre et vient en haut de ce qui se voit — la feuille de style réserve la
-// place du ciel et de la frise — et son titre prend le focus.
-function allerEncadre(id) {
+// place du ciel et de la frise — et son titre prend le focus. L'entrée que l'on quitte retient ce qu'on y voyait.
+function allerEncadre(bouton) {
+  const { volet, quoi, combat, mot } = vueAide;
+  const vue = { volet, quoi, combat, mot, quand: Date.now() };
+  history.replaceState({ ...history.state, y: window.scrollY, vue, renvoi: cleRenvoi(bouton) }, '');
+  rang += 1;
+  history.pushState({ depuisIci: true, rang }, '');
   vueAide.volet = 'manche';
   dessiner();
-  const encadre = $(`encadre-${id}`);
+  const encadre = $(`encadre-${bouton.dataset.encadre}`);
   encadre.open = true;
   encadre.scrollIntoView({ block: 'start' });
   encadre.querySelector('summary').focus({ preventScroll: true });
+}
+
+// « Retour » et « Suivant » entre deux entrées de l'aide de jeu. Vers ou depuis un autre écran, « popstate » part aussi,
+// avant « hashchange » : il ne touche à rien, afficher() s'en charge.
+function reprendre() {
+  const etat = history.state;
+  const quitte = rang;
+  rang = etat?.rang ?? 0;
+  if (ecranMontre !== 'aide' || ecranDemande() !== 'aide' || rang === quitte) return;
+  // « Suivant » : « Une manche », depuis le haut.
+  if (rang > quitte) {
+    vueAide.volet = 'manche';
+    dessiner();
+    window.scrollTo(0, 0);
+    return;
+  }
+  // Une entrée que rien n'a quittée par un renvoi n'a rien à rendre.
+  if (!etat?.vue) return;
+  const { volet, quoi, combat, mot, quand } = etat.vue;
+  // Un choix propre à l'extension, oublié depuis, ne revient pas.
+  const garde = recherches(partie).includes(quoi) && (RECHERCHES.includes(quoi) || departIx < quand);
+  Object.assign(vueAide, { volet, quoi: garde ? quoi : null, combat, mot });
+  $('mot').value = mot;
+  dessiner();
+  window.scrollTo(0, etat.y);
+  const renvoi = [...$('fiches').querySelectorAll('.renvoi')].find((bouton) => cleRenvoi(bouton) === etat.renvoi);
+  (renvoi ?? $('aide').querySelector('h1')).focus({ preventScroll: true });
 }
 
 // ---- Lot v0.2 — les mises à jour -------------------------------------------------------------------
@@ -226,6 +272,9 @@ function differer() {
 // ---- Les gestes ------------------------------------------------------------------------------------
 
 function garderPartie(nouvelle) {
+  // Lot v0.8 — un choix propre à l'extension est oublié quand elle quitte la table.
+  if (partie.ix && !nouvelle.ix) departIx = Date.now();
+  if (!recherches(nouvelle).includes(vueAide.quoi)) vueAide.quoi = null;
   partie = nouvelle;
   ecrirePartie(partie);
 }
@@ -238,6 +287,7 @@ async function importer(objet) {
 
 function ecouter() {
   window.addEventListener('hashchange', afficher);
+  window.addEventListener('popstate', reprendre); // Lot v0.8
   sombre.addEventListener('change', appliquerTheme);
 
   $('joueurs').addEventListener('change', (evenement) => {
@@ -291,7 +341,7 @@ function ecouter() {
     if (bouton.dataset.va !== undefined) ouvrir(bouton.dataset.va);
     else if (bouton.dataset.retour !== undefined) revenir();
     else if (bouton.dataset.phase !== undefined) allerPhase(bouton.dataset.phase); // Lot v0.6
-    else if (bouton.dataset.encadre !== undefined) allerEncadre(bouton.dataset.encadre); // Lot v0.8
+    else if (bouton.dataset.encadre !== undefined) allerEncadre(bouton); // Lot v0.8
     // Lot v0.3 — le filtre des cases : toucher le choix actif le retire, en toucher un autre le remplace.
     else if (bouton.dataset.quoi !== undefined) {
       vueAide.quoi = vueAide.quoi === bouton.dataset.quoi ? null : bouton.dataset.quoi;

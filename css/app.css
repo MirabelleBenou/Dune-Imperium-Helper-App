@@ -543,7 +543,7 @@ html[data-neuve] :is(#table,#reglages,#composer) .ciel{height:calc(100vh - 100px
 .phase h3 .marque{margin-inline-end:0}
 .ou{color:var(--doux);font-size:17px}
 .renvoi{display:inline-flex;align-items:center;gap:7px;min-height:46px;margin-bottom:-8px;padding:0;border:0;background:none;font:700 17px/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--indigo);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:start}
-.voir a+a,.aparte .page+.page{margin-inline-start:22px}
+.voir a:not(:last-child),.aparte .page:not(:last-child){margin-inline-end:22px}
 .encadres{display:grid;gap:10px;margin-top:20px;align-items:start}
 .encadre{background:var(--creux);border-inline-start:5px solid var(--epice);scroll-margin-top:54px}
 .encadre summary{display:flex;align-items:center;gap:11px;min-height:56px;padding:6px 14px;cursor:pointer;list-style:none;font:400 21px/1.2 Federo,"Alegreya Sans",sans-serif}
@@ -551,7 +551,7 @@ html[data-neuve] :is(#table,#reglages,#composer) .ciel{height:calc(100vh - 100px
 .encadre summary svg{width:30px;height:30px;flex:none}
 .encadre summary::after{content:"";flex:none;width:10px;height:10px;margin-inline:auto 6px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}
 .encadre[open] summary::after{transform:translateY(3px) rotate(225deg)}
-.encadre summary .marque{margin-inline-end:0;vertical-align:0}
+.encadre summary .marque{margin-inline-end:0;vertical-align:0;color:inherit}
 .encadre .dedans{padding:0 14px 13px}
 .encadre p{margin-top:5px;max-width:40em}
 .encadre .page{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-10px;font-size:16px}

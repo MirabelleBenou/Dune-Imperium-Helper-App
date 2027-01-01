@@ -382,6 +382,14 @@ const SAISIES_IX = [
   ['unité', 'fr', 'unite cuirasse'],
   ['ix', 'en', 'repere-ix technologie cuirasse cargo negociateur unite'],
   ['épées', 'fr', 'epee-ix'],
+  ['acheter', 'fr', 'acquerir-ix technologie persuasion'],
+  ['buy', 'en', 'acquerir-ix technologie persuasion negociateur'],
+  ['négocier', 'fr', 'negociateur'],
+  ['engrenage', 'fr', 'technologie negociateur'],
+  ['gear', 'en', 'technologie negociateur'],
+  ['bouclier', 'fr', 'cargo'],
+  ['shield', 'en', 'cargo'],
+  ['infiltrer', 'fr', 'infiltration'],
 ];
 
 for (const [saisie, langue, attendu] of SAISIES_IX) {

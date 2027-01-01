@@ -277,7 +277,7 @@ test('manche : à deux, les lignes de la Maison Hagal, sans Ix et avec Ix', () =
   ]);
   assert.deepEqual(debuts(hagal('tours', avec)), [
     'Après chaque tour Agent du Premier Joueur', 'Retournez une carte Hagal', 'Sur une case de Combat',
-    'Quand elle récolte de l’Épice', 'Carte Cuirassé', 'Son Cargo monte d’une case par symbole', 'À égalité d’Influence',
+    'Quand elle récolte de l’Épice', 'Carte Cuirassé', 'Carte à deux cases', 'Son Cargo monte d’une case par symbole', 'À égalité d’Influence',
     'Paquet vide',
   ]);
   assert.match(hagal('tours', sans)[2], /nouvelles troupes vont au Conflit, avec jusqu’à 2 de sa garnison\s; ailleurs/);
@@ -318,7 +318,7 @@ test('manche : les deux encadrés des Tours, avec Ix seulement', () => {
 test('manche : les quatre étages de la piste d\'Expédition, du haut vers le départ', () => {
   const [cargo] = phase('tours').encadres;
   assert.deepEqual(cargo.piste.map(({ etage, dessins, gains }) => `${etage} | ${dessins.join(' ')} | ${gains.fr}`), [
-    '3 | technologie-2 | une Technologie, à −2 Épice',
+    '3 | technologie-2 | acheter une Technologie, 2 Épice de moins',
     '2 | troupe choix-1 | 2 troupes et 1 Influence au choix',
     '1 | dividendes epice | les Dividendes ou 2 Épice',
     '0 |  | le départ, sans récompense',
