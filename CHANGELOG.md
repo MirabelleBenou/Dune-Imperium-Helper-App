@@ -3,6 +3,12 @@
 Ce qui change pour vous, version par version, la plus récente en tête. Chaque version mise en ligne porte son numéro :
 `v0.1`, `v0.2`… jusqu'à `v1.0`, la première version complète.
 
+## v0.12 — 2 janvier 2027
+
+**Les ressources de départ de Rabban et de Yuna Moritani**
+
+- À la mise en place, l'étape « 1 eau » dit les exceptions : Rabban prend aussi 1 Épice et 1 Solari ; Yuna Moritani, avec L'Avènement d'Ix, et le Timonier Y'rkoon, avec Lignées, ne prennent pas d'eau.
+
 ## v0.11 — 1er janvier 2027
 
 **Lignées entre dans la mise en place**

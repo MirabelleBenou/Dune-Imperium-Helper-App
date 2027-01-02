@@ -766,9 +766,9 @@ const HAGAL_LIGNEES = 'Les 6 cartes Hagal | bloodlines:8';
 const YRKOON = 'Le Timonier Y’rkoon part | bloodlines:2';
 const KOTA = 'Avec le Module Technologies, | bloodlines:6';
 
-test('les notes : six étapes en portent ; celles de Lignées sont là avec elle, absentes sans', () => {
+test('les notes : sept étapes en portent ; celles de Lignées sont là avec elle, absentes sans', () => {
   assert.deepEqual(DONNEES.filter((donnee) => donnee.notes).map(({ id }) => id),
-    ['base-conflits', 'ix-conflits', 'hagal-deck', 'ix-hagal-deck', 'bl-chefs', 'ix-bl-chefs']);
+    ['base-conflits', 'ix-conflits', 'hagal-deck', 'ix-hagal-deck', 'bl-chefs', 'ix-bl-chefs', 'base-eau']);
   const avec = base(2, { bloodlines: true });
   for (const id of ['base-conflits', 'ix-conflits']) {
     assert.deepEqual(notesDe(id, avec), [CONFLITS], id);
@@ -784,6 +784,31 @@ test('les notes : six étapes en portent ; celles de Lignées sont là avec elle
   }
   for (const { notes } of DONNEES.filter((donnee) => donnee.notes)) {
     for (const note of notes) assert.ok(note.fr.trim() && note.en.trim());
+  }
+});
+
+// Lot v0.12 — les exceptions à l'eau, en clair, selon les boîtes.
+const RABBAN = {
+  fr: 'Glossu « La Bête » Rabban prend aussi 1 Épice et 1 Solari.',
+  en: 'Glossu “The Beast” Rabban also takes 1 spice and 1 Solari.',
+};
+const YUNA = { fr: '« Princesse » Yuna Moritani ne prend pas d’eau.', en: '“Princess” Yuna Moritani takes no water.' };
+const YRKOON_EAU = { fr: 'Le Timonier Y’rkoon ne prend pas d’eau.', en: 'Steersman Y’rkoon takes no water.' };
+
+test('les notes de « 1 eau » : Rabban toujours, Yuna avec Ix, Y’rkoon avec Lignées', () => {
+  const parties = [
+    ['jeu de base', {}, [RABBAN]],
+    ['avec Ix', { ix: true }, [RABBAN, YUNA]],
+    ['avec Lignées', { bloodlines: true }, [RABBAN, YRKOON_EAU]],
+    ['avec Ix et Lignées', { ix: true, bloodlines: true }, [RABBAN, YUNA, YRKOON_EAU]],
+  ];
+  for (const [nom, boites, attendues] of parties) {
+    const partie = base(3, boites);
+    const etape = miseEnPlace(partie).find(({ id }) => id === 'base-eau');
+    for (const langue of ['fr', 'en']) {
+      assert.deepEqual(etape.notes.filter((note) => vaut(note, partie)).map((note) => note[langue]),
+        attendues.map((note) => note[langue]), `${nom}, ${langue}`);
+    }
   }
 });
 

@@ -150,6 +150,26 @@ const NOTE_KOTA = {
   sources: [{ livret: 'bloodlines', page: 6 }],
 };
 
+// Lot v0.12 — les Dirigeants qui ne partent pas avec les ressources de tout le monde. Ces règles se lisent sur la carte
+// du Dirigeant ; la source citée est la page du livret qui le nomme.
+const NOTE_RABBAN = {
+  fr: 'Glossu « La Bête » Rabban prend aussi 1 Épice et 1 Solari.',
+  en: 'Glossu “The Beast” Rabban also takes 1 spice and 1 Solari.',
+  sources: [{ livret: 'base', page: 4 }],
+};
+const NOTE_YUNA = {
+  si: { ix: true },
+  fr: '« Princesse » Yuna Moritani ne prend pas d’eau.',
+  en: '“Princess” Yuna Moritani takes no water.',
+  sources: [{ livret: 'faq', page: 3 }],
+};
+const NOTE_YRKOON_EAU = {
+  si: { bloodlines: true },
+  fr: 'Le Timonier Y’rkoon ne prend pas d’eau.',
+  en: 'Steersman Y’rkoon takes no water.',
+  sources: [{ livret: 'bloodlines', page: 2 }],
+};
+
 // Lot v0.11 — les Dirigeants de Lignées qui se préparent : le titre, le texte et les lignes communes aux deux étapes.
 const TITRE_DIRIGEANTS = { fr: 'Les Dirigeants de Lignées, s’ils sont en jeu', en: 'Bloodlines Leaders, if in play' };
 const TEXTE_DIRIGEANTS = {
@@ -723,6 +743,7 @@ export const DONNEES = [
       en: 'Taken from the bank.',
     },
     sources: [{ livret: 'base', page: 5 }],
+    notes: [NOTE_RABBAN, NOTE_YUNA, NOTE_YRKOON_EAU], // Lot v0.12
   },
   {
     id: 'base-couleurs',
