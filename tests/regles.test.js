@@ -789,10 +789,10 @@ test('les notes : sept étapes en portent ; celles de Lignées sont là avec ell
 
 // Lot v0.12 — les exceptions à l'eau, en clair, selon les boîtes.
 const RABBAN = {
-  fr: 'Glossu « La Bête » Rabban prend aussi 1 Épice et 1 Solari.',
+  fr: 'Glossu « La Bête » Rabban prend aussi 1 Épice et 1 Solari.',
   en: 'Glossu “The Beast” Rabban also takes 1 spice and 1 Solari.',
 };
-const YUNA = { fr: '« Princesse » Yuna Moritani ne prend pas d’eau.', en: '“Princess” Yuna Moritani takes no water.' };
+const YUNA = { fr: '« Princesse » Yuna Moritani ne prend pas d’eau.', en: '“Princess” Yuna Moritani takes no water.' };
 const YRKOON_EAU = { fr: 'Le Timonier Y’rkoon ne prend pas d’eau.', en: 'Steersman Y’rkoon takes no water.' };
 
 test('les notes de « 1 eau » : Rabban toujours, Yuna avec Ix, Y’rkoon avec Lignées', () => {
